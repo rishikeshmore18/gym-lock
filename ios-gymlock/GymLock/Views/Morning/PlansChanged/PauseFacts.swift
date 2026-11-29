@@ -120,7 +120,7 @@ enum PauseFactsProvider {
             homeMinutes: HomeWorkoutRules.defaultMinutes,
             day0: day0,
             alarmLabel: alarmLabel,
-            week: week(log: log, plan: plan, day: day, now: now, calendar: calendar),
+            week: week(log: log, plan: plan, gymDays: store.plannedGymDays, day: day, now: now, calendar: calendar),
             dateLabel: day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()).lowercased()
         )
     }
@@ -141,7 +141,8 @@ enum PauseFactsProvider {
     }
 
     /// This week, Monday first (ProgressAnalytics.displayCalendar), one state per day.
-    static func week(log: MomentumLog, plan: MorningPlan, day: Date, now: Date, calendar: Calendar) -> [PauseWeekDay] {
+    /// `gymDays` is `AppStore.plannedGymDays`: the same days the week's goal counts.
+    static func week(log: MomentumLog, plan: MorningPlan, gymDays: Set<Weekday>, day: Date, now: Date, calendar: Calendar) -> [PauseWeekDay] {
         let weekCalendar = ProgressAnalytics.displayCalendar(calendar)
         guard let start = StreakEngine.weekStart(containing: day, weekCalendar: weekCalendar) else { return [] }
         let counted = Set(StreakEngine.sessionDays(in: log, weekStarting: start, calendar: calendar))
@@ -154,7 +155,7 @@ enum PauseFactsProvider {
         return (0..<7).compactMap { (offset: Int) -> PauseWeekDay? in
             guard let date = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
             let d = calendar.startOfDay(for: date)
-            let isGymDay = Weekday(rawValue: calendar.component(.weekday, from: d)).map { plan.gymDays.contains($0) } ?? false
+            let isGymDay = Weekday(rawValue: calendar.component(.weekday, from: d)).map { gymDays.contains($0) } ?? false
             let state: PauseWeekDay.State
             if counted.contains(d) {
                 state = .done

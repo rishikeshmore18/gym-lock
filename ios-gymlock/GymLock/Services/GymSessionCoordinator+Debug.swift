@@ -859,10 +859,10 @@ extension GymSessionCoordinator {
             }
             guard let index = plan.slots.firstIndex(where: { $0.id == plan.primaryAlarmSlot?.id })
                 ?? plan.slots.indices.first else { return }
-            // The slot must ring today. If today is not one of its days it is added for the test;
-            // the user's days come back when the test morning ends.
+            // The one-off alone rings today, like a real "change next alarm only". Today is NOT
+            // added to the gym days: that made a rest-day test week read 6 of 6 on the receipt
+            // while Home and the Alarm screen said 5. The week stays as it was.
             plan.slots[index].isEnabled = true
-            plan.slots[index].days.insert(debugToday())
             let slotID = plan.slots[index].id
             plan.oneOffAlarms.removeAll { $0.kind == .nextAlarmChange && calendar.isDate($0.fireDate, inSameDayAs: now) }
             plan.oneOffAlarms.append(OneOffAlarm(kind: .nextAlarmChange, slotID: slotID, fireDate: now, rhythm: today))
