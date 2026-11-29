@@ -137,8 +137,7 @@ struct MomentumField: Equatable {
 
         // The plan is the source of truth for training days; the schedule is
         // only a fallback for users who have not built a plan yet.
-        var trainingDays = plan.enabledSlots.reduce(into: Set<Weekday>()) { $0.formUnion($1.days) }
-        if trainingDays.isEmpty { trainingDays = schedule.trainingDays }
+        let trainingDays = plan.effectiveTrainingDays(fallback: schedule)
 
         let byDay = Dictionary(grouping: log.outcomes) { $0.countingDay(calendar: calendar) }
 

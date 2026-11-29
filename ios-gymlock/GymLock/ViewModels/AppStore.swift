@@ -246,12 +246,24 @@ final class AppStore {
     /// The saved goal of the week containing `day`: the live week's goal for
     /// the live week, and the goal a past week was judged by for a day that
     /// counts on it (a Sunday 23:30 alarm whose visit lands after midnight).
+    ///
+    /// This is the one place any screen gets a week's goal. The live week is
+    /// always `streak.weeklyGoal`, the number Home's Momentum card shows, so a
+    /// receipt, a skip screen and Home can never disagree.
     func weeklyGoal(forWeekContaining day: Date, calendar: Calendar = .current) -> Int {
         let weekCalendar = ProgressAnalytics.displayCalendar(calendar)
         guard let start = StreakEngine.weekStart(containing: day, weekCalendar: weekCalendar),
+              !weekCalendar.isDate(start, inSameDayAs: streak.liveWeekStart),
               let saved = streakVault.savedGoal(forWeekStarting: start, calendar: calendar)
         else { return streak.weeklyGoal }
         return saved
+    }
+
+    /// The days planned for the week: every enabled alarm's days, the same
+    /// days the weekly goal counts (`StreakEngine`, `WeeklyGoals`). Week rows
+    /// read this, never a copy of their own.
+    var plannedGymDays: Set<Weekday> {
+        plan.effectiveTrainingDays(fallback: schedule)
     }
 
     /// Every week's goal, past, live and future, for screens that show more
