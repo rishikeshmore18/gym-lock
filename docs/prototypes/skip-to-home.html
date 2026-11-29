@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GymLock · skip or reschedule lands on Home</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#E9E7E2;font-family:-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 8px 28px;color:#1A1A1A}
+.ctl{width:min(390px,100%);display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;background:#DAD7D0;border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;font:600 12px -apple-system,system-ui;padding:8px 2px;border-radius:9px;color:#444}
+.seg button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.go{border:0;background:#1A1A1A;color:#fff;font:600 13px -apple-system,system-ui;border-radius:12px;padding:10px}
+.wrap{width:min(390px,100%);aspect-ratio:390/844;position:relative}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;border-radius:46px;overflow:hidden;background:#FAF9F6;box-shadow:0 20px 50px rgba(0,0,0,.2);transform-origin:0 0}
+.note{width:min(390px,100%);font-size:12px;line-height:1.45;color:#555}
+.hap{font:600 12px ui-monospace,Menlo,monospace;color:#555;height:18px}
+
+/* Home */
+.home{position:absolute;inset:0;padding:62px 20px 0;transition:filter .5s,transform .7s cubic-bezier(.2,.9,.25,1)}
+.home.dim{filter:brightness(.82);transform:scale(.97)}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.hdr b{font:700 30px -apple-system,system-ui;letter-spacing:-.5px}
+.hdr span{font:600 13px -apple-system;color:#6B6B6B}
+.strip{display:flex;gap:6px;margin-bottom:16px}
+.strip div{flex:1;height:58px;border-radius:14px;background:#fff;border:1px solid #E8E8E8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 11px -apple-system;color:#6B6B6B}
+.strip div i{font-style:normal;font:700 15px -apple-system;color:#1A1A1A}
+.strip div.today{background:#1A1A1A;color:#bbb;border-color:#1A1A1A}.strip div.today i{color:#fff}
+.slot{height:215px;border-radius:24px;margin-bottom:14px}
+.minis{display:flex;gap:10px}
+.minis div{flex:1;height:96px;border-radius:24px;background:#fff;border:1px solid #E8E8E8;box-shadow:0 6px 14px rgba(0,0,0,.05);padding:14px;font:600 12px -apple-system;color:#6B6B6B}
+.minis div b{display:block;font:700 20px -apple-system;color:#1A1A1A;margin-top:8px}
+.tab{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:250px;height:58px;border-radius:29px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 24px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:space-around;font:600 11px -apple-system;color:#6B6B6B}
+.tab .on{color:#1A1A1A}
+
+/* the morphing layer: starts as the full skip screen, lands as the hero card */
+.morph{position:absolute;left:0;top:0;width:390px;height:844px;border-radius:0;overflow:hidden}
+.morph.fly{transition:left .72s cubic-bezier(.32,.72,0,1),top .72s cubic-bezier(.32,.72,0,1),width .72s cubic-bezier(.32,.72,0,1),height .72s cubic-bezier(.32,.72,0,1),border-radius .72s cubic-bezier(.32,.72,0,1)}
+.morph.landed{box-shadow:0 6px 14px rgba(0,0,0,.05);outline:1px solid #E8E8E8}
+.layer{position:absolute;inset:0;transition:opacity .42s ease}
+.skipR,.skipM{width:390px;height:844px;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1))}
+
+/* skip screen end frames (unchanged, already in the app) */
+.skipR{background:linear-gradient(#C9D3DA 0%,#E9E2D6 55%,#D8D2C7 100%)}
+.skipR svg{position:absolute;left:0;bottom:0;width:100%;height:55%}
+.skipM{background:#0B0B0C}
+.big{position:absolute;left:0;right:0;top:40%;text-align:center;font:800 54px -apple-system;letter-spacing:-1.5px}
+.skipR .big{color:#1A1A1A}
+.slip{position:absolute;left:50%;top:34%;transform:translateX(-50%);width:250px;padding:26px 18px;background:#F4F1EA;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:700 30px ui-monospace,Menlo,monospace;letter-spacing:4px;text-align:center;color:#1A1A1A}
+.slip small{display:block;font:500 11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#6B6B6B;margin-top:10px}
+.lbl{position:absolute;top:58px;left:0;right:0;text-align:center;font:600 11px -apple-system;letter-spacing:1px;opacity:.55}
+.skipR .lbl{color:#1A1A1A}.skipM .lbl{color:#fff}
+
+/* the hero card face it becomes (drawn at full-phone size, scaled down with the layer) */
+.face{background:#fff}
+.face .art{position:absolute;inset:0}
+.copy{position:absolute;left:18px;right:18px;bottom:16px}
+.copy .eb{font:700 11px -apple-system;letter-spacing:1.2px;color:#6B6B6B;opacity:0;transform:translateY(6px);transition:all .4s ease}
+.copy .tt{font:800 26px -apple-system;letter-spacing:-.6px;color:#1A1A1A;margin:3px 0 2px;opacity:0;transform:translateY(6px);transition:all .4s ease .08s}
+.copy .sb{font:500 13px -apple-system;line-height:1.3;color:#6B6B6B;opacity:0;transform:translateY(6px);transition:all .4s ease .16s}
+.copy .sb b{color:#1A1A1A;font-weight:700}
+.face.show .copy div{opacity:1;transform:none}
+.dark .copy .eb,.dark .copy .sb{color:#9A9A9A}.dark .copy .tt,.dark .copy .sb b{color:#fff}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <div class="seg" id="act"><button class="on" data-v="skip">Skip</button><button data-v="resched">Reschedule</button></div>
+  <div class="seg" id="look"><button class="on" data-v="ridge">Ridge</button><button data-v="matrix">Matrix</button></div>
+  <div class="seg" id="week"><button class="on" data-v="ok">Still on track</button><button data-v="risk">Needs a make-up</button><button data-v="kept">Week kept</button></div>
+  <div class="seg" id="when" style="display:none"><button class="on" data-v="day">To Thu</button><button data-v="later">Later today</button></div>
+  <button class="go" id="play">Replay</button>
+</div>
+<div class="hap" id="hap">haptic: none</div>
+<div class="wrap" id="wrap">
+  <div class="phone" id="phone">
+    <div class="home dim" id="home">
+      <div class="hdr"><b>Today</b><span>Wed 4</span></div>
+      <div class="strip"><div>M<i>2</i></div><div>T<i>3</i></div><div class="today">W<i>4</i></div><div>T<i>5</i></div><div>F<i>6</i></div><div>S<i>7</i></div><div>S<i>8</i></div></div>
+      <div class="slot" id="slot"></div>
+      <div class="minis"><div>Protection<b>1 freeze</b></div><div>Next<b id="nextMini">Thu 6:30</b></div></div>
+      <div class="tab"><span class="on">Home</span><span>Progress</span><span>Profile</span></div>
+    </div>
+    <div class="morph" id="morph">
+      <div class="layer face" id="face"><div class="art" id="art"></div>
+        <div class="copy"><div class="eb" id="eb">SKIPPED TODAY</div><div class="tt" id="tt">No problem.</div><div class="sb" id="sb"></div></div>
+      </div>
+      <div class="layer" id="skip"></div>
+    </div>
+  </div>
+</div>
+<p class="note"><b>What happens:</b> the skip screen's own "skipped" ending plays as it does today. Then the whole screen shrinks into the Home hero card's spot, its corners round to the card's, and it turns into the card's new face. Home comes up from slightly dimmed behind it. A light tap when it lands. The app always opens on the Home tab, scrolled to the top.</p>
+<p class="note"><b>Reschedule:</b> same exit after the "alarm set" ending. The card says where the workout moved. Close to the new time, the card switches to its normal countdown by itself.</p>
+<p class="note"><b>Card after a skip:</b> the Rest scene of your card style, with skip-aware words from the same numbers the skip screen used. It stays like this for the rest of the day. With Reduce Motion on, it's a plain 0.3 s cross-fade instead.</p>
+<p class="note"><b>Stand-ins here:</b> the card drawings and the skip screen backgrounds are simplified. In the app they're the real Ridge and Matrix art. Calendar, mini cards and tab bar are unchanged and only sketched.</p>
+<script>
+const $=id=>document.getElementById(id);
+let look='ridge',week='ok',act='skip',when='day',timers=[];
+function fit(){const w=$('wrap').clientWidth;$('phone').style.transform=`scale(${w/390})`}
+addEventListener('resize',fit);fit();
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(s.id==='look')look=b.dataset.v;else if(s.id==='act'){act=b.dataset.v;$('week').style.display=act==='skip'?'':'none';$('when').style.display=act==='skip'?'none':''}else if(s.id==='when')when=b.dataset.v;else week=b.dataset.v;play()}));
+$('play').onclick=play;
+
+const RES={
+ day:{e:'MOVED TO THURSDAY',t:'Thu, 6:30.',s:'Nothing lost. <b>Apps lock again at 6:30.</b>',n:'Thu 6:30',big:'thu · 6:30'},
+ later:{e:'LATER TODAY',t:'17:30.',s:'Apps are free till then. <b>The lock comes back at 17:30.</b>',n:'Today 17:30',big:'today · 17:30'}
+};
+const COPY={
+ ok:{t:'No problem.',s:'You need <b>2 more</b> this week. <b>Next: Thu, 6:30.</b>',n:'Thu 6:30'},
+ risk:{t:'Make it up.',s:'The week needs <b>1 more</b> day. <b>Reschedule to keep the streak.</b>',n:'Fri 6:30'},
+ kept:{t:'Rest easy.',s:'<b>3 of 3</b> already done. <b>Next: Mon, 6:30.</b>',n:'Mon 6:30'}
+};
+const ridgeArt=`<svg viewBox="0 0 350 215" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF0F0"/><stop offset="1" stop-color="#FBFAF7"/></linearGradient></defs><rect width="350" height="215" fill="url(#sk)"/><path d="M0 95 L60 45 L115 80 L185 25 L255 75 L305 48 L350 66 L350 215 L0 215Z" fill="#C7CBCB" opacity=".6"/><path d="M0 120 L80 78 L150 108 L225 70 L295 102 L350 88 L350 215 L0 215Z" fill="#9EA4A4" opacity=".5"/><rect y="118" width="350" height="97" fill="#fff" opacity=".88"/></svg>`;
+const matrixArt=()=>{let d='';for(let y=0;y<9;y++)for(let x=0;x<29;x++){const on=(y>1&&y<5&&((x+y)%3===0))||(y===5&&x>4&&x<24);d+=`<circle cx="${8+x*12}" cy="${10+y*12}" r="${on?3.2:1.6}" fill="${on?'#1A1A1A':'#E6E6E6'}"/>`}return `<svg viewBox="0 0 350 215" preserveAspectRatio="xMidYMin slice" width="100%" height="100%"><rect width="350" height="215" fill="#fff"/>${d}</svg>`};
+const skipR=`<div class="lbl">CAN'T TODAY</div><svg viewBox="0 0 390 460" preserveAspectRatio="none"><path d="M0 160 L80 60 L150 130 L240 20 L320 120 L390 70 L390 460 L0 460Z" fill="#8E9696" opacity=".55"/><path d="M0 250 L110 150 L200 220 L300 130 L390 200 L390 460 L0 460Z" fill="#5E6666" opacity=".6"/></svg><div class="big">skipped</div>`;
+const skipM=`<div class="lbl">CAN'T TODAY</div><div class="slip">SKIPPED<small>WED 4 · NOTHING TAKEN</small></div>`;
+const resR=b=>`<div class="lbl">CAN'T TODAY</div><svg viewBox="0 0 390 460" preserveAspectRatio="none"><path d="M0 160 L80 60 L150 130 L240 20 L320 120 L390 70 L390 460 L0 460Z" fill="#8E9696" opacity=".55"/><path d="M0 250 L110 150 L200 220 L300 130 L390 200 L390 460 L0 460Z" fill="#5E6666" opacity=".6"/></svg><div class="big" style="font-size:44px">${b}<div style="font:600 17px -apple-system;letter-spacing:0;color:#6B6B6B;margin-top:6px">alarm set</div></div>`;
+const resM=b=>`<div class="lbl">CAN'T TODAY</div><div class="slip">ALARM SET<small>${b.toUpperCase()}</small></div>`;
+
+function play(){
+  timers.forEach(clearTimeout);timers=[];
+  const m=$('morph'),face=$('face'),skip=$('skip'),home=$('home'),R=RES[when],c=act==='skip'?COPY[week]:{t:R.t,s:R.s,n:R.n};
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('hap').textContent=act==='skip'?'haptic: heavy (skip held, as today)':'haptic: heavy (set alarm, as today)';
+  $('eb').textContent=act==='skip'?'SKIPPED TODAY':R.e;
+  m.className='morph';m.style.borderRadius='0px';
+  skip.className='layer '+(look==='ridge'?'skipR':'skipM');skip.innerHTML=act==='skip'?(look==='ridge'?skipR:skipM):(look==='ridge'?resR(R.big):resM(R.big));skip.style.opacity=1;
+  face.className='layer face';$('art').innerHTML=look==='ridge'?ridgeArt:matrixArt();
+  $('tt').textContent=c.t;$('sb').innerHTML=c.s;$('nextMini').textContent=c.n;
+  home.className='home dim';
+  m.style.left='0px';m.style.top='0px';m.style.width='390px';m.style.height='844px';
+  const k=$('wrap').clientWidth/390;
+  const sy=($('slot').getBoundingClientRect().top-$('phone').getBoundingClientRect().top)/k;
+  timers.push(setTimeout(()=>{
+    void m.offsetWidth;
+    if(!reduce)m.classList.add('fly');else skip.style.transition='opacity .3s';
+    Object.assign(m.style,{left:'20px',top:sy+'px',width:'350px',height:'215px',borderRadius:'24px'});
+    home.className='home';skip.style.opacity=0;
+  },750));
+  timers.push(setTimeout(()=>{m.classList.add('landed');face.classList.add('show');$('hap').textContent='haptic: light (card lands)'},750+(reduce?300:700)));
+}
+play();
+</script>
+</body>
+</html>

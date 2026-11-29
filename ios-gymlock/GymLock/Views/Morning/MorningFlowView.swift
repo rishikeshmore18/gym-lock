@@ -84,6 +84,17 @@ struct MorningFlowView: View {
         }
     }
 
+    /// Skip and reschedule end the morning on Home: the screen is captured first, the cover goes
+    /// without its slide, and `HomeLandingHost` folds the captured frame into the hero card.
+    private func landOnHome(_ end: () -> Void) {
+        HomeLanding.shared.capture()
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { end() }
+        // Nothing ended (a time that was no longer free): no landing.
+        if coordinator.isSessionLive { HomeLanding.shared.finish() }
+    }
+
     private var tripPauseBinding: Binding<Bool> {
         Binding(
             get: { tripPauseFor != nil && tripPauseFor == session?.id },
@@ -237,9 +248,11 @@ struct MorningFlowView: View {
                 defaultTimeFor: { coordinator.rescheduleDefaultTime(for: $0) },
                 isTimeAvailable: { coordinator.isRescheduleTimeAvailable($1, on: $0) },
                 isComebackModeOn: store.profile.comebackModeEnabled,
-                onReschedule: { coordinator.reschedule(to: $0, at: $1) },
+                onReschedule: { day, time in
+                    landOnHome { coordinator.reschedule(to: day, at: time) }
+                },
                 onHomeWorkout: { coordinator.resolveCantToday(.homeWorkout) },
-                onSkip: { coordinator.resolveCantToday(.skip) },
+                onSkip: { landOnHome { coordinator.resolveCantToday(.skip) } },
                 onBack: {
                     // Back to "let's go" when they came from the wake page's "plans changed".
                     if coordinator.cantTodayOrigin == .wakePage { WakeIntroLedger.allowReplay(session.id) }
