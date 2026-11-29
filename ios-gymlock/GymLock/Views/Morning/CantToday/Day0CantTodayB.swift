@@ -401,6 +401,13 @@ struct Day0CantTodayB: View {
 
     private var reelsBusy: Bool { dayBusy || hBusy || mBusy || pBusy }
 
+    /// Only one day to move to (often just "today"): there is nothing to pick, so the polaroid shows
+    /// the time reels straight away and the middle button sets the alarm. The doors stay beside it.
+    private var singleDay: Bool { input.data.targets.count == 1 }
+
+    /// The polaroid shows the time reels: the time beat, or a single day.
+    private var showsTime: Bool { beat == .time || singleDay }
+
     private var closing: Bool { answer == .close }
 
     private func clock() -> Double { Date().timeIntervalSinceReferenceDate - t0 }
@@ -502,7 +509,7 @@ struct Day0CantTodayB: View {
         let layout = input.layout
         return HStack(spacing: 4) {
             segment(full: true)
-            segment(full: beat == .time)
+            segment(full: showsTime)
         }
         .frame(height: 2)
         .padding(.horizontal, 16)
@@ -787,7 +794,7 @@ struct Day0CantTodayB: View {
     private func magicView(_ c: D0BCtx) -> some View {
         let m = c.m
         let hasT = !input.data.targets.isEmpty
-        let isTime = beat == .time
+        let isTime = showsTime
         let slide: CGFloat = reduce ? 0 : 18
         return ZStack {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -917,7 +924,8 @@ struct Day0CantTodayB: View {
                 nudger.rest(at: clock())
             }
         }))
-        .accessibilityLabel("change day")
+        .allowsHitTesting(!singleDay)
+        .accessibilityLabel(singleDay ? "day" : "change day")
         .accessibilityValue(target?.name ?? "")
     }
 
@@ -1372,7 +1380,7 @@ struct Day0CantTodayB: View {
     }
 
     private func ctaButton(_ c: D0BCtx) -> some View {
-        let isTime = beat == .time
+        let isTime = showsTime
         let disabled = isTime && !timeIsOK
         return Button {
             ctaTap()
@@ -1406,7 +1414,7 @@ struct Day0CantTodayB: View {
 
     private func ctaTap() {
         guard answer == nil else { return }
-        if beat == .day {
+        if beat == .day && !singleDay {
             goTime()
         } else {
             finishReschedule()
@@ -1625,7 +1633,7 @@ struct Day0CantTodayB: View {
         switch b {
         case .day:
             var ids: [String] = []
-            if !data.targets.isEmpty { ids.append("dr") }
+            if singleDay { ids += ["rh", "rm", "rpp"] } else if !data.targets.isEmpty { ids.append("dr") }
             if data.order.contains(.home) { ids.append("chome") }
             if data.order.contains(.skip) { ids.append("cskip") }
             return ids
@@ -1639,6 +1647,9 @@ struct Day0CantTodayB: View {
         case .day:
             return [
                 "dr": "reel",
+                "rh": "reel",
+                "rm": "reel",
+                "rpp": "reel",
                 "chome": "tap",
                 "cskip": input.data.skipNeedsHold ? "hold" : "tap",
             ]
