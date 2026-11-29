@@ -2088,6 +2088,8 @@ final class GymSessionCoordinator {
         clearRunningLateAlarm(for: current)
         scheduleComebackIfEnabled()
         endSession(clearingAnchor: true)
+        // The morning ends on Home, where the card says where the workout moved.
+        requestedTab = .home
         Task { await syncAlarms() }
     }
 
@@ -2125,6 +2127,8 @@ final class GymSessionCoordinator {
             store?.record(.cantToday, sessionID: current.id, detail: "skipped")
             scheduleComebackIfEnabled()
             endSession(clearingAnchor: true)
+            // The morning ends on Home, where the card says what the skip means for the week.
+            requestedTab = .home
         }
     }
 

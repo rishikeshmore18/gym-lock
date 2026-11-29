@@ -1,7 +1,7 @@
 # GymLock Codemap (read this first, ~1.5k tokens)
 Repo: rishikeshmore18/gym-lock. All Swift is under `ios-gymlock/GymLock/` (408 files, ~119k lines). Paths below are relative to that folder unless they start with `docs/` or a target name.
 Docs: `docs/FLOW.md` (behaviour rules), `docs/UI-RULES.md` (design rules), `CLAUDE.md`, `rork.json`, `docs/hero-pack/` (Matrix/Ridge hero reference), `docs/intro-reference/` (intro images).
-Last mapped commit: 831c159 + home-workout-redesign branch (2026-11-27).
+Last mapped commit: 497f0b0 + skip-lands-on-home branch (2026-11-29).
 
 ## How to find anything (cheapest order)
 1. Find the feature in the table below, then open only the named file(s).
@@ -16,7 +16,7 @@ Last mapped commit: 831c159 + home-workout-redesign branch (2026-11-27).
 | Onboarding story (31 scenes) | Views/Onboarding/OnboardingFlowView + *Page files; Views/Onboarding/System/* (setup pages); Views/Onboarding/Intro/*; Models/OnboardingProfile |
 | Home tab (today card, calendar strip, streak) | Views/Home/TodayHomeView, CalendarStripView, StreakChip/StreakCard/StreakIntroController, StreakRiskBannerView; Views/HomeView (older home) |
 | Tab bar and shell | Views/Home/RootTabView, RootTabBar (Liquid Glass bar), GlassSurface |
-| Hero card (Matrix / Ridge art) | Views/Home/Hero/DynamicHeroCard; Hero/Matrix/* (engine, board, 20 scenes MX*.swift in Matrix/Scenes); Hero/Ridge/* (canvas, runtime, Gen/RW*); card style chosen in Views/Home/PreferencesView; copy Models/HeroCopy; state Models/HeroMomentResolver, HeroMoment, HomeStage |
+| Hero card (Matrix / Ridge art) | Views/Home/Hero/DynamicHeroCard; Hero/Matrix/* (engine, board, 20 scenes MX*.swift in Matrix/Scenes); Hero/Ridge/* (canvas, runtime, Gen/RW*); card style chosen in Views/Home/PreferencesView; copy Models/HeroCopy; state Models/HeroMomentResolver (incl. skip / reschedule card words), HeroMoment, HomeStage; skip / reschedule fold into the card = Views/Home/Hero/HomeLanding (prototype docs/prototypes/skip-to-home.html) |
 | "Done" celebration flow | Views/Home/Hero/DoneFlow/*; ViewModels/CelebrationQueue |
 | Progress tab (stats, period card, charts) | Views/Progress/ProgressTabView, ProgressPeriodCard, ProgressChartKit, ProgressStatCard; Models/ProgressPeriod; ViewModels/ProgressPeriodModel |
 | Progress photos | Views/Progress/ProgressPhoto* files; Services/ProgressPhotoStore, ProgressPhotoCameraModel; Models/ProgressPhoto, PendingProgressPhoto |

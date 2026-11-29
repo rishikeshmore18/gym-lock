@@ -79,6 +79,8 @@ struct RootTabView: View {
         }
         // The done flow sits above the tabs and the bar, so it can collapse into the card.
         .overlay { DoneFlowHost(queue: queue) }
+        // After "skip" or "set alarm" on the can't today screen, its last frame folds into the card.
+        .overlay { HomeLandingHost() }
         // Standalone rank-ups (rule 4): in their own layer, so they finish without flying to a slot
         // on a tab nobody is looking at.
         .overlay {

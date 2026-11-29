@@ -2340,7 +2340,8 @@ struct RidgeCantTodayB: View {
             sim.setFade("big", 1, 0.45)
         }
         let day = t.day
-        later(0.45) {
+        // "alarm set" finishes fading in before Home takes the frame for the fold.
+        later(rm ? 0.45 : 1.05) {
             input.actions.reschedule(day, CantTodayClock.timeOfDay(minutes))
         }
     }
@@ -2383,7 +2384,8 @@ struct RidgeCantTodayB: View {
             bigSub = ""
             sim.setFade("big", 1, 0.45)
         }
-        later(0.45) {
+        // "skipped" finishes fading in (0.35 s + 0.45 s) before Home takes the frame for the fold.
+        later(0.85) {
             input.actions.skip()
         }
     }

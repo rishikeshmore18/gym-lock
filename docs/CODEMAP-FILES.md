@@ -14,10 +14,10 @@ GymLock/Models/GymSession.swift [444] GymSessionState,SessionAnchor,CantTodayRes
 GymLock/Models/GymVisit.swift [312] CodingKeys — Why a gym visit counts (FLOW, Flow 3). `unproven` is a gym visit that has
 GymLock/Models/HeroCopy.swift [535] HeroCopy,Row,HeroCopyFacts — The words on the Dynamic hero card, from the prototype's copy tables (copy12.ts STATE12 an
 GymLock/Models/HeroMoment.swift [301] HeroRotationStore — Which Dynamic hero card draws Home. Only Dynamic ships; there is no Classic.
-GymLock/Models/HeroMomentResolver.swift [530] HeroMomentRules,HeroMomentState,HeroDayFacts,HeroMomentResolver — Moments a user meets once in their life (spec §2.2).
+GymLock/Models/HeroMomentResolver.swift [591] HeroMomentRules,HeroMomentState,HeroDayFacts,HeroMomentResolver — Moments a user meets once in their life (spec §2.2).
 GymLock/Models/HomeStage.swift [697] HomeCardModel,HeroStage,ChecklistItem,ProtectionCard,Mood,NextCard… — One rendered frame of home's card section, derived entirely from real state.
 GymLock/Models/Illustration.swift [158] Illustration,LoopState — The user-supplied illustration library.
-GymLock/Models/MomentumField.swift [208] MomentumMark,MomentumDay,MomentumField — What one day contributed to the week.
+GymLock/Models/MomentumField.swift [207] MomentumMark,MomentumDay,MomentumField — What one day contributed to the week.
 GymLock/Models/MomentumLog.swift [266] SessionOutcomeKind,SessionOutcome,CodingKeys,MomentumLog,DepartureMessage — What actually happened on a planned session.
 GymLock/Models/MorningPlan.swift [748] SessionDaypart,MorningRhythm,+MorningRhythm,CodingKeys,LegacyKeys,NightLockWindow… — Which part of the day a session sits in.
 GymLock/Models/NotificationRoute.swift [176] NotificationRoute,SessionKind,ID — What a notification the user touched actually is, and so what the tap may do.
@@ -63,7 +63,7 @@ GymLock/Services/FamilyControlsShieldService.swift [390] FamilyControlsShieldSer
 GymLock/Services/GymArrivalMonitor.swift [427] GymArrivalMonitor,Availability,Phase,+GymArrivalMonitor — Watches for the user actually arriving at their gym.
 GymLock/Services/GymSearchService.swift [151] GymSearchService,GymSearchResult — Finds the user's gym on the map so they never type a coordinate.
 GymLock/Services/GymSessionCoordinator+Debug.swift [1751] +GymSessionCoordinator,DebugStep,DebugDay0 — Jumps the morning to any state without waiting for a real 6:30 AM, a real
-GymLock/Services/GymSessionCoordinator.swift [2504] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key — Which screen the morning flow should be showing.
+GymLock/Services/GymSessionCoordinator.swift [2523] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key — Which screen the morning flow should be showing.
 GymLock/Services/GymVisitTracker.swift [242] GymVisitTracker,Key — Follows every gym visit from arrival until it is settled (FLOW, Flow 3).
 GymLock/Services/HealthWorkoutObserver.swift [320] HealthWorkoutObserver,Availability,+HKWorkoutActivityType — Notices workouts that Apple Health already recorded.
 GymLock/Services/MissionCameraModel.swift [172] MissionCameraModel,Availability,+MissionCameraModel — The camera behind the photo missions.
@@ -89,7 +89,7 @@ GymLock/Services/WorkoutVerification.swift [67] WorkoutVerificationOutcome,Worko
 GymLock/Utilities/AppInstallDate.swift [39]  — The day GymLock was first installed on this iPhone.
 GymLock/Utilities/Haptics.swift [234] Haptics — Small wrapper around the feedback engines so views stay declarative.
 GymLock/Utilities/Theme.swift [137] Theme,+View,PrimaryCTAStyle — GymLock's warm, Airbnb-inspired design system.
-GymLock/ViewModels/AppStore.swift [589] AppStage,AppStore,Key — Where the user currently is in the app's lifecycle.
+GymLock/ViewModels/AppStore.swift [601] AppStage,AppStore,Key — Where the user currently is in the app's lifecycle.
 GymLock/ViewModels/BadgeStore.swift [135] BadgeStore,Record — The badges as the screens see them.
 GymLock/ViewModels/CalendarWindow.swift [89] CalendarWindow — The bounded set of days the calendar strip currently has in memory.
 GymLock/ViewModels/CelebrationQueue.swift [607] Kind,CelebrationQueue,FlowProgress,Persisted,Presentation — One celebration waiting for its turn (02-experience-spec §3.2).
@@ -135,6 +135,7 @@ GymLock/Views/Home/Hero/DynamicHeroCard.swift [160] DynamicHeroCard,DynamicHeroF
 GymLock/Views/Home/Hero/HeroCardLabView.swift [270] HeroCardLabView,Mode,Scheme,ParityState — Debug-only lab for the Dynamic hero card.
 GymLock/Views/Home/Hero/HeroHapticBlocker.swift [11] +View — Silences every hero haptic (the card and the done flow) while this view is on screen
 GymLock/Views/Home/Hero/HeroHaptics.swift [208] HeroHapticPlayer,HeroHapticPolicy,HeroHapticScheduler — GymLock · Matrix / Ridge hero (native port)
+GymLock/Views/Home/Hero/HomeLanding.swift [134] HomeLanding,HomeLandingHost — The way out of the can't today screen after "skip" or "set alarm" (Rishi, 2026-11-29).
 GymLock/Views/Home/Hero/Matrix/JSRuntime.swift [372] JSMap,JSSet,MXTgt,MXJS,+MatrixBoard — GymLock · Matrix hero
 GymLock/Views/Home/Hero/Matrix/MatrixBoard.swift [437] PixelRows,MatrixBoard,MX,Icon,MatrixLED,Pixel… — GymLock · Matrix hero (native port)
 GymLock/Views/Home/Hero/Matrix/MatrixCardView.swift [897] MatrixCardGeometry,MatrixRGB,MatrixLook,MatrixLiveClock,MatrixKineticStyle,MatrixCardCopy… — GymLock · Matrix hero card (native port)
@@ -177,7 +178,7 @@ GymLock/Views/Home/Hero/Ridge/RidgeStoryView.swift [1084] RidgeClimaxCopy,RidgeS
 GymLock/Views/Home/PreferencesView.swift [559] PreferencesView,PreferencesHome,CardStyleSection,TimeToGymEditor,PresetGlassRow,PresetPressStyle… — Preferences, reached from Profile.
 GymLock/Views/Home/ProfileView.swift [221] ProfileView — The Profile tab.
 GymLock/Views/Home/RootTabBar.swift [572] RootTab,TabMotion,TabItemLabel,TabTrack,LiquidGlassBar,MaterialTabBar… — The four destinations of the main app.
-GymLock/Views/Home/RootTabView.swift [387] RootTabView — The top-level navigation shell.
+GymLock/Views/Home/RootTabView.swift [389] RootTabView — The top-level navigation shell.
 GymLock/Views/Home/StreakCard.swift [239] StreakCardMetrics,StreakCardContent — How big the expanded streak card and its contents are on this device.
 GymLock/Views/Home/StreakChip.swift [116] StreakChip,PressableChipStyle — The compact streak control that lives in the top-right of home.
 GymLock/Views/Home/StreakIntroController.swift [342] StreakPresentation,StreakIntroController,Timing — The states the streak can be in.
@@ -216,7 +217,7 @@ GymLock/Views/Morning/CantToday/CantTodayModel.swift [285] CantTodayDoor,CantTod
 GymLock/Views/Morning/CantToday/CantTodayNudger.swift [134] CantTodayNudger — GymLock · the "can't today" screen (three looks)
 GymLock/Views/Morning/CantToday/Day0CantTodayB.swift [1715] D0B,D0BFrameKey,D0BMetrics,D0BReel,D0BBeat,D0BResched… — Day0CantTodayB.swift
 GymLock/Views/Morning/CantToday/MatrixPrinterCantTodayB.swift [2953] MatrixPrinterCantTodayB,MPBPressTarget,MPBPressStyle,MPBDrumCell,Target,Cost… — GymLock · the "can't today" screen · Matrix printer look (b)
-GymLock/Views/Morning/CantToday/RidgeCantTodayB.swift [2405] RCBM,RCBTime,RCBSky,RCBCam,RCBGeo,RCBShapes… — GymLock · the "can't today" screen · Ridge look (b)
+GymLock/Views/Morning/CantToday/RidgeCantTodayB.swift [2407] RCBM,RCBTime,RCBSky,RCBCam,RCBGeo,RCBShapes… — GymLock · the "can't today" screen · Ridge look (b)
 GymLock/Views/Morning/CantTodayView.swift [121] CantTodayView,CantTodayModel — The one skip screen (FLOW, Flow 4), the "can't today" page.
 GymLock/Views/Morning/CelestialRhythmView.swift [192] CelestialRhythmView,+CelestialRhythmView — The moon-to-sun illustration used wherever time of day is the actual subject.
 GymLock/Views/Morning/DayDial.swift [1740] DayDialModel,Grab,Zone,Bar,DragTracker,GymPush… — The maths behind the Day Dial, kept out of the view so every rule is
@@ -231,9 +232,9 @@ GymLock/Views/Morning/DepartedView.swift [151] DepartedView — The moment the u
 GymLock/Views/Morning/GymPickerView.swift [261] GymPickerView — Choosing the gym — the one extra thing the user ever configures.
 GymLock/Views/Morning/GymWindowView.swift [203] GymWindowView — The live window: how long is left to be standing in the gym.
 GymLock/Views/Morning/HapticBeatStrip.swift [70] HapticBeatStrip — The rhythm of a vibration, drawn as it plays: one mark per tap, a wider
-GymLock/Views/Morning/HomeWorkout/HomeWorkoutModel.swift [229] HomeWorkoutLook,HomeWorkoutFacts,HomeWorkoutCopy,HomeWorkoutClock,Beat,HomeWorkoutFrame… — GymLock · the home workout (setup + count-up timer), four looks
+GymLock/Views/Morning/HomeWorkout/HomeWorkoutModel.swift [237] HomeWorkoutLook,HomeWorkoutFacts,HomeWorkoutCopy,HomeWorkoutClock,Beat,HomeWorkoutFrame… — GymLock · the home workout (setup + count-up timer), four looks
 GymLock/Views/Morning/HomeWorkout/HomeWorkoutRidge.swift [58] HomeWorkoutRidge,Fit — GymLock · shared geometry for the two Ridge home workout looks
-GymLock/Views/Morning/HomeWorkout/HomeWorkoutView.swift [285] HomeWorkoutView,HomeWorkoutPressStyle — GymLock · the home workout host (setup + count-up timer)
+GymLock/Views/Morning/HomeWorkout/HomeWorkoutView.swift [304] HomeWorkoutView,HomeWorkoutPressStyle — GymLock · the home workout host (setup + count-up timer)
 GymLock/Views/Morning/HomeWorkout/MatrixStackLook.swift [544] MSTG,MSTArt,MSTSlot,MatrixStackLook — GymLock · home workout look "Matrix B, the stack"
 GymLock/Views/Morning/HomeWorkout/MatrixSwarmLook.swift [789] MSW,MSWFont,MSWFlame,MSWCell,MSWForm,MSWCells… — GymLock · home workout, Matrix A "swarm"
 GymLock/Views/Morning/HomeWorkout/RidgeAscentLook.swift [669] RHAGeo,RHATrail,Seg,Dot,RHAStar,RHACam… — GymLock · home workout look "Ridge A, ascent"
@@ -260,12 +261,12 @@ GymLock/Views/Morning/Missions/Screens/MissionLightStages.swift [281] MissionBac
 GymLock/Views/Morning/Missions/Screens/MissionSwapSheet.swift [117] MissionSwapSheet — GymLock · mission screens
 GymLock/Views/Morning/MomentumSavedView.swift [266] MomentumSavedView,MomentumSparkline — The result screen after a home fallback.
 GymLock/Views/Morning/MorningAlarmPlanView.swift [388] MorningAlarmPlanView — One overview of the next morning: when the alarm rings, what happens after
-GymLock/Views/Morning/MorningFlowView.swift [283] MorningFlowView — The router for a live morning.
+GymLock/Views/Morning/MorningFlowView.swift [297] MorningFlowView — The router for a live morning.
 GymLock/Views/Morning/MorningKit.swift [397] MorningHeader,HaloedGlyph,SparkMark,StatusPill,MorningPrimaryButton,MorningPrimaryStyle… — The small wordmark that sits at the top of every morning screen, with an
 GymLock/Views/Morning/MorningSetupFlowView.swift [123] MorningSetupFlowView,Step — The one-time setup that runs after activation.
 GymLock/Views/Morning/PlansChanged/Day0PauseStage.swift [1544] Day0PauseStage,Day0PauseWave,Day0PauseChipSpec,Day0PauseLowerThird,Day0PauseBeat,Kind… — Day0PauseStage.swift
 GymLock/Views/Morning/PlansChanged/MatrixPrinterPauseStage.swift [1539] MatrixPrinterPauseStage,Day,Row,Door,Part,MPPCache… — GymLock · the "plans changed" pause · Matrix printer look
-GymLock/Views/Morning/PlansChanged/PauseFacts.swift [174] PauseWeekDay,State,PauseFacts,Context,PauseFactsProvider — GymLock · the "plans changed" pause
+GymLock/Views/Morning/PlansChanged/PauseFacts.swift [175] PauseWeekDay,State,PauseFacts,Context,PauseFactsProvider — GymLock · the "plans changed" pause
 GymLock/Views/Morning/PlansChanged/PauseHaptics.swift [85] PauseHaptics,Kind — GymLock · the "plans changed" pause
 GymLock/Views/Morning/PlansChanged/PauseScript.swift [247] PauseLine,Kind,PauseChoice,Key,PauseReceiptRow,PauseScript… — GymLock · the "plans changed" pause
 GymLock/Views/Morning/PlansChanged/PrinterDotFont.swift [176]  — GymLock · the "plans changed" pause · Matrix printer look

@@ -63,6 +63,13 @@ struct HeroDayFacts: Equatable {
     var todayKind: SessionOutcomeKind?
     var plannedToday = false
     var rescheduledToday = false
+    /// Today was skipped on the can't today screen: what it means for the week (same numbers the
+    /// screen used). Nil on any other day.
+    var skipMoreNeeded: Int?
+    var skipShortBy = 0
+    var skipCanReschedule = false
+    /// Today was rescheduled: when the moved workout's alarm rings.
+    var movedTo: Date?
     var ringToday: Date?
     var nextRing: Date?
     var nextRingIsTomorrow = false
@@ -162,6 +169,10 @@ enum HeroMomentResolver {
         if moment == nil, f.plannedToday, !f.todayCounts, isOffPlan(f) == false, let ring = f.ringToday, ring <= f.now {
             moment = .missed
             missedToday = true
+        }
+        // Skipped or moved today: the card says so for the rest of the day, over any ambient moment.
+        if moment == nil, !f.todayCounts, f.todayKind == .skipped || f.todayKind == .rescheduled {
+            moment = .rest
         }
 
         // Halfway and automatic replace verified for the rest of a crossing day (spec §2.3).
@@ -344,6 +355,7 @@ enum HeroMomentResolver {
 
         var words = HeroCopy.line(moment, theme: theme.rawValue, weekday: f.weekday, facts: facts)
         words = HeroCopy.monthOverlay(moment, weekday: f.weekday, base: words, facts: facts)
+        if moment == .rest, let offPlan = offPlanWords(f) { words = offPlan }
         let kinetic = HeroCopy.kinetic(moment, theme: theme.rawValue)
 
         var clock = MatrixLiveClock(setupDone: f.setupDone)
@@ -389,6 +401,37 @@ enum HeroMomentResolver {
         )
     }
 
+    /// The card after "skip" or "set alarm" on the can't today screen (Rishi, 2026-11-29). Real
+    /// values only; nil falls back to the usual rest line.
+    static func offPlanWords(_ f: HeroDayFacts) -> (eyebrow: String, title: String, sub: String)? {
+        if f.todayKind == .rescheduled, let moved = f.movedTo {
+            let time = Date.formattedClock(moved)
+            if Calendar.current.isDate(moved, inSameDayAs: f.now) {
+                return ("LATER TODAY", "\(time).", "Apps are free till then. **The lock comes back at \(time).**")
+            }
+            let weekday = moved.formatted(.dateTime.weekday(.wide)).uppercased()
+            let short = moved.formatted(.dateTime.weekday(.abbreviated))
+            return ("MOVED TO \(weekday)", "\(short), \(time).", "Nothing lost. **Apps lock again at \(time).**")
+        }
+        guard f.todayKind == .skipped, let needed = f.skipMoreNeeded else { return nil }
+        var next = ""
+        if let ring = f.nextRing, let day = f.nextDayLabel {
+            let label = day.prefix(1).uppercased() + day.dropFirst()
+            next = " **Next: \(label), \(Date.formattedClock(ring)).**"
+        }
+        if needed == 0 {
+            return ("SKIPPED TODAY", "Rest easy.", "**\(f.weekCount) of \(f.weekGoal)** already done." + next)
+        }
+        if f.skipShortBy == 0 {
+            return ("SKIPPED TODAY", "No problem.", "You need **\(needed) more** this week." + next)
+        }
+        let days = f.skipShortBy == 1 ? "day" : "days"
+        if f.skipCanReschedule {
+            return ("SKIPPED TODAY", "Make it up.", "The week needs **\(f.skipShortBy) more** \(days). **Reschedule to keep the streak.**")
+        }
+        return ("SKIPPED TODAY", "Let it go.", "This week falls **\(f.skipShortBy) \(days) short.** Monday starts fresh.")
+    }
+
     // MARK: Gather
 
     static func gather(store: AppStore, coordinator: GymSessionCoordinator, now: Date, cal: Calendar, rotation: HeroRotationStore) -> HeroDayFacts {
@@ -426,6 +469,24 @@ enum HeroMomentResolver {
         f.todayKind = todayOutcome?.kind
         f.plannedToday = planned(displayDay)
         f.rescheduledToday = rescheduled(displayDay)
+        if f.todayKind == .skipped, !f.todayCounts {
+            // The can't today screen's own question, asked again now that today is given up.
+            let goal = store.weeklyGoal(forWeekContaining: displayDay, calendar: .current)
+            let counted = SkipRules.countedThisWeek(log: store.log, day: displayDay, calendar: .current)
+            let chances = SkipRules.chancesRemaining(log: store.log, plan: plan, day: displayDay, now: now, calendar: .current)
+            f.skipMoreNeeded = max(0, goal - counted)
+            f.skipShortBy = max(0, goal - counted - chances)
+            f.skipCanReschedule = !ReschedulePlanner.choices(plan: plan, day: displayDay, now: now, calendar: .current).isEmpty
+        }
+        if f.todayKind == .rescheduled {
+            f.movedTo = plan.oneOffAlarms
+                .filter { alarm in
+                    alarm.kind == .reschedule && alarm.isActive(at: now) && alarm.fireDate > now
+                        && (alarm.originDay.map { cal.isDate($0, inSameDayAs: displayDay) } ?? false)
+                }
+                .map(\.fireDate)
+                .min()
+        }
         let next = plan.nextOccurrence(after: now, calendar: cal)
         f.nextRing = next?.fireDate
         if let tomorrow = cal.date(byAdding: .day, value: 1, to: displayDay) {
