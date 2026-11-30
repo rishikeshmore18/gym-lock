@@ -88,6 +88,18 @@ struct HomeLandingHost: View {
         .accessibilityHidden(true)
     }
 
+    /// The hero card's frame, in this host's space. Main actor: the queue lives there.
+    @MainActor
+    private static func cardTarget(in container: CGRect) -> CGRect? {
+        CelebrationQueue.shared.cardFrame.map {
+            $0.offsetBy(dx: -container.minX, dy: -container.minY)
+        }
+    }
+
+    private static func isOnScreen(_ r: CGRect?, height: CGFloat) -> Bool {
+        r.map { $0.width > 0 && $0.minY >= 0 && $0.maxY <= height } ?? false
+    }
+
     private func run(in container: CGRect) {
         guard landing.snapshot != nil else { return }
         let full = CGRect(origin: .zero, size: container.size)
@@ -102,22 +114,14 @@ struct HomeLandingHost: View {
             try? await Task.sleep(for: .milliseconds(80))
             guard serial == landing.serial else { return }
 
-            func cardTarget() -> CGRect? {
-                CelebrationQueue.shared.cardFrame.map {
-                    $0.offsetBy(dx: -container.minX, dy: -container.minY)
-                }
-            }
-            func isOnScreen(_ r: CGRect?) -> Bool {
-                r.map { $0.width > 0 && $0.minY >= 0 && $0.maxY <= full.height } ?? false
-            }
-            var target = cardTarget()
+            var target = Self.cardTarget(in: container)
             // Coming from another tab, Home may need one more layout pass before the card has a frame.
-            if !isOnScreen(target) {
+            if !Self.isOnScreen(target, height: full.height) {
                 try? await Task.sleep(for: .milliseconds(120))
                 guard serial == landing.serial else { return }
-                target = cardTarget()
+                target = Self.cardTarget(in: container)
             }
-            let onScreen = isOnScreen(target)
+            let onScreen = Self.isOnScreen(target, height: full.height)
 
             if reduceMotion || !onScreen {
                 withAnimation(.easeOut(duration: 0.3)) {
