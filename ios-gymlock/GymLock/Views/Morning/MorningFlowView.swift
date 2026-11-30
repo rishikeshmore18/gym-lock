@@ -124,7 +124,8 @@ struct MorningFlowView: View {
     private func usesTrip(_ route: MorningRoute, session: GymSession) -> Bool {
         guard store.primaryGym != nil else { return false }
         switch route {
-        case .countdown, .departed, .confirmingArrival:
+        // A weak signal at the gym stays on the trip page, which asks for a gym photo.
+        case .countdown, .departed, .confirmingArrival, .arrivalTrouble:
             return true
         case .gymSuccess:
             return tripShownFor == session.id
@@ -157,7 +158,7 @@ struct MorningFlowView: View {
             gym: gym,
             onLeft: { coordinator.markDeparted(detected: false) },
             onEnd: { endFromTrip(session) },
-            onTrouble: { coordinator.reportArrivalTroubleManually() },
+            onPhotoVerified: { coordinator.confirmArrivalByPhoto() },
             onAcknowledgeDeparture: { coordinator.acknowledgeDeparture() },
             onShown: { tripShownFor = sessionID },
             onHidden: { if tripShownFor == sessionID { tripShownFor = nil } },
@@ -274,12 +275,12 @@ struct MorningFlowView: View {
             )
 
         case .arrivalTrouble:
-            ArrivalTroubleView(
+            // Only reachable with no gym to draw a trip to, which can't watch for an arrival.
+            // There is no trouble screen any more (Rishi, 2026-11-30): the old confirming screen.
+            ConfirmingArrivalView(
+                session: session,
                 gymName: store.primaryGym?.name,
-                onRetry: { coordinator.retryArrival() },
-                onConfirmManually: { coordinator.confirmArrivalManually() },
-                onQuickWorkout: { coordinator.offerQuickWorkout() },
-                onRelease: { coordinator.releaseAfterArrivalTrouble() }
+                onSkipToTrouble: {}
             )
 
         case .gymSuccess:

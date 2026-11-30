@@ -927,8 +927,9 @@ final class GymSessionCoordinator {
     /// workout is done (FLOW, Flow 3), which the visit tracker settles. The
     /// arrival is recorded now as a visit that does not count yet.
     ///
-    /// `manual` is "I'm here": time at the gym can't be measured, so only
-    /// Apple Health or a camera photo taken after it can count the day.
+    /// `manual` is the gym photo on the trip page (it replaced "I'm here", Rishi 2026-11-30):
+    /// time at the gym can't be measured, so only Apple Health or a camera photo taken after it
+    /// can count the day.
     func confirmArrival(manual: Bool = false, at now: Date = Date()) {
         guard var current = session, current.state.isLive else { return }
         guard !current.gymArrivalVerified else { return }
@@ -944,7 +945,7 @@ final class GymSessionCoordinator {
             date: now, kind: .showedUp, sessionID: current.id, countsOn: current.day, proof: .unproven
         )
         store?.log.record(outcome)
-        store?.record(.gymArrivalVerified, sessionID: current.id, detail: manual ? "I'm here" : nil)
+        store?.record(.gymArrivalVerified, sessionID: current.id, detail: manual ? "gym photo" : nil)
 
         releaseShield(sessionID: current.id)
         // A visit never lifts a night lock: if tonight's window is open, it
@@ -997,12 +998,14 @@ final class GymSessionCoordinator {
         store?.record(.technicalFailure, sessionID: current.id, detail: "user asked for help")
     }
 
-    /// The user says they are at the gym after automatic detection failed.
+    /// A gym photo on the trip page passed the on-device check after GPS stayed too weak to
+    /// confirm (Rishi, 2026-11-30: it replaces the old trouble screen and its "I'm here").
     ///
-    /// Only reachable from the trouble screen. Someone locked out of their apps
-    /// while standing in their gym must have a way forward that does not depend
-    /// on satellite reception.
-    func confirmArrivalManually() {
+    /// Someone locked out of their apps while standing in their gym must have a way forward
+    /// that does not depend on satellite reception. The phone already saw them enter the gym
+    /// area, so a photo with gym gear in it is the proof.
+    func confirmArrivalByPhoto() {
+        guard session?.state == .arrivalTrouble else { return }
         // First, so the monitor's own callback finds the arrival already made.
         confirmArrival(manual: true)
         arrival.acceptManualConfirmation()

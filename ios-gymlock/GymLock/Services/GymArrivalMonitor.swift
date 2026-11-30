@@ -75,6 +75,10 @@ final class GymArrivalMonitor: NSObject {
     private var dwellTask: Task<Void, Never>?
     private var startedConfirmingAt: Date?
     private var confirmationDeadline: Date?
+    /// While the trip page asks for a gym photo, the phone keeps listening for a good fix
+    /// until this time. A fix that lands first confirms the arrival on its own
+    /// (Rishi, 2026-11-30: the photo popup goes away when GPS comes back).
+    private var keepTryingUntil: Date?
 
     override init() {
         super.init()
@@ -194,6 +198,8 @@ final class GymArrivalMonitor: NSObject {
     /// Drops the session's callbacks when its morning ends, so a later
     /// arrival is treated as a visit with no alarm. The region stays armed.
     func endWatching() {
+        // The morning is over: stop the quiet retry that was running behind the photo popup.
+        if case .trouble = phase, keepTryingUntil != nil { stopTrying() }
         onCandidate = nil
         onArrival = nil
         onTrouble = nil
@@ -248,7 +254,11 @@ final class GymArrivalMonitor: NSObject {
         guard let gym, let since = startedConfirmingAt else { return }
 
         if let deadline = confirmationDeadline, Date() >= deadline {
-            fail("GymLock couldn't confirm your location.")
+            weakSignal()
+            return
+        }
+        if let until = keepTryingUntil, Date() >= until {
+            stopTrying()
             return
         }
 
@@ -266,9 +276,11 @@ final class GymArrivalMonitor: NSObject {
         lastDistance = distance
 
         // Drifting well outside the radius mid-dwell means they were passing,
-        // not arriving. Reset to armed and wait for a real entry.
+        // not arriving. Reset to armed and wait for a real entry. Not while the
+        // photo popup is up: the session is already waiting on the user there,
+        // and only a fix inside the gym area is acted on.
         guard distance <= gym.radius + ArrivalTuning.dwellTolerance else {
-            resetToArmed()
+            if keepTryingUntil == nil { resetToArmed() }
             return
         }
 
@@ -280,6 +292,7 @@ final class GymArrivalMonitor: NSObject {
     private func confirmArrival() {
         dwellTask?.cancel()
         dwellTask = nil
+        keepTryingUntil = nil
         manager.stopUpdatingLocation()
         phase = .arrived
         startedConfirmingAt = nil
@@ -296,6 +309,7 @@ final class GymArrivalMonitor: NSObject {
         dwellTask = nil
         startedConfirmingAt = nil
         confirmationDeadline = nil
+        keepTryingUntil = nil
         phase = .armed
         manager.stopUpdatingLocation()
     }
@@ -306,8 +320,29 @@ final class GymArrivalMonitor: NSObject {
         manager.stopUpdatingLocation()
         startedConfirmingAt = nil
         confirmationDeadline = nil
+        keepTryingUntil = nil
         phase = .trouble(message)
         onTrouble?(message)
+    }
+
+    /// The dwell ran out without one good fix (indoors, basement). The phone is inside the gym
+    /// area, so the trip page asks for a gym photo, while sampling carries on quietly for
+    /// `ArrivalTuning.keepTrying`: a good fix that lands first confirms the arrival itself.
+    private func weakSignal() {
+        let message = "GymLock couldn't confirm your location."
+        confirmationDeadline = nil
+        keepTryingUntil = Date().addingTimeInterval(ArrivalTuning.keepTrying)
+        phase = .trouble(message)
+        onTrouble?(message)
+    }
+
+    /// The quiet retry is over: no more sampling. A gym photo still works.
+    private func stopTrying() {
+        dwellTask?.cancel()
+        dwellTask = nil
+        manager.stopUpdatingLocation()
+        startedConfirmingAt = nil
+        keepTryingUntil = nil
     }
 
     // MARK: - Manual confirmation
@@ -319,6 +354,8 @@ final class GymArrivalMonitor: NSObject {
     /// have a way out that does not depend on the weather over their GPS.
     func acceptManualConfirmation() {
         guard case .trouble = phase else { return }
+        stopTrying()
+        confirmationDeadline = nil
         phase = .arrived
         onArrival?()
     }
@@ -330,7 +367,12 @@ final class GymArrivalMonitor: NSObject {
     func debugSimulateEntry(at date: Date = Date()) { onRegionEntry?(date) }
     func debugSimulateArrival() { confirmArrival() }
     func debugSimulateDriveBy() { noteCandidate(); resetToArmed() }
-    func debugSimulateTrouble() { fail("GymLock couldn't confirm your location.") }
+    func debugSimulateTrouble() { weakSignal() }
+    /// "GPS returns" while the photo popup is up: the quiet retry gets its good fix.
+    func debugSimulateSignalBack() {
+        guard case .trouble = phase, keepTryingUntil != nil else { return }
+        confirmArrival()
+    }
     func debugSetAccuracy(_ value: Double) { lastAccuracy = value }
     #endif
 }
@@ -395,7 +437,9 @@ extension GymArrivalMonitor: CLLocationManagerDelegate {
             lastAccuracy = accuracy
             // A good fix is worth evaluating immediately rather than waiting for
             // the next poll, so arrival lands as promptly as it honestly can.
+            // The same while the photo popup is up and the phone is still trying.
             if case .confirming = phase { evaluateDwell() }
+            if case .trouble = phase, keepTryingUntil != nil { evaluateDwell() }
         }
     }
 

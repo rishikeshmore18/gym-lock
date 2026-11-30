@@ -32,6 +32,9 @@ struct TripFrame {
     /// True once the style should play its entry: straight away, or after the
     /// wake page's "Let's go" when that page is on top.
     var entryStarted: Bool
+    /// True while GPS is too weak at the gym and the panel asks for a gym photo.
+    /// The phase stays `.verifying`; the panel only swaps its content.
+    var needsPhoto: Bool
     /// 0...1 through the two-minute dwell. Read it with the frame's own date.
     var verifyProgress: (Date) -> Double
 
@@ -47,8 +50,8 @@ struct TripActions {
     var left: () -> Void
     /// "End": the can't-today flow.
     var end: () -> Void
-    /// "having trouble?" while verifying.
-    var trouble: () -> Void
+    /// "take a photo" on the weak-signal panel: opens the gym camera.
+    var takePhoto: () -> Void
     /// The verified finale has finished; show the arrival screen.
     var finaleDone: () -> Void
 }
@@ -63,7 +66,14 @@ enum TripCopy {
     static let leftButton = "I've left"
     static let statusLeft = "left home"
     static let statusNext = "gym next"
-    static let trouble = "having trouble?"
+    static let photoHeading = "snap your gym."
+    static let photoSupport = "the signal is weak in here. a photo of a machine or weights unlocks your apps."
+    static let photoButton = "take a photo"
+    static let cameraTitle = "take a photo"
+    static let cameraHint = "fit a machine or weights in the frame"
+    static let cameraChecking = "checking photo"
+    static let cameraFailed = "couldn't spot gym gear. try again."
+    static let cameraOff = "camera is off. turn it on in settings."
     static func gymBy(_ time: String) -> String { "gym by \(time)" }
 }
 
@@ -129,6 +139,30 @@ struct TripPrimaryButton: View {
             .frame(maxWidth: .infinity)
             .frame(height: 56)
             .background(Theme.ink, in: .rect(cornerRadius: Theme.controlRadius))
+            .contentShape(.rect(cornerRadius: Theme.controlRadius))
+        }
+        .buttonStyle(TripPressStyle())
+    }
+}
+
+/// The light button for the dark verify panels: surface fill, ink label. Opening
+/// the camera is not the shutter, so it plays no haptic of its own.
+struct TripLightButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 17, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 17, weight: .semibold))
+            }
+            .foregroundStyle(Theme.ink)
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .background(Theme.surface, in: .rect(cornerRadius: Theme.controlRadius))
             .contentShape(.rect(cornerRadius: Theme.controlRadius))
         }
         .buttonStyle(TripPressStyle())

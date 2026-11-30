@@ -889,7 +889,7 @@ private struct RidgeTripBand: View {
 private struct RidgeTripVerifyPanel: View {
     let trip: TripFrame
     let reduceMotion: Bool
-    let onTrouble: () -> Void
+    let onTakePhoto: () -> Void
 
     @State private var checkTrim: CGFloat = 0
 
@@ -902,32 +902,33 @@ private struct RidgeTripVerifyPanel: View {
                 .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            TimelineView(.animation(paused: verified)) { timeline in
-                progressBlock(timeline.date)
+            // Both blocks sit in one stack so the height never jumps; the weak-signal
+            // fallback cross-fades over the progress block and the "stay inside" line.
+            ZStack(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 0) {
+                    TimelineView(.animation(paused: verified)) { timeline in
+                        progressBlock(timeline.date)
+                    }
+                    Text(verified ? TripCopy.unlocked : TripCopy.stayInside)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.55))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 40, alignment: .topLeading)
+                        .padding(.top, 10)
+                        .contentTransition(.opacity)
+                        .animation(.easeOut(duration: 0.3), value: verified)
+                }
+                .opacity(trip.needsPhoto ? 0 : 1)
+                .allowsHitTesting(!trip.needsPhoto)
+                .accessibilityHidden(trip.needsPhoto)
+
+                photoBlock
+                    .opacity(trip.needsPhoto ? 1 : 0)
+                    .allowsHitTesting(trip.needsPhoto)
+                    .accessibilityHidden(!trip.needsPhoto)
             }
-            Text(verified ? TripCopy.unlocked : TripCopy.stayInside)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.white.opacity(0.55))
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 40, alignment: .topLeading)
-                .padding(.top, 10)
-                .contentTransition(.opacity)
-                .animation(.easeOut(duration: 0.3), value: verified)
-            Button {
-                onTrouble()
-            } label: {
-                Text(TripCopy.trouble)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.45))
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 4)
-            .opacity(verified ? 0 : 1)
-            .allowsHitTesting(!verified)
-            .animation(.easeOut(duration: 0.3), value: verified)
+            .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.25), value: trip.needsPhoto)
         }
         .onChange(of: verified) { _, isVerified in
             guard isVerified else { return }
@@ -943,6 +944,25 @@ private struct RidgeTripVerifyPanel: View {
             if verified { checkTrim = 1 }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// GPS is too weak at the gym: ask for a photo of a machine or weights.
+    private var photoBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(TripCopy.photoHeading)
+                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.white.opacity(0.8))
+                .padding(.top, 26)
+            Text(TripCopy.photoSupport)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.white.opacity(0.55))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 34, alignment: .topLeading)
+                .padding(.top, 10)
+            TripLightButton(title: TripCopy.photoButton, action: onTakePhoto)
+                .padding(.top, 16)
+        }
     }
 
     private func progressBlock(_ date: Date) -> some View {
@@ -1544,7 +1564,7 @@ struct RidgeTripView: View {
                 .allowsHitTesting(isArrival)
                 .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.6), value: isArrival)
 
-            RidgeTripVerifyPanel(trip: frame, reduceMotion: reduceMotion, onTrouble: actions.trouble)
+            RidgeTripVerifyPanel(trip: frame, reduceMotion: reduceMotion, onTakePhoto: actions.takePhoto)
                 .frame(width: layout.width - 48)
                 .opacity(isArrival ? 1 : 0)
                 .offset(y: (isArrival || reduceMotion) ? 0 : 12)

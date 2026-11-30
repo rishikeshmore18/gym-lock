@@ -440,7 +440,7 @@ enum SimCatalog {
                                conditions: hl)
         case .arrivalTrouble:
             return SimScenario(step: step, summary: "In the area, but the arrival cannot be confirmed.",
-                               expected: "Arrival trouble screen with manual options.", stage: .arrival,
+                               expected: "Trip page asks for a gym photo; a later good fix verifies on its own.", stage: .arrival,
                                journey: SimJourneyReading(state: .inRegion, verified: false, note: "In the area, could not confirm."))
 
         // MARK: Health
