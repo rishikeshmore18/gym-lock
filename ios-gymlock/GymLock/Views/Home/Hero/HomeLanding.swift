@@ -102,10 +102,22 @@ struct HomeLandingHost: View {
             try? await Task.sleep(for: .milliseconds(80))
             guard serial == landing.serial else { return }
 
-            let target = CelebrationQueue.shared.cardFrame.map {
-                $0.offsetBy(dx: -container.minX, dy: -container.minY)
+            func cardTarget() -> CGRect? {
+                CelebrationQueue.shared.cardFrame.map {
+                    $0.offsetBy(dx: -container.minX, dy: -container.minY)
+                }
             }
-            let onScreen = target.map { $0.width > 0 && $0.minY >= 0 && $0.maxY <= full.height } ?? false
+            func isOnScreen(_ r: CGRect?) -> Bool {
+                r.map { $0.width > 0 && $0.minY >= 0 && $0.maxY <= full.height } ?? false
+            }
+            var target = cardTarget()
+            // Coming from another tab, Home may need one more layout pass before the card has a frame.
+            if !isOnScreen(target) {
+                try? await Task.sleep(for: .milliseconds(120))
+                guard serial == landing.serial else { return }
+                target = cardTarget()
+            }
+            let onScreen = isOnScreen(target)
 
             if reduceMotion || !onScreen {
                 withAnimation(.easeOut(duration: 0.3)) {

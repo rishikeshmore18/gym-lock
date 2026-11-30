@@ -166,7 +166,7 @@ struct MorningFlowView: View {
             // stays in the done flow once the workout counts.
             onFinaleDone: {
                 guard coordinator.session?.id == sessionID else { return }
-                landOnHome { coordinator.acknowledgeResult() }
+                landOnHome { coordinator.endArrivalOnHome() }
             }
         )
     }
@@ -293,7 +293,7 @@ struct MorningFlowView: View {
                     let id = session.id
                     Task { @MainActor in
                         guard coordinator.session?.id == id, coordinator.route == .gymSuccess else { return }
-                        landOnHome { coordinator.acknowledgeResult() }
+                        landOnHome { coordinator.endArrivalOnHome() }
                     }
                 }
         }
