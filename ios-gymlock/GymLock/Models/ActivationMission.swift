@@ -134,6 +134,9 @@ enum VisionSubject: String, Codable, Hashable {
     case waterBottle
     case gymBag
     case openDoor
+    /// The trip page's fallback when GPS is too weak at the gym (Rishi, 2026-11-30):
+    /// a machine or some weights. Not a morning mission.
+    case gymGear
 
     /// Classification identifiers that count as a match. These are drawn from
     /// the built-in Vision taxonomy, which is broad enough to be forgiving of a
@@ -148,6 +151,8 @@ enum VisionSubject: String, Codable, Hashable {
             ["backpack", "bag", "duffel_bag", "tote_bag", "luggage", "handbag", "suitcase"]
         case .openDoor:
             ["door", "porch"]
+        case .gymGear:
+            ["barbell", "dumbbell", "treadmill", "health_club", "workout"]
         }
     }
 
@@ -162,6 +167,7 @@ enum VisionSubject: String, Codable, Hashable {
         case .waterBottle: "show me your water bottle"
         case .gymBag: "show me your gym bag"
         case .openDoor: "show me the open door"
+        case .gymGear: "fit a machine or weights in the frame"
         }
     }
 }

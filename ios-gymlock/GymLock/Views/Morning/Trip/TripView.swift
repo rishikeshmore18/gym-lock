@@ -24,7 +24,8 @@ struct TripView: View {
     let gym: GymLocation
     let onLeft: () -> Void
     let onEnd: () -> Void
-    let onTrouble: () -> Void
+    /// A gym photo passed while GPS was too weak to confirm the arrival.
+    let onPhotoVerified: () -> Void
     let onAcknowledgeDeparture: () -> Void
     /// The trip page is on screen for this session (the router uses it to
     /// decide whether the verified finale plays before the fold into Home).
@@ -39,6 +40,9 @@ struct TripView: View {
     /// played it; the entry waits for its "Let's go".
     @State private var waitsForIntro: Bool
     @State private var entryStarted = false
+    /// The gym camera sits over the page while the weak-signal panel asks for a photo.
+    @State private var showsCamera = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
         session: GymSession,
@@ -46,7 +50,7 @@ struct TripView: View {
         gym: GymLocation,
         onLeft: @escaping () -> Void,
         onEnd: @escaping () -> Void,
-        onTrouble: @escaping () -> Void,
+        onPhotoVerified: @escaping () -> Void,
         onAcknowledgeDeparture: @escaping () -> Void,
         onShown: @escaping () -> Void,
         onHidden: @escaping () -> Void,
@@ -57,7 +61,7 @@ struct TripView: View {
         self.gym = gym
         self.onLeft = onLeft
         self.onEnd = onEnd
-        self.onTrouble = onTrouble
+        self.onPhotoVerified = onPhotoVerified
         self.onAcknowledgeDeparture = onAcknowledgeDeparture
         self.onShown = onShown
         self.onHidden = onHidden
@@ -82,6 +86,26 @@ struct TripView: View {
             WakeIntroPresenter(session: session, route: .countdown) { _ in
                 startEntry()
             }
+        }
+        // The camera is a layer over this page, not a cover, so the dwell and
+        // the map keep running underneath it.
+        .overlay {
+            if showsCamera && route == .arrivalTrouble {
+                GymPhotoCameraView(
+                    gymName: gym.name,
+                    onClose: { showsCamera = false },
+                    onVerified: {
+                        showsCamera = false
+                        onPhotoVerified()
+                    }
+                )
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
+            }
+        }
+        .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.25), value: showsCamera)
+        // GPS came back on its own: the session left `.arrivalTrouble`.
+        .onChange(of: route) { _, newRoute in
+            if newRoute != .arrivalTrouble { showsCamera = false }
         }
         .onAppear {
             if model == nil {
@@ -108,7 +132,7 @@ struct TripView: View {
 
     @ViewBuilder
     private func page(model: TripModel, frame: TripFrame) -> some View {
-        let actions = TripActions(left: onLeft, end: onEnd, trouble: onTrouble, finaleDone: onFinaleDone)
+        let actions = TripActions(left: onLeft, end: onEnd, takePhoto: { showsCamera = true }, finaleDone: onFinaleDone)
         if HeroCardStyle(rawValue: cardStyleRaw) == .matrix {
             MatrixTripView(model: model, frame: frame, actions: actions)
         } else {
@@ -120,7 +144,7 @@ struct TripView: View {
 
     private var phase: TripPhase {
         switch route {
-        case .confirmingArrival: .verifying
+        case .confirmingArrival, .arrivalTrouble: .verifying
         case .gymSuccess: .verified
         default: session.departedAt == nil ? .atHome : .onTheWay
         }
@@ -139,6 +163,7 @@ struct TripView: View {
             heading: voice.windowHeading(hasLeft: phase.hasLeft),
             support: voice.windowSupport(hasLeft: phase.hasLeft),
             entryStarted: entryStarted,
+            needsPhoto: route == .arrivalTrouble,
             verifyProgress: { date in Self.verifyProgress(session: session, at: date) }
         )
     }

@@ -288,7 +288,7 @@ struct MatrixTripView: View {
             MatrixTripVerifyPanel(
                 frame: frame,
                 reduceMotion: reduceMotion,
-                onTrouble: actions.trouble,
+                onTakePhoto: actions.takePhoto,
                 onFinale: actions.finaleDone,
                 onPuff: { point in
                     fireBurst(at: CGPoint(x: point.x - origin.x, y: point.y - origin.y), count: 60, fromTop: false)
@@ -535,7 +535,7 @@ private struct MatrixTripMeter: View, Animatable {
 private struct MatrixTripVerifyPanel: View {
     let frame: TripFrame
     let reduceMotion: Bool
-    let onTrouble: () -> Void
+    let onTakePhoto: () -> Void
     let onFinale: () -> Void
     let onPuff: (CGPoint) -> Void
 
@@ -565,47 +565,65 @@ private struct MatrixTripVerifyPanel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
-            Canvas { ctx, _ in
-                drawDumbbell(&ctx, date: date)
-            }
-            .frame(width: 264, height: 192)
-            .padding(.top, 34)
-            .padding(.bottom, 26)
-            .onGeometryChange(for: CGPoint.self) { proxy in
-                let rect = proxy.frame(in: .global)
-                return CGPoint(x: rect.midX, y: rect.midY)
-            } action: { center in
-                canvasCenter = center
-            }
-            .accessibilityHidden(true)
+            // Both blocks sit in one stack so the height never jumps; the weak-signal
+            // fallback cross-fades over the dumbbell and the status row.
+            ZStack {
+                VStack(spacing: 0) {
+                    Canvas { ctx, _ in
+                        drawDumbbell(&ctx, date: date)
+                    }
+                    .frame(width: 264, height: 192)
+                    .padding(.top, 34)
+                    .padding(.bottom, 26)
+                    .onGeometryChange(for: CGPoint.self) { proxy in
+                        let rect = proxy.frame(in: .global)
+                        return CGPoint(x: rect.midX, y: rect.midY)
+                    } action: { center in
+                        canvasCenter = center
+                    }
+                    .accessibilityHidden(true)
 
-            statusRow(date: date)
+                    statusRow(date: date)
 
-            Text(isVerified ? TripCopy.unlocked : TripCopy.stayInside)
+                    Text(isVerified ? TripCopy.unlocked : TripCopy.stayInside)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.5))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 250)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
+                }
+                .opacity(frame.needsPhoto ? 0 : 1)
+                .allowsHitTesting(!frame.needsPhoto)
+                .accessibilityHidden(frame.needsPhoto)
+
+                photoBlock
+                    .opacity(frame.needsPhoto ? 1 : 0)
+                    .allowsHitTesting(frame.needsPhoto)
+                    .accessibilityHidden(!frame.needsPhoto)
+            }
+            .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.25), value: frame.needsPhoto)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// GPS is too weak at the gym: ask for a photo of a machine or weights.
+    private var photoBlock: some View {
+        VStack(spacing: 0) {
+            Text(TripCopy.photoHeading)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.85))
+                .multilineTextAlignment(.center)
+            Text(TripCopy.photoSupport)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(Color.white.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 250)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
-
-            Button {
-                Haptics.tap()
-                onTrouble()
-            } label: {
-                Text(TripCopy.trouble)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.4))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 14)
-            .opacity(isVerified ? 0.0 : 1.0)
-            .allowsHitTesting(!isVerified)
-            .accessibilityHidden(isVerified)
+            TripLightButton(title: TripCopy.photoButton, action: onTakePhoto)
+                .padding(.top, 28)
         }
-        .accessibilityElement(children: .contain)
     }
 
     private func statusRow(date: Date) -> some View {
