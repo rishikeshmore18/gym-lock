@@ -2314,6 +2314,13 @@ final class GymSessionCoordinator {
         endSession(clearingAnchor: true)
     }
 
+    /// A verified arrival ends the morning on Home, where the hero card shows the apps unlocked
+    /// and the gym timer (Rishi, 2026-11-30: there is no arrival screen).
+    func endArrivalOnHome() {
+        endSession(clearingAnchor: true)
+        requestedTab = .home
+    }
+
     // MARK: - Persistence
 
     private func persist() {
