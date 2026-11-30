@@ -207,7 +207,7 @@ REST DAY (a selected sleep day that isn't a gym day)
 | --- | --- |
 | Woke up before the alarm | "Start early" button. The gym lock takes over from the night lock. Already built. |
 | Countdown runs out on the way | "Still going" gives a few extra minutes. Already built. |
-| At the gym but GPS can't confirm | "I'm here" button, apps unlock. Already built. How the day counts: see Flow 3. |
+| At the gym but GPS can't confirm | The trip page asks for a gym photo ("snap your gym."). A photo with gym gear in it unlocks the apps. *(Rishi, 2026-11-30: replaces the "I'm here" button.)* How the day counts: see Flow 3. |
 | Snoozed, then slept through the second ring | Same as ignoring: locked until 08:35, then the reschedule notification. |
 | Phone was off or dead, alarm never rang | Nothing is recorded and there's no penalty screen. The next time the app opens, it offers a reschedule. *(Change)* |
 
@@ -318,7 +318,7 @@ GYM DAY
 | Workout logged by hand in the Health app | Ignored. |
 | Health permission turned off | The app can't tell this apart from "no workout" (Apple hides it). 20 min at the gym still counts. The message points them to the permission. |
 | Steps out to the car for 3 min | Short trips outside (under 5 min) don't reset the clock. |
-| GPS can't confirm, taps "I'm here" | Apps unlock. Time at the gym can't be measured, so the day counts when Apple Health confirms 20 min, or when they add a progress photo (like home workouts). *(Change: today "I'm here" counts the day at once)* |
+| GPS can't confirm in the 2-minute check (no good fix in 3 min, inside the gym area) | The trip page's check panel changes in place to "snap your gym." and "take a photo". The photo is checked on the phone for gym gear (a machine or weights) and never saved. A pass unlocks the apps. A fail says "couldn't spot gym gear. try again." The phone keeps listening for a good fix for 10 more minutes: one that lands first verifies the arrival on its own and the photo request goes away. Time at the gym can't be measured, so the day counts when Apple Health confirms 20 min, or when they add a progress photo (like home workouts). *(Rishi, 2026-11-30: replaces "I'm here" and the separate trouble screen. Approved prototype: docs/prototypes/gps-fallback.html.)* |
 | Gym is right next to home (home is inside the gym area) | Time only counts after the app saw them leave home, or with Apple Health. |
 | Two workouts in one day | One sticker, and the day counts once. |
 
@@ -561,7 +561,7 @@ Using a freeze automatically, planning one ahead, and the refund are already bui
 11. On arrival: "20 minutes and today counts." When the workout is done, a notification at 30 min or on leaving, built from their real numbers, which opens the Progress spotlight.
 12. Fix the bug: only alarm notifications may start a session. **(Built: `2026-09-26`)**
 13. The "verified" sticker means the workout was done. GPS arrivals alone become "gym visits." **(Built: `2026-09-27`)**
-14. "I'm here" (GPS failed): the day counts with Apple Health or a progress photo. **(Built: `2026-09-27`)**
+14. "I'm here" (GPS failed): the day counts with Apple Health or a progress photo. **(Built: `2026-09-27`)** Replaced by the gym photo on the trip page (Rishi, 2026-11-30); the day still counts the same way. **(Built: `0aac4fe`)**
 
 **Skips, reschedules, home workouts**
 
