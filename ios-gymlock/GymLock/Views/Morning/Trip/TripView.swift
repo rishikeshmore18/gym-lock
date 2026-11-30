@@ -27,7 +27,7 @@ struct TripView: View {
     let onTrouble: () -> Void
     let onAcknowledgeDeparture: () -> Void
     /// The trip page is on screen for this session (the router uses it to
-    /// decide whether the verified finale plays before the arrival screen).
+    /// decide whether the verified finale plays before the fold into Home).
     let onShown: () -> Void
     let onHidden: () -> Void
     let onFinaleDone: () -> Void

@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// The way out of the can't today screen after "skip" or "set alarm" (Rishi, 2026-11-29).
+/// The way out of the can't today screen after "skip" or "set alarm" (Rishi, 2026-11-29), and
+/// out of the trip page after a verified arrival (Rishi, 2026-11-30; there is no arrival screen).
 ///
 /// The screen's last frame is captured, the morning cover goes away without its slide, and the
 /// captured frame folds into the Home hero card: it shrinks onto the card's frame, its corners round
@@ -13,7 +14,7 @@ import UIKit
 final class HomeLanding {
     static let shared = HomeLanding()
 
-    /// The can't today screen as it last looked. Nil when nothing is landing.
+    /// The last morning screen as it looked. Nil when nothing is landing.
     private(set) var snapshot: UIImage?
     /// Bumped for every landing, so the host restarts even if one is still running.
     private(set) var serial = 0

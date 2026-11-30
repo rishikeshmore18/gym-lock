@@ -638,7 +638,7 @@ private struct MatrixTripVerifyPanel: View {
     }
 
     /// Runs once when the phase turns verified: the second confetti puff, then
-    /// the hand-over to the arrival screen after the check has landed.
+    /// the fold into the Home hero card after the check has landed.
     private func runFinale() async {
         guard isVerified else { return }
         if verifiedAt == nil { verifiedAt = Date() }

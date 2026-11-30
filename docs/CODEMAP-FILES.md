@@ -135,7 +135,7 @@ GymLock/Views/Home/Hero/DynamicHeroCard.swift [160] DynamicHeroCard,DynamicHeroF
 GymLock/Views/Home/Hero/HeroCardLabView.swift [270] HeroCardLabView,Mode,Scheme,ParityState — Debug-only lab for the Dynamic hero card.
 GymLock/Views/Home/Hero/HeroHapticBlocker.swift [11] +View — Silences every hero haptic (the card and the done flow) while this view is on screen
 GymLock/Views/Home/Hero/HeroHaptics.swift [208] HeroHapticPlayer,HeroHapticPolicy,HeroHapticScheduler — GymLock · Matrix / Ridge hero (native port)
-GymLock/Views/Home/Hero/HomeLanding.swift [134] HomeLanding,HomeLandingHost — The way out of the can't today screen after "skip" or "set alarm" (Rishi, 2026-11-29).
+GymLock/Views/Home/Hero/HomeLanding.swift [135] HomeLanding,HomeLandingHost — The way out of the can't today screen after "skip" or "set alarm" (Rishi, 2026-11-29), and
 GymLock/Views/Home/Hero/Matrix/JSRuntime.swift [372] JSMap,JSSet,MXTgt,MXJS,+MatrixBoard — GymLock · Matrix hero
 GymLock/Views/Home/Hero/Matrix/MatrixBoard.swift [437] PixelRows,MatrixBoard,MX,Icon,MatrixLED,Pixel… — GymLock · Matrix hero (native port)
 GymLock/Views/Home/Hero/Matrix/MatrixCardView.swift [897] MatrixCardGeometry,MatrixRGB,MatrixLook,MatrixLiveClock,MatrixKineticStyle,MatrixCardCopy… — GymLock · Matrix hero card (native port)
@@ -178,7 +178,7 @@ GymLock/Views/Home/Hero/Ridge/RidgeStoryView.swift [1084] RidgeClimaxCopy,RidgeS
 GymLock/Views/Home/PreferencesView.swift [559] PreferencesView,PreferencesHome,CardStyleSection,TimeToGymEditor,PresetGlassRow,PresetPressStyle… — Preferences, reached from Profile.
 GymLock/Views/Home/ProfileView.swift [221] ProfileView — The Profile tab.
 GymLock/Views/Home/RootTabBar.swift [572] RootTab,TabMotion,TabItemLabel,TabTrack,LiquidGlassBar,MaterialTabBar… — The four destinations of the main app.
-GymLock/Views/Home/RootTabView.swift [389] RootTabView — The top-level navigation shell.
+GymLock/Views/Home/RootTabView.swift [390] RootTabView — The top-level navigation shell.
 GymLock/Views/Home/StreakCard.swift [239] StreakCardMetrics,StreakCardContent — How big the expanded streak card and its contents are on this device.
 GymLock/Views/Home/StreakChip.swift [116] StreakChip,PressableChipStyle — The compact streak control that lives in the top-right of home.
 GymLock/Views/Home/StreakIntroController.swift [342] StreakPresentation,StreakIntroController,Timing — The states the streak can be in.
@@ -208,14 +208,14 @@ GymLock/Views/Morning/AlarmSlotEditor.swift [126] AlarmSlotEditor — Edits one 
 GymLock/Views/Morning/AlarmSoundListView.swift [172] AlarmSoundListView — The Sound page, after Apple's own in Edit Alarm: Haptics at the top, the
 GymLock/Views/Morning/AlarmSoundPickerSheet.swift [151] AlarmSoundPickerSheet — Reuses the tracks and the import path already built in onboarding.
 GymLock/Views/Morning/AlarmSubpage.swift [48] AlarmSubpage — A page pushed from the Alarm screen, built the way the Alarm screen is:
-GymLock/Views/Morning/ArrivalViews.swift [428] ConfirmingArrivalView,ArrivalTroubleView,GymArrivedView — The brief moment between "the phone thinks you're at the gym" and "you are".
+GymLock/Views/Morning/ArrivalViews.swift [184] ConfirmingArrivalView,ArrivalTroubleView — The brief moment between "the phone thinks you're at the gym" and "you are".
 GymLock/Views/Morning/AudioFilePicker.swift [50] AudioFilePicker,Coordinator — The system Files picker for one audio file, wrapped for SwiftUI.
 GymLock/Views/Morning/BlockedAppsSetupView.swift [292] BlockedAppsSetupView — Choosing what GymLock actually blocks. Asked once, then never again.
 GymLock/Views/Morning/CantToday/CantTodayDrum.swift [523] CantTodayDrumEngine,Phase,Event,CantTodayDrum — GymLock · the "can't today" screen (three looks)
 GymLock/Views/Morning/CantToday/CantTodayHold.swift [131] +View,CantTodayHoldModifier — GymLock · the "can't today" screen (three looks)
 GymLock/Views/Morning/CantToday/CantTodayModel.swift [285] CantTodayDoor,CantTodayTarget,CantTodayAllowance,CantTodayCost,Kind,CantTodayData… — GymLock · the "can't today" screen (three looks)
 GymLock/Views/Morning/CantToday/CantTodayNudger.swift [134] CantTodayNudger — GymLock · the "can't today" screen (three looks)
-GymLock/Views/Morning/CantToday/Day0CantTodayB.swift [1715] D0B,D0BFrameKey,D0BMetrics,D0BReel,D0BBeat,D0BResched… — Day0CantTodayB.swift
+GymLock/Views/Morning/CantToday/Day0CantTodayB.swift [1726] D0B,D0BFrameKey,D0BMetrics,D0BReel,D0BBeat,D0BResched… — Day0CantTodayB.swift
 GymLock/Views/Morning/CantToday/MatrixPrinterCantTodayB.swift [2953] MatrixPrinterCantTodayB,MPBPressTarget,MPBPressStyle,MPBDrumCell,Target,Cost… — GymLock · the "can't today" screen · Matrix printer look (b)
 GymLock/Views/Morning/CantToday/RidgeCantTodayB.swift [2407] RCBM,RCBTime,RCBSky,RCBCam,RCBGeo,RCBShapes… — GymLock · the "can't today" screen · Ridge look (b)
 GymLock/Views/Morning/CantTodayView.swift [121] CantTodayView,CantTodayModel — The one skip screen (FLOW, Flow 4), the "can't today" page.
@@ -261,7 +261,7 @@ GymLock/Views/Morning/Missions/Screens/MissionLightStages.swift [281] MissionBac
 GymLock/Views/Morning/Missions/Screens/MissionSwapSheet.swift [117] MissionSwapSheet — GymLock · mission screens
 GymLock/Views/Morning/MomentumSavedView.swift [266] MomentumSavedView,MomentumSparkline — The result screen after a home fallback.
 GymLock/Views/Morning/MorningAlarmPlanView.swift [388] MorningAlarmPlanView — One overview of the next morning: when the alarm rings, what happens after
-GymLock/Views/Morning/MorningFlowView.swift [297] MorningFlowView — The router for a live morning.
+GymLock/Views/Morning/MorningFlowView.swift [304] MorningFlowView — The router for a live morning.
 GymLock/Views/Morning/MorningKit.swift [397] MorningHeader,HaloedGlyph,SparkMark,StatusPill,MorningPrimaryButton,MorningPrimaryStyle… — The small wordmark that sits at the top of every morning screen, with an
 GymLock/Views/Morning/MorningSetupFlowView.swift [123] MorningSetupFlowView,Step — The one-time setup that runs after activation.
 GymLock/Views/Morning/PlansChanged/Day0PauseStage.swift [1544] Day0PauseStage,Day0PauseWave,Day0PauseChipSpec,Day0PauseLowerThird,Day0PauseBeat,Kind… — Day0PauseStage.swift
