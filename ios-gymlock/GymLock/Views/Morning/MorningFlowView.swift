@@ -21,9 +21,6 @@ struct MorningFlowView: View {
     /// The session whose trip page is on screen right now. Arrival only plays
     /// the trip's "verified" finale when the user was looking at the trip.
     @State private var tripShownFor: UUID?
-    /// The session whose verified finale has finished, so the arrival screen
-    /// takes over and stays.
-    @State private var finaleDoneFor: UUID?
     /// The session whose X on the trip page opened the 30-second pause (first time this morning).
     @State private var tripPauseFor: UUID?
 
@@ -84,8 +81,9 @@ struct MorningFlowView: View {
         }
     }
 
-    /// Skip and reschedule end the morning on Home: the screen is captured first, the cover goes
-    /// without its slide, and `HomeLandingHost` folds the captured frame into the hero card.
+    /// Skip, reschedule and a verified arrival end the morning on Home: the screen is captured
+    /// first, the cover goes without its slide, and `HomeLandingHost` folds the captured frame
+    /// into the hero card.
     private func landOnHome(_ end: () -> Void) {
         HomeLanding.shared.capture()
         var transaction = Transaction()
@@ -129,7 +127,7 @@ struct MorningFlowView: View {
         case .countdown, .departed, .confirmingArrival:
             return true
         case .gymSuccess:
-            return tripShownFor == session.id && finaleDoneFor != session.id
+            return tripShownFor == session.id
         default:
             return false
         }
@@ -163,7 +161,13 @@ struct MorningFlowView: View {
             onAcknowledgeDeparture: { coordinator.acknowledgeDeparture() },
             onShown: { tripShownFor = sessionID },
             onHidden: { if tripShownFor == sessionID { tripShownFor = nil } },
-            onFinaleDone: { finaleDoneFor = sessionID }
+            // No arrival screen (Rishi, 2026-11-30): after "verified" the trip folds into the
+            // Home hero card, which shows the apps unlocked and the gym timer. The celebration
+            // stays in the done flow once the workout counts.
+            onFinaleDone: {
+                guard coordinator.session?.id == sessionID else { return }
+                landOnHome { coordinator.acknowledgeResult() }
+            }
         )
     }
 
@@ -279,16 +283,19 @@ struct MorningFlowView: View {
             )
 
         case .gymSuccess:
-            GymArrivedView(
-                session: session,
-                gymName: store.primaryGym?.name,
-                momentumWeeks: store.streak.weeks,
-                gymVisitsThisMonth: store.log.verifiedGymVisitsThisMonth,
-                shieldCapability: coordinator.shieldCapability,
-                voice: SessionVoice(session: session),
-                onDone: { coordinator.acknowledgeResult() },
-                onShare: { shareOrigin = .session(day: session.day) }
-            )
+            // Arrival without the trip page on screen ("I'm here" after trouble, a restored
+            // session, no gym route). There is no arrival screen: the screen that was up folds
+            // into the Home hero card.
+            Theme.canvas
+                .ignoresSafeArea()
+                .onAppear {
+                    // Next main-actor turn: never end the session inside a view update.
+                    let id = session.id
+                    Task { @MainActor in
+                        guard coordinator.session?.id == id, coordinator.route == .gymSuccess else { return }
+                        landOnHome { coordinator.acknowledgeResult() }
+                    }
+                }
         }
     }
 }
