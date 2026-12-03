@@ -267,14 +267,14 @@ struct TripStatusRow: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
                 status
-                hereButton
+                hereButton(hintAlignment: .bottomTrailing)
             }
             .fixedSize()
             .frame(height: 56)
 
             VStack(spacing: 6) {
                 status
-                hereButton
+                hereButton(hintAlignment: .bottom)
             }
             .fixedSize()
         }
@@ -295,7 +295,22 @@ struct TripStatusRow: View {
 
     /// Both labels sit in one ZStack so the button is always as wide as the
     /// longer one and never jumps when it switches.
-    private var hereButton: some View {
+    /// Right under the button while "finding you…" runs, so the wait is explained where the
+    /// eye already is (Rishi, 2026-12-03). An overlay below the button: nothing else moves.
+    private func findingHint(alignment: Alignment) -> some View {
+        Text(TripCopy.findingHint(seconds: Int(ArrivalTuning.manualFixTimeout)))
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Theme.inkSecondary)
+            .lineLimit(1)
+            .fixedSize()
+            .offset(y: 20)
+            .opacity(isFinding ? 1 : 0)
+            .animation(.easeOut(duration: 0.2), value: isFinding)
+            .allowsHitTesting(false)
+            .accessibilityHidden(!isFinding)
+    }
+
+    private func hereButton(hintAlignment: Alignment) -> some View {
         Button {
             Haptics.tap()
             onHere()
@@ -318,6 +333,7 @@ struct TripStatusRow: View {
         .animation(.easeOut(duration: 0.15), value: isFinding)
         .accessibilityLabel(TripCopy.hereButton)
         .accessibilityHint(TripCopy.hereHint)
+        .overlay(alignment: hintAlignment) { findingHint(alignment: hintAlignment) }
     }
 
     private var idleLabel: some View {
