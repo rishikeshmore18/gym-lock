@@ -87,13 +87,6 @@ final class TripSimulation {
         stopsAt = 0.5
     }
 
-    /// "i'm at the gym" found the gym area in a test: play the shortened check, then confirm.
-    func runManualDwell() {
-        guard isActive else { return }
-        task?.cancel()
-        task = Task { [weak self] in await self?.dwellThenConfirm() }
-    }
-
     /// Called by `TripModel.start()` instead of turning GPS on.
     func attach(_ model: TripModel) {
         self.model = model

@@ -236,8 +236,10 @@ struct TripNoteLine: View {
             Text(current?.text ?? "")
                 .font(.system(size: 13, weight: .medium))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
+        // Its own natural width: the line it sits under can be shorter than it
+        // ("finish the trip."), which truncated it to "signal is wea…".
+        .fixedSize(horizontal: true, vertical: false)
         .foregroundStyle(Theme.inkSecondary)
         .opacity(note == nil ? 0 : 1)
         .animation(.easeOut(duration: 0.2), value: note)

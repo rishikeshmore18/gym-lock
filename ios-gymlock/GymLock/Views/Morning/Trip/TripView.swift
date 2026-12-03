@@ -301,14 +301,18 @@ struct TripView: View {
     }
 
     /// "i'm at the gym". The coordinator moves the route itself when a fix lands inside the
-    /// gym area (the 2-minute check) or never comes (the photo panel); only "far" stays here.
+    /// gym area (verified at once) or never comes (the photo panel); only "far" stays here.
     private func imHere() {
         guard !isFinding else { return }
         isFinding = true
         farTask?.cancel()
         farLine = nil
         Task {
+            let began = Date()
             let result = await onManualCheck()
+            // Keep "finding you…" up long enough to read, even when the answer is instant.
+            let shown = Date().timeIntervalSince(began)
+            if shown < 0.8 { try? await Task.sleep(for: .seconds(0.8 - shown)) }
             isFinding = false
             if case .far(let metres) = result { showFar(metres) }
         }

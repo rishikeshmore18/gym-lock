@@ -416,7 +416,7 @@ enum SimCatalog {
                                conditions: st, fixedNotes: ["Signal and travel time: faked", "Your real saved gym photos are never read or written"], writesRealData: true)
         case .imHereInside, .imHereFar, .imHereNoFix:
             let expected = step == .imHereInside
-                ? "Tap i'm at the gym: finding you, then the shortened check, then verified."
+                ? "Tap i'm at the gym: finding you, then verified at once (no 2-minute check)."
                 : step == .imHereFar
                 ? "Tap i'm at the gym: finding you, then \"you're 2.4 km from <gym>.\" for 3 s; the trip goes on."
                 : "Tap i'm at the gym: finding you, then \"snap your gym.\" with take a photo."
