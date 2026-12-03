@@ -390,6 +390,41 @@ enum SimCatalog {
                                time: .now(note: "gym time is now plus your time to gym"),
                                journey: SimJourneyReading(state: .notDeparted, verified: false, note: "You do the moving."),
                                conditions: st, fixedNotes: ["Location: real GPS", "Needs your gym set"], writesRealData: true)
+        case .gpsSettingsOff, .gpsPreciseOff, .gpsWhileUsing:
+            let setting = step == .gpsSettingsOff ? "location off" : step == .gpsPreciseOff ? "precise location off" : "while using only"
+            return SimScenario(step: step, summary: "Starts the trip demo as if GymLock's location were set to \(setting).",
+                               expected: "The settings card rises once over the trip page: open settings / not now.", stage: .journey,
+                               time: .now(note: "gym time is now plus your time to gym"),
+                               journey: SimJourneyReading(state: .onTheWay, verified: false, note: "Parks halfway; walk does not reach the gym."),
+                               conditions: st, fixedNotes: ["Location setting: faked, your real setting is untouched"], writesRealData: true)
+        case .gpsWeakOnTheWay:
+            return SimScenario(step: step, summary: "Starts the trip demo with a weak signal the whole way.",
+                               expected: "\"signal is weak. still tracking.\" under \"finish the trip.\" once on the way. No popup.", stage: .journey,
+                               time: .now(note: "gym time is now plus your time to gym"),
+                               journey: SimJourneyReading(state: .onTheWay, verified: false, note: "Parks halfway with a weak signal."),
+                               conditions: st, fixedNotes: ["Signal: faked weak"], writesRealData: true)
+        case .gpsCantSeeSaved, .gpsCantSeeNone:
+            let saved = step == .gpsCantSeeSaved
+            return SimScenario(step: step, summary: saved
+                               ? "Weak signal, travel time already up, a gym photo saved."
+                               : "Weak signal, travel time already up, no gym photo saved.",
+                               expected: saved
+                               ? "\"can't see you yet.\" with take a photo; any photo stands in for a match; verified."
+                               : "\"can't see you yet.\" with keep going and ok only.", stage: .journey,
+                               time: .now(note: "gym time is now plus your time to gym"),
+                               journey: SimJourneyReading(state: .onTheWay, verified: false, note: "Parks halfway, gym area never seen."),
+                               conditions: st, fixedNotes: ["Signal and travel time: faked", "Your real saved gym photos are never read or written"], writesRealData: true)
+        case .imHereInside, .imHereFar, .imHereNoFix:
+            let expected = step == .imHereInside
+                ? "Tap i'm at the gym: finding you, then the shortened check, then verified."
+                : step == .imHereFar
+                ? "Tap i'm at the gym: finding you, then \"you're 2.4 km from <gym>.\" for 3 s; the trip goes on."
+                : "Tap i'm at the gym: finding you, then \"snap your gym.\" with take a photo."
+            return SimScenario(step: step, summary: "Parks the trip demo halfway. Tap \"i'm at the gym\" next to \"gym next\".",
+                               expected: expected, stage: .journey,
+                               time: .now(note: "gym time is now plus your time to gym"),
+                               journey: SimJourneyReading(state: .onTheWay, verified: false, note: "Parks halfway; the fix is faked."),
+                               conditions: st, fixedNotes: ["Manual check: faked result"], writesRealData: true)
         case .countdownExpired:
             return SimScenario(step: step, summary: "Moves the preparation deadline into the past.",
                                expected: "Window expires and the expiry path runs.", stage: .journey,

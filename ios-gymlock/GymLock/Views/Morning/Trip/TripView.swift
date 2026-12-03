@@ -171,6 +171,10 @@ struct TripView: View {
         .onDisappear {
             model?.stop()
             farTask?.cancel()
+            #if DEBUG
+            // A parked GPS-case test ends with its trip page, so a real morning gets real GPS.
+            if TripSimulation.shared.gpsCase != nil { TripSimulation.shared.stop() }
+            #endif
             onHidden()
         }
         // The departure moment is a change on this page, not a screen: once it
@@ -251,8 +255,11 @@ struct TripView: View {
     private func cantSeeDue(at now: Date, model: TripModel) -> Bool {
         guard phase == .onTheWay, popup == nil, cameraSource == nil, !isFinding else { return false }
         guard !TripPopupLedger.cantSeeShown.contains(session.id) else { return false }
-        guard let departedAt = session.departedAt, model.routeTravelTime > 0 else { return false }
         guard model.isSignalWeak(at: now) else { return false }
+        #if DEBUG
+        if TripSimulation.shared.gpsCase?.travelTimeUp == true { return true }
+        #endif
+        guard let departedAt = session.departedAt, model.routeTravelTime > 0 else { return false }
         return now >= departedAt.addingTimeInterval(model.routeTravelTime + 5 * 60)
     }
 

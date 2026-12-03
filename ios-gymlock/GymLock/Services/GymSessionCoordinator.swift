@@ -1030,6 +1030,11 @@ final class GymSessionCoordinator {
     }
 
     var gymPhotoCheck: GymPhotoCheck {
+        #if DEBUG
+        if let saved = TripSimulation.shared.gpsCase?.savedGymPhoto {
+            return saved ? .matchGym(store?.primaryGym?.id ?? UUID()) : .gear
+        }
+        #endif
         if arrival.sawGymArea { return .gear }
         if let gymID = store?.primaryGym?.id, GymPhotoReference.hasReference(gymID: gymID) {
             return .matchGym(gymID)
@@ -1042,6 +1047,23 @@ final class GymSessionCoordinator {
     /// location off) hands over to the photo panel. It never unlocks anything by itself.
     func manualCheckIn() async -> GymArrivalMonitor.ManualCheck {
         guard let current = session, current.state.isLive, !current.gymArrivalVerified else { return .started }
+        #if DEBUG
+        if let faked = TripSimulation.shared.gpsCase?.manual {
+            // A GPS-case test: the fix is faked, the rest is the real path.
+            try? await Task.sleep(for: .seconds(1.5))
+            switch faked {
+            case .started:
+                debugNoteCandidate()
+                TripSimulation.shared.runManualDwell()
+            case .noFix:
+                debugNoteCandidate()
+                reportArrivalTroubleManually()
+            case .far:
+                break
+            }
+            return faked
+        }
+        #endif
         let result = await arrival.manualCheck()
         if result == .noFix, session?.state != .arrivalTrouble {
             // The monitor wasn't watching (location off, no Always permission): no state moved.

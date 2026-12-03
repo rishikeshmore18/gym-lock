@@ -17,11 +17,18 @@ enum GymPhotoReference {
 
     /// True when at least one fingerprint is saved for this gym.
     static func hasReference(gymID: UUID) -> Bool {
+        #if DEBUG
+        if let saved = TripSimulation.shared.gpsCase?.savedGymPhoto { return saved }
+        #endif
         FileManager.default.fileExists(atPath: fileURL(gymID: gymID).path)
     }
 
     /// Saves a fingerprint of a photo that passed inside the gym area.
     static func save(imageData: Data, gymID: UUID) async {
+        #if DEBUG
+        // Tests never write to the user's real saved gym photos.
+        if TripSimulation.shared.gpsCase != nil { return }
+        #endif
         let url = fileURL(gymID: gymID)
         let keep = Self.keep
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
@@ -39,6 +46,10 @@ enum GymPhotoReference {
 
     /// True when the photo looks like the same place as a saved fingerprint.
     static func matches(imageData: Data, gymID: UUID) async -> Bool {
+        #if DEBUG
+        // The "gym photo saved" test has no real fingerprint: any photo stands in for a match.
+        if TripSimulation.shared.gpsCase?.savedGymPhoto == true { return true }
+        #endif
         let url = fileURL(gymID: gymID)
         let limit = Self.matchDistance
         return await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in

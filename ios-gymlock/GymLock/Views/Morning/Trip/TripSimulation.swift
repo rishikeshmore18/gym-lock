@@ -26,6 +26,28 @@ final class TripSimulation {
     @ObservationIgnored private var start = CLLocationCoordinate2D(latitude: 0, longitude: 0)
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var hasStartedTrip = false
+    /// Where along the route the walk stops, 0...1. Below 1 the demo parks on the way and never
+    /// reaches the gym, for the GPS-case tests.
+    @ObservationIgnored private var stopsAt: Double = 1
+
+    /// A GPS-case test (Rishi, 2026-12-03). Each field fakes one location input only; the real
+    /// trip page, popups, camera and coordinator calls run as they would on a real morning.
+    /// Nothing here touches the user's real settings or saved gym photos.
+    struct GPSCase {
+        /// The location permission the trip page should see.
+        var issue: TripLocationIssue? = nil
+        /// The signal counts as weak the whole trip.
+        var weak = false
+        /// The route's travel time counts as already up ("can't see you yet.").
+        var travelTimeUp = false
+        /// A saved gym photo exists (and any photo matches it); false: none saved; nil: real.
+        var savedGymPhoto: Bool? = nil
+        /// What "i'm at the gym" finds, instead of a real fix.
+        var manual: GymArrivalMonitor.ManualCheck? = nil
+    }
+
+    /// The running GPS-case test, nil outside one.
+    private(set) var gpsCase: GPSCase?
 
     /// Seconds of standing at home before walking off.
     private static let holdAtHome: Double = 3
@@ -51,9 +73,25 @@ final class TripSimulation {
         task?.cancel()
         task = nil
         isActive = false
+        gpsCase = nil
+        stopsAt = 1
         dwellProgress = nil
         hasStartedTrip = false
         model = nil
+    }
+
+    /// Turns the armed demo into a GPS-case test: the walk parks halfway, on the way.
+    func configure(_ gpsCase: GPSCase) {
+        guard isActive else { return }
+        self.gpsCase = gpsCase
+        stopsAt = 0.5
+    }
+
+    /// "i'm at the gym" found the gym area in a test: play the shortened check, then confirm.
+    func runManualDwell() {
+        guard isActive else { return }
+        task?.cancel()
+        task = Task { [weak self] in await self?.dwellThenConfirm() }
     }
 
     /// Called by `TripModel.start()` instead of turning GPS on.
@@ -92,7 +130,7 @@ final class TripSimulation {
         var hasDeparted = false
         while !Task.isCancelled {
             guard isTripLive else { stop(); return }
-            let fraction = min(1, Date().timeIntervalSince(began) / Self.tripSeconds)
+            let fraction = min(stopsAt, Date().timeIntervalSince(began) / Self.tripSeconds)
             let point = Self.point(along: fraction * total, path: path, sums: sums)
             model.ingest(point)
 
@@ -100,13 +138,20 @@ final class TripSimulation {
                 hasDeparted = true
                 coordinator?.markDeparted(detected: true)
             }
-            if fraction >= 1 { break }
+            if fraction >= stopsAt { break }
             try? await Task.sleep(for: .milliseconds(100))
         }
         guard !Task.isCancelled else { return }
+        // A GPS-case test parks on the way; the user drives the rest.
+        guard stopsAt >= 1 else { return }
 
         // Inside the gym area: the real candidate path, then a short dwell.
         coordinator?.debugNoteCandidate()
+        await dwellThenConfirm()
+    }
+
+    /// The shortened two-minute check, then the real confirm.
+    private func dwellThenConfirm() async {
         let dwellBegan = Date()
         while !Task.isCancelled {
             guard isTripLive else { stop(); return }

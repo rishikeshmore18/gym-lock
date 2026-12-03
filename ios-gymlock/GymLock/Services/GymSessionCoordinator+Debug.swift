@@ -24,6 +24,17 @@ extension GymSessionCoordinator {
         // The trip page, end to end.
         case tripDemo
         case tripRealWalk
+        // GPS cases on the trip page (Rishi, 2026-12-03): the trip parks on the way, one
+        // location input is faked, everything else is real.
+        case gpsSettingsOff
+        case gpsPreciseOff
+        case gpsWhileUsing
+        case gpsWeakOnTheWay
+        case gpsCantSeeSaved
+        case gpsCantSeeNone
+        case imHereInside
+        case imHereFar
+        case imHereNoFix
 
         // Screen Time
         case familyControlsAuthorized
@@ -141,7 +152,9 @@ extension GymSessionCoordinator {
             switch self {
             case .alarmFired, .snoozedMorning, .snoozeElapsed, .alarmFiredEvening,
                  .imGoing, .missionComplete, .departed,
-                 .countdownAt75, .countdownExpired, .tripDemo, .tripRealWalk:
+                 .countdownAt75, .countdownExpired, .tripDemo, .tripRealWalk,
+                 .gpsSettingsOff, .gpsPreciseOff, .gpsWhileUsing, .gpsWeakOnTheWay,
+                 .gpsCantSeeSaved, .gpsCantSeeNone, .imHereInside, .imHereFar, .imHereNoFix:
                 "flow"
             case .familyControlsAuthorized, .familyControlsDenied,
                  .shieldApplied, .shieldRemoved, .technicalRelease:
@@ -206,6 +219,15 @@ extension GymSessionCoordinator {
             case .countdownExpired: "countdown expired"
             case .tripDemo: "trip demo (automatic)"
             case .tripRealWalk: "trip test (walk to your gym)"
+            case .gpsSettingsOff: "trip: location off card"
+            case .gpsPreciseOff: "trip: precise location off card"
+            case .gpsWhileUsing: "trip: while using only card"
+            case .gpsWeakOnTheWay: "trip: weak signal on the way"
+            case .gpsCantSeeSaved: "trip: can't see you yet (gym photo saved)"
+            case .gpsCantSeeNone: "trip: can't see you yet (no gym photo)"
+            case .imHereInside: "trip: i'm at the gym, inside"
+            case .imHereFar: "trip: i'm at the gym, far away"
+            case .imHereNoFix: "trip: i'm at the gym, no fix"
             case .familyControlsAuthorized: "FamilyControls authorized"
             case .familyControlsDenied: "FamilyControls denied"
             case .shieldApplied: "shield applied"
@@ -331,6 +353,12 @@ extension GymSessionCoordinator {
         if session?.state == .activationMission { beginPreparation() }
     }
 
+    /// The trip demo, parked halfway on the way, with one location input faked.
+    func debugStartGPSCase(_ gpsCase: TripSimulation.GPSCase) {
+        debugStartTrip(simulated: true)
+        TripSimulation.shared.configure(gpsCase)
+    }
+
     func simulate(_ step: DebugStep) {
         // A test may move the alarm, the sleep schedule and the gym days to make "now" the right
         // moment. Keep a copy of the user's own settings first; they come back when the test
@@ -412,6 +440,25 @@ extension GymSessionCoordinator {
 
         case .tripRealWalk:
             debugStartTrip(simulated: false)
+
+        case .gpsSettingsOff:
+            debugStartGPSCase(.init(issue: .off))
+        case .gpsPreciseOff:
+            debugStartGPSCase(.init(issue: .preciseOff))
+        case .gpsWhileUsing:
+            debugStartGPSCase(.init(issue: .whileUsing))
+        case .gpsWeakOnTheWay:
+            debugStartGPSCase(.init(weak: true))
+        case .gpsCantSeeSaved:
+            debugStartGPSCase(.init(weak: true, travelTimeUp: true, savedGymPhoto: true))
+        case .gpsCantSeeNone:
+            debugStartGPSCase(.init(weak: true, travelTimeUp: true, savedGymPhoto: false))
+        case .imHereInside:
+            debugStartGPSCase(.init(manual: .started))
+        case .imHereFar:
+            debugStartGPSCase(.init(manual: .far(2_400)))
+        case .imHereNoFix:
+            debugStartGPSCase(.init(manual: .noFix))
 
         // MARK: Screen Time
 
