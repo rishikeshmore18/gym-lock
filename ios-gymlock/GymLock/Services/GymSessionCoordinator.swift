@@ -1004,11 +1004,50 @@ final class GymSessionCoordinator {
     /// Someone locked out of their apps while standing in their gym must have a way forward
     /// that does not depend on satellite reception. The phone already saw them enter the gym
     /// area, so a photo with gym gear in it is the proof.
-    func confirmArrivalByPhoto() {
-        guard session?.state == .arrivalTrouble else { return }
+    ///
+    /// Also reachable from the trip page's "can't see you yet" popup and after "i'm at the gym"
+    /// (Rishi, 2026-12-03), so any state of the trip can end here. A photo that passed while iOS
+    /// saw the gym area becomes a saved fingerprint of the user's gym (`GymPhotoReference`).
+    func confirmArrivalByPhoto(imageData: Data? = nil) {
+        guard let current = session, current.state.isLive, !current.gymArrivalVerified else { return }
+        let allowed: [GymSessionState] = [.departed, .approachingGym, .arrivalTrouble]
+        guard allowed.contains(current.state) else { return }
+        if arrival.sawGymArea, let imageData, let gymID = store?.primaryGym?.id {
+            Task { await GymPhotoReference.save(imageData: imageData, gymID: gymID) }
+        }
         // First, so the monitor's own callback finds the arrival already made.
         confirmArrival(manual: true)
-        arrival.acceptManualConfirmation()
+        arrival.acceptPhotoConfirmation()
+    }
+
+    /// How this morning's gym photo is checked (Rishi, 2026-12-01 / 2026-12-03).
+    enum GymPhotoCheck: Equatable {
+        /// Any gym gear passes: iOS saw the gym area, or no gym photo is saved yet (there is
+        /// always a manual way in).
+        case gear
+        /// The photo must match the user's saved gym photo: the gym area was never seen.
+        case matchGym(UUID)
+    }
+
+    var gymPhotoCheck: GymPhotoCheck {
+        if arrival.sawGymArea { return .gear }
+        if let gymID = store?.primaryGym?.id, GymPhotoReference.hasReference(gymID: gymID) {
+            return .matchGym(gymID)
+        }
+        return .gear
+    }
+
+    /// "i'm at the gym" on the trip page (Rishi, 2026-12-03). One fresh fix decides: inside the
+    /// gym area starts the 2-minute check, far away changes nothing, and no fix (weak signal or
+    /// location off) hands over to the photo panel. It never unlocks anything by itself.
+    func manualCheckIn() async -> GymArrivalMonitor.ManualCheck {
+        guard let current = session, current.state.isLive, !current.gymArrivalVerified else { return .started }
+        let result = await arrival.manualCheck()
+        if result == .noFix, session?.state != .arrivalTrouble {
+            // The monitor wasn't watching (location off, no Always permission): no state moved.
+            reportArrivalTrouble()
+        }
+        return result
     }
 
     /// Gives up on confirming and releases the apps without crediting a visit.

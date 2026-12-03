@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymLock prototype: trip location cases</title>
+<style>
+/* Theme.swift tokens */
+:root{
+  --canvas:#FAF9F6;
+  --surface-muted:#F5F3EF; /* Theme.surfaceMuted */      /* Theme.canvas */
+  --surface:#FFFFFF;     /* Theme.surface */
+  --ink:#1A1A1A;         /* Theme.ink */
+  --ink2:#6B6B6B;        /* Theme.inkSecondary */
+  --ink3:#999999;        /* Theme.inkTertiary */
+  --border:#E8E8E8;      /* Theme.border */
+  --ridge-scrim:rgba(10,10,10,.62);   /* RidgeTripView arrivalLayer */
+  --matrix-takeover:#141414;          /* MatrixTripStyle.takeover */
+  --matrix-board:#1A1A1A;             /* MatrixTripStyle.board */
+  --matrix-dot:#F4F4F2;               /* MatrixTripStyle.dot */
+  --ease:cubic-bezier(0,0,.2,1);      /* plain easeOut */
+  --fade:.25s;
+  --font:-apple-system,system-ui,"SF Pro Text",sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#D9D9D6;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 12px 28px;gap:12px}
+button{font-family:inherit}
+
+/* ---------- debug controls (outside the phone) ---------- */
+.dbg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;max-width:760px;font-size:13px}
+.seg{display:inline-flex;border:1px solid #9a9a96;border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;cursor:pointer;color:#333}
+.seg button.on{background:#222;color:#fff}
+.dbtn{border:1px solid #9a9a96;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+.dbtn:disabled{opacity:.4;cursor:default}
+.dbg label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.cap{font-size:12.5px;color:#444;min-height:18px;text-align:center}
+.hap{font-size:12.5px;color:#222;font-family:ui-monospace,Menlo,monospace;min-height:18px;text-align:center}
+.cap b{font-weight:600}
+
+/* ---------- phone ---------- */
+.phone{position:relative;width:var(--W);height:var(--H);border-radius:44px;overflow:hidden;background:var(--canvas);box-shadow:0 0 0 10px #111,0 20px 40px rgba(0,0,0,.25);flex:none;--top:59px;--bot:34px;--W:393px;--H:852px}
+.phone.se{border-radius:28px;--top:20px;--bot:0px;--W:375px;--H:667px}
+.layer{position:absolute;inset:0}
+
+/* glass circle for floating controls (the only blur) */
+.glass{position:absolute;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0}
+.glass svg{width:16px;height:16px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
+
+/* ---------- normal trip page stand-ins (RidgeTripView / MatrixTripView) ---------- */
+.trip{position:absolute;inset:0}
+.glass.r{right:16px;left:auto}
+.gcap{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+  background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);font:700 17px/21px var(--round);white-space:nowrap}
+.gcap svg{width:13px;height:13px;fill:var(--ink)}
+.glass svg.f{fill:var(--ink);stroke:none}
+/* Ridge */
+.rt-map{position:absolute;inset:0;background:var(--surface-muted)}
+.rt-map svg{position:absolute;left:0;top:0}
+.rt-fade{position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 70px);background:linear-gradient(to bottom,rgba(250,249,246,.9),rgba(250,249,246,0))}
+.rt-sheet{position:absolute;left:0;right:0;bottom:0;height:calc(372px + var(--bot));background:var(--canvas);border-radius:24px 24px 0 0;border:1px solid var(--border);border-bottom:0;box-shadow:0 -6px 15px rgba(0,0,0,.06)}
+.rt-band{position:absolute;left:0;top:0;width:100%;height:70px;border-radius:24px 24px 0 0;overflow:hidden}
+.rt-text{position:absolute;inset:0;padding:70px 24px calc(var(--bot) + 34px);display:flex;flex-direction:column;transition:opacity .5s var(--ease)}
+.arrived .rt-text{opacity:0}
+.rt-cd{height:72px;display:flex;align-items:baseline;justify-content:space-between}
+.rt-cd .clk{font:700 68px/72px var(--round);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.rt-cd .by{font:600 15px/18px var(--round);color:var(--ink3)}
+.rt-info{margin-top:2px;height:22px;display:flex;align-items:center;justify-content:space-between}
+.rt-info .d{font:600 15px/18px var(--round);color:var(--ink2)}
+.rt-info .n{font:500 13px/16px var(--font);color:var(--ink3)}
+.rt-h{margin-top:14px;font:700 24px/29px var(--round);color:var(--ink);white-space:nowrap}
+.rt-sup{position:relative;margin-top:4px;min-height:42px;font:500 15px/20px var(--font);color:var(--ink2)}
+.rt-act{margin-top:auto;height:56px;position:relative}
+/* Matrix */
+.mt{display:flex;flex-direction:column;padding-top:calc(var(--top) + 2px)}
+.mt-top{position:relative;height:44px;flex:none;display:flex;align-items:center;justify-content:center;gap:7px;font:700 17px/21px var(--font);color:var(--ink)}
+.mt-top svg{width:14px;height:14px;fill:#E85D4E} /* Theme.accent: the lock is coral in MatrixTripView */
+.mt-top .glass{left:16px;top:0}
+.mt-board{position:relative;flex:1;min-height:180px;margin:8px 20px 0;border-radius:24px;overflow:hidden;background:var(--matrix-board);
+  background-image:radial-gradient(circle,rgba(244,244,242,.2) 1.4px,transparent 1.8px);background-size:20px 20px;background-position:10px 10px}
+.mt-board svg{position:absolute;inset:0;width:100%;height:100%}
+.mt-ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:10px}
+.mt-ctl .glass{position:relative;width:40px;height:40px;background:rgba(255,255,255,.16)}
+.mt-ctl .glass svg{stroke:#fff;fill:none;width:16px;height:16px;position:static}
+.mt-info{flex:none;padding:12px 20px calc(var(--bot) + 16px)}
+.mt-cd{font:700 64px/76px var(--round);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mt-det{margin-top:2px;display:flex;justify-content:space-between;font:500 15px/18px var(--font);color:var(--ink2);font-variant-numeric:tabular-nums}
+.mt-meter{margin-top:10px;height:14px;display:flex;align-items:center;gap:12px}
+.mt-dots{flex:1;display:flex;justify-content:space-between}
+.mt-dots i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.mt-dots i.o{opacity:.14}
+.mt-meter svg{width:22px;height:10px;fill:var(--ink);opacity:.5;flex:none}
+.mt-hb{position:relative;margin-top:12px;min-height:72px}
+.mt-hb .h{font:700 26px/31px var(--font);color:var(--ink);white-space:nowrap}
+.mt-hb .s{margin-top:2px;font:500 15px/18px var(--font);color:var(--ink2)}
+.mt-act{margin-top:10px;height:56px;position:relative}
+/* shared action zone bits */
+.tbtn0{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:16px;background:var(--ink);color:#fff;font:600 17px var(--font);cursor:default}
+.tbtn0 svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.statusrow{display:flex;align-items:center;justify-content:center;gap:14px;height:56px;font:600 16px/20px var(--font);color:var(--ink)}
+.statusrow i{width:1px;height:16px;background:rgba(26,26,26,.28)}
+.act-a,.act-b{position:absolute;inset:0;transition:opacity .2s var(--ease)}
+/* weak signal line: overlay in the spare line of the support block, never moves layout */
+.weak{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:5px;font:500 13px/16px var(--font);opacity:0;transition:opacity .2s var(--ease);pointer-events:none}
+.weak.on{opacity:1}
+.weak svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.weak.r{color:var(--ink2)}
+.weak.m{color:var(--ink2)}
+.weak.m svg,.weak.r svg{}
+/* ---------- popup bottom sheet card ---------- */
+.pop{position:absolute;inset:0;pointer-events:none}
+.pop.on{pointer-events:auto}
+.pop-dim{position:absolute;inset:0;background:rgba(0,0,0,.18);opacity:0;transition:opacity .3s var(--ease)}
+.pop.on .pop-dim{opacity:1}
+.pop-card{position:absolute;left:12px;right:12px;bottom:calc(var(--bot) + 8px);background:var(--surface);border:1px solid var(--border);border-radius:24px;
+  box-shadow:0 6px 16px rgba(0,0,0,.05);padding:28px 28px 8px;opacity:0;transform:translateY(48px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.pop.on .pop-card{opacity:1;transform:none}
+.rm .pop-dim,.rm .pop-card{transition:opacity .2s linear}
+.rm .pop-card{transform:none}
+.pop-card.one{padding-bottom:28px}
+.pop-ico{width:28px;height:28px;margin-bottom:14px;display:block}
+.pop-ico *{stroke:var(--ink)}
+.pop-ico .fl{fill:var(--ink);stroke:none}
+.pop-h{font:700 21px/26px var(--font);color:var(--ink)}
+.pop-s{margin-top:8px;font:500 15px/20px var(--font);color:var(--ink2)}
+.pop-b{margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:16px;background:var(--ink);color:#fff;font:600 17px var(--font);cursor:pointer;
+  transition:transform .28s cubic-bezier(0,0,.2,1)}
+.pop-b:active{transform:scale(.97);transition:transform .12s var(--ease)}
+.pop-b svg{width:20px;height:20px;fill:#fff}
+.pop-t{margin-top:4px;display:block;width:100%;height:44px;border:0;background:none;color:var(--ink2);font:500 15px var(--font);cursor:pointer}
+/* ---------- takeover shared ---------- */
+.take{opacity:0;transition:opacity .5s var(--ease)}
+.take.on{opacity:1}
+.take{pointer-events:none}.take.on{pointer-events:auto}
+.take:not(.on) .view{pointer-events:none}
+.rm .take{transition-duration:.2s}
+.t-title{color:#fff;font-size:34px;font-weight:700;line-height:41px;white-space:nowrap}
+.swap{position:relative}
+.view{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity var(--fade) var(--ease)}
+.view.show{opacity:1;pointer-events:auto}
+.rm .view{transition-duration:.2s}
+
+/* ---------- Ridge panel (RidgeTripVerifyPanel) ---------- */
+.ridge-scrim{position:absolute;inset:0;background:var(--ridge-scrim)}
+.r-panel{position:absolute;left:24px;right:24px;top:74%;transform:translateY(-50%)}
+.r-title{font-family:var(--round)}
+.r-swap{height:207px}
+.r-row{display:flex;align-items:baseline;justify-content:space-between;padding-top:26px;font:600 17px/21px var(--round)}
+.r-row .l{color:rgba(255,255,255,.8);display:flex}
+.r-row .dots{display:inline-block;width:22px;text-align:left}
+.r-row .time{color:#fff;font-variant-numeric:tabular-nums;transition:opacity .3s var(--ease)}
+.verified .r-row .time{opacity:0}
+.r-barbox{position:relative;height:56px;margin-top:6px}
+.r-bar{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;width:100%;height:18px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.18);
+  transition:width .55s cubic-bezier(.5,0,.2,1),height .55s cubic-bezier(.5,0,.2,1)}
+.verified .r-bar{width:56px;height:56px}
+.rm .r-bar,.rm.verified .r-bar{transition:none}
+.r-fill{position:absolute;left:0;top:0;bottom:0;background:#fff;transition:opacity .55s cubic-bezier(.5,0,.2,1)}
+.verified .r-fill{opacity:0}
+.r-ring{position:absolute;inset:0;border:2px solid #fff;border-radius:50%;opacity:0;transition:opacity .55s cubic-bezier(.5,0,.2,1)}
+.verified .r-ring{opacity:1}
+.r-check{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;opacity:0;transition:opacity .55s cubic-bezier(.5,0,.2,1)}
+.verified .r-check{opacity:1}
+.r-check path{fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:31.8;stroke-dashoffset:31.8}
+.verified .r-check path{stroke-dashoffset:0;transition:stroke-dashoffset .5s cubic-bezier(.4,.1,.2,1) .45s}
+.rm.verified .r-check path{transition:none}
+.r-sup{position:relative;margin-top:10px;min-height:40px;font:500 14px/17px var(--font);color:rgba(255,255,255,.55);text-align:left}
+.r-sup span{position:absolute;left:0;right:0;top:0;transition:opacity .3s var(--ease)}
+.r-sup .a{opacity:1}.r-sup .b{opacity:0}
+.verified .r-sup .a{opacity:0}.verified .r-sup .b{opacity:1}
+.r-fb .head{padding-top:26px;font:600 17px/21px var(--round);color:rgba(255,255,255,.8)}
+.r-fb .sup{margin-top:10px;font:500 14px/17px var(--font);color:rgba(255,255,255,.55);min-height:34px}
+.r-fb .btnw{margin-top:16px}
+
+/* primary button on dark: Theme.surface fill, Theme.ink label, 56 / 16 */
+.pbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:600 17px var(--font);cursor:pointer;
+  transition:transform .28s cubic-bezier(.34,1.3,.64,1)}
+.pbtn:active{transform:scale(.97);transition:transform .12s var(--ease)}
+.pbtn svg{width:20px;height:20px;fill:var(--ink)}
+
+/* ---------- Matrix panel (MatrixTripVerifyPanel) ---------- */
+.matrix-bg{position:absolute;inset:0;background:var(--matrix-takeover)}
+.m-panel{position:absolute;inset:0;padding:0 32px 40px;display:flex;align-items:center;justify-content:center}
+.m-col{width:100%;display:flex;flex-direction:column;align-items:center}
+.m-swap{height:317px;width:100%}
+.m-prog{display:flex;flex-direction:column;align-items:center}
+.m-prog canvas{width:264px;height:192px;margin-top:34px;margin-bottom:26px;display:block}
+.m-status{display:flex;gap:14px;align-items:baseline;height:21px;font:600 17px/21px var(--font);white-space:nowrap}
+.m-status .l{color:rgba(255,255,255,.85);display:flex}
+.m-status .dd{display:inline-block;width:20px;text-align:left}
+.m-status .time{font-family:var(--round);font-variant-numeric:tabular-nums;color:rgba(255,255,255,.45)}
+.m-sup{position:relative;margin-top:10px;width:250px;height:34px;font:500 14px/17px var(--font);color:rgba(255,255,255,.5);text-align:center}
+.m-sup span{position:absolute;left:0;right:0;top:0;transition:opacity .3s var(--ease)}
+.m-sup .b{opacity:0}
+.verified .m-sup .a{opacity:0}.verified .m-sup .b{opacity:1}
+.m-fb{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.m-fb .head{font:600 17px/21px var(--font);color:rgba(255,255,255,.85);text-align:center}
+.m-fb .sup{margin-top:10px;width:250px;font:500 14px/17px var(--font);color:rgba(255,255,255,.5);text-align:center}
+.m-fb .btnw{margin-top:28px;width:100%}
+
+/* ---------- camera (mirrors MissionCameraStage) ---------- */
+.cam{position:absolute;inset:0;background:#000;color:#fff;opacity:0;pointer-events:none;transform:scale(.97);transition:opacity .3s var(--ease),transform .3s var(--ease);display:flex;flex-direction:column}
+.cam.on{opacity:1;pointer-events:auto;transform:none}
+.rm .cam{transform:none;transition:opacity .2s linear}
+.c-head{display:flex;align-items:center;height:44px;margin:calc(var(--top) + 8px) 18px 0;position:relative}
+.cglass{width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;flex:none}
+.cglass svg{width:16px;height:16px;stroke:#fff;stroke-width:3;stroke-linecap:round;fill:none}
+.c-titles{flex:1;text-align:center;padding:0 8px}
+.c-titles .t{font:600 17px/20px var(--font)}
+.c-titles .s{font:400 13px/16px var(--font);color:rgba(255,255,255,.65);margin-top:2px}
+.c-spacer{width:44px;flex:none}
+.c-area{flex:1;position:relative;margin:20px 36px 12px;min-height:0}
+.c-frozen{position:absolute;inset:0;background:rgba(255,255,255,.14);border-radius:6px;opacity:0}
+.cam.frozen .c-frozen{opacity:1}
+.br{position:absolute;width:30px;height:30px;border:0 solid rgba(255,255,255,.55)}
+.br.tl{left:0;top:0;border-width:3px 0 0 3px;border-top-left-radius:8px}
+.br.tr{right:0;top:0;border-width:3px 3px 0 0;border-top-right-radius:8px}
+.br.bl{left:0;bottom:0;border-width:0 0 3px 3px;border-bottom-left-radius:8px}
+.br.brr{right:0;bottom:0;border-width:0 3px 3px 0;border-bottom-right-radius:8px}
+.c-dim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+.cam.frozen .c-dim{opacity:1}
+.c-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.c-flash.fire{opacity:.9}
+.c-flash.out{opacity:0;transition:opacity .2s var(--ease)}
+.c-ctrl{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 18px calc(var(--bot) + 12px)}
+.pill{display:flex;align-items:center;gap:10px;min-height:36px;max-width:100%;padding:7px 16px;border-radius:18px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:600 17px/21px var(--font);text-align:center}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);flex:none}
+.pill .spin{display:none;width:16px;height:16px;position:relative;flex:none}
+.cam.frozen .pill .dot{display:none}
+.cam.frozen .pill .spin{display:block;animation:tick 1s steps(12) infinite}
+.spin i{position:absolute;left:7px;top:0;width:2px;height:4.5px;border-radius:1px;background:#fff;transform-origin:1px 8px}
+@keyframes tick{to{transform:rotate(360deg)}}
+.shutter{position:relative;width:78px;height:78px;border:0;background:none;cursor:pointer;transition:opacity .2s var(--ease)}
+.shutter::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid #fff}
+.shutter::after{content:"";position:absolute;left:8px;top:8px;width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.34,1.3,.64,1)}
+.shutter:active::after{transform:scale(.88);transition:none}
+.cam.frozen .shutter{opacity:.4;pointer-events:none}
+.c-gap{height:56px}
+.rm .c-flash.out{transition-duration:.2s}
+
+/* ---------- case 4: i'm at the gym capsule ---------- */
+.here{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.here.r{bottom:calc(372px + var(--bot) + 16px)}
+.here.m{bottom:10px}
+.hereb{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;width:156px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);font:600 15px/18px var(--font);white-space:nowrap;
+  transition:transform .28s var(--ease)}
+.here.m .hereb{background:rgba(255,255,255,.16);color:#fff}
+.hereb:active:not(:disabled){transform:scale(.97);transition:transform .12s var(--ease)}
+.hereb:disabled{cursor:default}
+.hereb svg,.mt-board .hereb svg{position:static;inset:auto;width:14px;height:14px;fill:currentColor;flex:none}
+.hereb .spin{display:none;width:16px;height:16px;position:relative;flex:none;color:inherit}
+.hereb .spin i{background:currentColor}
+.hereb.busy .spin{display:block;animation:tick 1s steps(12) infinite}
+.hereb.busy .ico{display:none}
+.rm .hereb{transition:none}
+</style>
+</head>
+<body>
+
+<div class="dbg">
+  <span>case</span>
+  <span class="seg" id="segCase"><button data-v="1" class="on">1 settings</button><button data-v="2">2 weak on the way</button><button data-v="3a">3a at the gym (built)</button><button data-v="3b">3b travel time up</button><button data-v="4">4 i'm here button</button></span>
+  <span>style</span>
+  <span class="seg" id="segStyle"><button data-v="ridge" class="on">Ridge</button><button data-v="matrix">Matrix</button></span>
+  <span>size</span>
+  <span class="seg" id="segSize"><button data-v="l" class="on">393x852</button><button data-v="se">375x667 (SE)</button></span>
+</div>
+<div class="dbg" id="rowCase1" data-case="1">
+  <span>variant</span>
+  <span class="seg" id="segVar"><button data-v="off" class="on">location off</button><button data-v="precise">precise location off</button><button data-v="while">while using only</button></span>
+</div>
+<div class="dbg" id="rowCase2" data-case="2">
+  <button class="dbtn" id="btnDrop">signal drops</button>
+  <button class="dbtn" id="btnBack" disabled>signal back</button>
+</div>
+<div class="dbg" id="rowCase3a" data-case="3a">
+  <span>photo result</span>
+  <span class="seg" id="segRes"><button data-v="pass" class="on">pass</button><button data-v="fail">fail</button></span>
+  <button class="dbtn" id="btnGps" disabled>GPS returns</button>
+</div>
+<div class="dbg" id="rowCase3b" data-case="3b">
+  <span>photo result</span>
+  <span class="seg" id="segRes3"><button data-v="pass" class="on">matches your gym</button><button data-v="fail">doesn't match</button></span>
+  <span>gym photo saved</span>
+  <span class="seg" id="segSaved"><button data-v="yes" class="on">yes</button><button data-v="no">no</button></span>
+</div>
+<div class="dbg" id="rowCase4" data-case="4">
+  <span>outcome</span>
+  <span class="seg" id="segOut"><button data-v="in" class="on">inside, good fix</button><button data-v="weak">weak signal</button><button data-v="far">far away</button></span>
+</div>
+<div class="dbg">
+  <button class="dbtn" id="btnReplay">replay</button>
+  <label><input type="checkbox" id="chkRm"> reduce motion</label>
+</div>
+<div class="cap" id="cap"></div>
+<div class="cap" id="cap2"></div>
+
+<div class="phone" id="phone"></div>
+
+<div class="hap" id="hap">haptics: none yet</div>
+<div class="cap" id="state"></div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const phone=$('phone');
+  const S={cs:'1',variant:'off',saved:'yes',style:'ridge',size:'l',result:'pass',rm:false,view:'idle',verified:false,camera:'off',failed:false,retake:false,
+           prog:0,vAt:0,timers:[],hapLog:[],last:0,weak:false,hout:'in',hbusy:false};
+
+  const COPY={
+    youreHere:"you're here.",
+    verifying:"verifying",
+    verified:"verified",
+    stay:"stay inside for 2 minutes. your apps unlock on their own.",
+    unlocked:"apps unlocked. go train.",
+    head:"snap your gym.",
+    sup:"the signal is weak in here. a photo of a machine or weights unlocks your apps.",
+    btn:"take a photo",
+    hint:"fit a machine or weights in the frame",
+    hint3b:"match your gym photo",
+    checking:"checking photo",
+    fail:"couldn't spot gym gear. try again.",
+    fail3b:"doesn't look like your gym. try again.",
+    camTitle:"take a photo",
+    gym:"Test Gym",
+    gymBy:"gym by 07:30",
+    dist:"2.4 km · 9 min",
+    clock:"24:10",
+    weak:"signal is weak. still tracking.",
+    left:"I've left",
+    here:"i'm at the gym",
+    finding:"finding you…",
+    far:"you're 2.4 km from Test Gym.",
+    statL:"left home",
+    statN:"gym next"
+  };
+  const POP={
+    off:{ico:'slash',h:"location is off.",s:"GymLock can't see you reach the gym. turn on location for GymLock.",b:"open settings",t:"not now"},
+    precise:{ico:'slash',h:"precise location is off.",s:"GymLock only sees a rough area, so it can't tell you're at the gym. turn on precise location.",b:"open settings",t:"not now"},
+    while:{ico:'loc',h:"location is set to while using.",s:"set it to always, so your apps unlock when you walk in.",b:"open settings",t:"not now"},
+    cant:{ico:'cam',h:"can't see you yet.",s:"if you're at the gym, snap the same spot as your gym photo.",b:"take a photo",t:"not now"},
+    nophoto:{ico:'slash',h:"can't see you yet.",s:"keep going. your apps unlock when the phone finds you at the gym.",b:"ok",t:null}
+  };
+  const DWELL_DEMO=12;
+  const FALLBACK_AT=4000;
+
+  const XSVG='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+  const CAMSVG='<svg viewBox="0 0 24 24"><path d="M9 4.5 7.6 6.5H5.5A2.5 2.5 0 0 0 3 9v8.5A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-2.1L15 4.5H9zm3 4.2a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6zm0 1.8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill-rule="evenodd"/></svg>';
+  const LOCK='<svg viewBox="0 0 14 14"><path d="M4 6V4.5a3 3 0 0 1 6 0V6h.5A1.5 1.5 0 0 1 12 7.5v4A1.5 1.5 0 0 1 10.5 13h-7A1.5 1.5 0 0 1 2 11.5v-4A1.5 1.5 0 0 1 3.5 6H4zm1.6 0h2.8V4.5a1.4 1.4 0 0 0-2.8 0V6z" fill-rule="evenodd"/></svg>';
+  const ARROW='M20 4 4 10.6l6.4 2.9 2.9 6.5z';
+  const ICO={
+    loc:'<svg class="pop-ico" viewBox="0 0 24 24"><path d="'+ARROW+'" fill="none" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    slash:'<svg class="pop-ico" viewBox="0 0 24 24"><path d="'+ARROW+'" fill="none" stroke-width="1.8" stroke-linejoin="round"/><path d="M3.5 3.5 20.5 20.5" stroke-width="2" stroke-linecap="round"/></svg>',
+    cam:'<svg class="pop-ico" viewBox="0 0 24 24"><path class="fl" d="M9 4.5 7.6 6.5H5.5A2.5 2.5 0 0 0 3 9v8.5A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5V9a2.5 2.5 0 0 0-2.5-2.5h-2.1L15 4.5H9zm3 4.2a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6zm0 1.8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill-rule="evenodd"/></svg>'
+  };
+  const WEAKSVG='<svg viewBox="0 0 24 24"><path d="'+ARROW+'"/><path d="M3.5 3.5 20.5 20.5"/></svg>';
+  const WALK='<svg viewBox="0 0 24 24"><circle cx="9" cy="4.5" r="1.8"/><path d="M9 8v6l-2.5 6M9 11l-3 2M9 14l3 3v4M16 9l4 3-4 3"/></svg>';
+  let ticks='';for(let i=0;i<12;i++){ticks+='<i style="transform:rotate('+(i*30)+'deg);opacity:'+(0.25+0.75*i/11).toFixed(2)+'"></i>'}
+
+  function later(fn,ms){const id=setTimeout(fn,ms);S.timers.push(id);return id}
+  function clearTimers(){S.timers.forEach(clearTimeout);S.timers=[]}
+  function haptic(name){
+    S.hapLog.unshift(name);S.hapLog=S.hapLog.slice(0,4);
+    $('hap').textContent='haptic: '+name+(S.hapLog.length>1?'   (earlier: '+S.hapLog.slice(1).join(', ')+')':'');
+  }
+  function setCap(html){$('cap').innerHTML=html}
+  function setCap2(html){$('cap2').innerHTML=html}
+  function setState(t){$('state').textContent='state: '+t}
+
+  /* ---------------- normal trip page ---------------- */
+  function tripHtml(atHome){
+    const W=S.size==='se'?375:393,H=S.size==='se'?667:852,bot=S.size==='se'?0:34;
+    const act=atHome
+      ?'<button class="tbtn0" tabindex="-1">'+WALK+COPY.left+'</button>'
+      :'<div class="statusrow"><span>'+COPY.statL+'</span><i></i><span>'+COPY.statN+'</span></div>';
+    const head=atHome?(S.style==='ridge'?'your morning is running':'your morning is running'):'on your way';
+    const sup=atHome?'distractions are locked. the day gets easier from here.':'finish the trip.';
+    if(S.style==='ridge'){
+      const mapH=H-(372+bot);
+      const x1=W*.24,y1=mapH*.80,x2=W*.74,y2=mapH*.34;
+      const svg='<svg width="'+W+'" height="'+mapH+'" viewBox="0 0 '+W+' '+mapH+'">'
+        +'<path d="M'+x1+' '+y1+' C '+(W*.55)+' '+(mapH*.95)+' '+(W*.30)+' '+(mapH*.45)+' '+x2+' '+y2+'" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round" opacity=".85"/>'
+        +'<circle cx="'+x1+'" cy="'+y1+'" r="8" fill="#fff" stroke="#1A1A1A" stroke-width="3"/>'
+        +'<circle cx="'+x2+'" cy="'+y2+'" r="10" fill="#1A1A1A"/><circle cx="'+x2+'" cy="'+y2+'" r="3.5" fill="#fff"/></svg>';
+      const band='<svg class="rt-band" viewBox="0 0 393 70" preserveAspectRatio="none">'
+        +'<path d="M0 46 L50 28 L95 40 L150 14 L210 38 L265 22 L320 40 L393 20 L393 70 L0 70Z" fill="#E8E8E8" opacity=".55"/>'
+        +'<path d="M0 58 L70 44 L130 54 L195 36 L260 54 L330 42 L393 52 L393 70 L0 70Z" fill="#F5F3EF"/></svg>';
+      return '<div class="layer trip" id="trip"><div class="rt-map">'+svg+'</div><div class="rt-fade"></div>'
+        +'<div class="rt-sheet">'+band+'<div class="rt-text">'
+          +'<div class="rt-cd"><span class="clk">'+COPY.clock+'</span><span class="by">'+COPY.gymBy+'</span></div>'
+          +'<div class="rt-info"><span class="d">'+COPY.dist+'</span><span class="n">'+COPY.gym+'</span></div>'
+          +'<div class="rt-h">'+head+'</div>'
+          +'<div class="rt-sup">'+sup+'<div class="weak r" id="weak">'+WEAKSVG+COPY.weak+'</div></div>'
+          +'<div class="rt-act">'+act+'</div>'
+        +'</div></div>'
+        +'<div class="glass" style="left:16px;top:calc(var(--top) + 12px)">'+XSVG+'</div>'
+        +'<div class="gcap" style="top:calc(var(--top) + 18px)">'+LOCK+'GymLock</div>'
+        +'<div class="glass r" style="top:calc(var(--top) + 12px)"><svg class="f" viewBox="0 0 24 24"><path d="M12 3 3 8v8l9 5 9-5V8z" opacity=".9"/></svg></div>'
+        +'<div class="glass r" style="top:calc(var(--top) + 66px)"><svg class="f" viewBox="0 0 24 24"><path d="'+ARROW+'"/></svg></div>'
+        +'</div>';
+    }
+    // matrix
+    let dots='';for(let i=0;i<30;i++)dots+='<i class="'+(i<9?'':'o')+'"></i>';
+    const bw=S.size==='se'?375-40-20:393-40-20;
+    const bh=Math.max(180,H-(S.size==='se'?20:59)-2-44-8-(12+76+2+18+10+14+12+72+10+56+16+bot));
+    const x1=bw*.22,y1=bh*.78,x2=bw*.76,y2=bh*.30;
+    const msvg='<svg viewBox="0 0 '+bw+' '+bh+'" preserveAspectRatio="none">'
+      +'<path d="M'+x1+' '+y1+' C '+(bw*.55)+' '+(bh*.92)+' '+(bw*.30)+' '+(bh*.45)+' '+x2+' '+y2+'" fill="none" stroke="#F4F4F2" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 11"/>'
+      +'<circle cx="'+x1+'" cy="'+y1+'" r="7" fill="none" stroke="#F4F4F2" stroke-width="2.5"/>'
+      +'<circle cx="'+x2+'" cy="'+y2+'" r="9" fill="#F4F4F2"/></svg>';
+    return '<div class="layer trip mt" id="trip">'
+      +'<div class="mt-top"><div class="glass" style="background:rgba(255,255,255,.45)">'+XSVG+'</div>'+LOCK+'<span>GymLock</span></div>'
+      +'<div class="mt-board">'+msvg+'<div class="mt-ctl"><div class="glass"><svg viewBox="0 0 24 24"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8" stroke-width="1.8"/></svg></div>'
+        +'<div class="glass"><svg viewBox="0 0 24 24"><path d="M12 3v18M12 3l-4 5M12 3l4 5" stroke-width="2"/></svg></div></div></div>'
+      +'<div class="mt-info"><div class="mt-cd">'+COPY.clock+'</div>'
+        +'<div class="mt-det"><span>'+COPY.gymBy+'</span><span>'+COPY.dist+'</span></div>'
+        +'<div class="mt-meter"><div class="mt-dots">'+dots+'</div><svg viewBox="0 0 22 10"><rect x="0" y="2" width="3" height="6" rx="1"/><rect x="3.5" y="0" width="3" height="10" rx="1"/><rect x="6.5" y="4" width="9" height="2"/><rect x="15.5" y="0" width="3" height="10" rx="1"/><rect x="19" y="2" width="3" height="6" rx="1"/></svg></div>'
+        +'<div class="mt-hb"><div class="h">'+head+'</div><div class="s">'+sup+'</div><div class="weak m" id="weak" style="bottom:0">'+WEAKSVG+COPY.weak+'</div></div>'
+        +'<div class="mt-act">'+act+'</div></div></div>';
+  }
+
+  function popHtml(key){
+    const p=POP[key];
+    return '<div class="pop" id="pop"><div class="pop-dim"></div><div class="pop-card'+(p.t?'':' one')+'">'
+      +ICO[p.ico]+'<div class="pop-h">'+p.h+'</div><div class="pop-s">'+p.s+'</div>'
+      +'<button class="pop-b" id="popB">'+p.b+'</button>'
+      +(p.t?'<button class="pop-t" id="popT">'+p.t+'</button>':'')
+      +'</div></div>';
+  }
+  function popKey(){
+    if(S.cs==='1')return S.variant;
+    if(S.cs==='3b')return S.saved==='yes'?'cant':'nophoto';
+    return null;
+  }
+  function popOpen(on){
+    const p=$('pop');if(!p)return;
+    p.classList.toggle('on',on);
+  }
+
+  /* ---------------- build ---------------- */
+  function build(){
+    clearTimers();
+    S.view='idle';S.verified=false;S.camera='off';S.failed=false;S.retake=false;S.prog=0;S.vAt=0;S.weak=false;
+    phone.className='phone'+(S.size==='se'?' se':'')+(S.rm?' rm':'');
+    phone.innerHTML='';
+    const style=S.style,cs=S.cs;
+    document.querySelectorAll('[data-case]').forEach(el=>{el.style.display=(el.dataset.case===cs)?'':'none'});
+    let h='';
+    h+=tripHtml(cs==='1'); // case 1 opens on the trip page before "I've left"; others are on the way
+    // popup
+    const pk=popKey();
+    if(pk)h+=popHtml(pk);
+    // takeover
+    if(style==='ridge'){
+      h+='<div class="layer take" id="take"><div class="ridge-scrim"></div>'
+       +'<div class="r-panel" id="panel">'
+       +'<div class="t-title r-title">'+COPY.youreHere+'</div>'
+       +'<div class="swap r-swap">'
+         +'<div class="view r-prog show" id="vProg">'
+           +'<div class="r-row"><span class="l"><span id="rLabel">'+COPY.verifying+'</span><span class="dots" id="rDots">.</span></span><span class="time" id="rTime">2:00</span></div>'
+           +'<div class="r-barbox"><div class="r-bar" id="rBar"><div class="r-fill" id="rFill" style="width:0%"></div><div class="r-ring"></div>'
+             +'<svg class="r-check" viewBox="0 0 56 56"><path d="M18 29.5L25.5 37L39 21"/></svg></div></div>'
+           +'<div class="r-sup"><span class="a">'+COPY.stay+'</span><span class="b">'+COPY.unlocked+'</span></div>'
+         +'</div>'
+         +'<div class="view r-fb" id="vFb">'
+           +'<div class="head">'+COPY.head+'</div>'
+           +'<div class="sup">'+COPY.sup+'</div>'
+           +'<div class="btnw"><button class="pbtn" id="btnPhoto">'+CAMSVG+COPY.btn+'</button></div>'
+         +'</div>'
+       +'</div></div></div>';
+    }else{
+      h+='<div class="layer take" id="take"><div class="matrix-bg"></div>'
+       +'<div class="m-panel" id="panel"><div class="m-col">'
+       +'<div class="t-title">'+COPY.youreHere+'</div>'
+       +'<div class="swap m-swap">'
+         +'<div class="view m-prog show" id="vProg">'
+           +'<canvas id="mCanvas" width="528" height="384"></canvas>'
+           +'<div class="m-status"><span class="l"><span id="mLabel">'+COPY.verifying+'</span><span class="dd" id="mDots"></span></span><span class="time" id="mTime">2:00</span></div>'
+           +'<div class="m-sup"><span class="a">'+COPY.stay+'</span><span class="b">'+COPY.unlocked+'</span></div>'
+         +'</div>'
+         +'<div class="view m-fb" id="vFb">'
+           +'<div class="head">'+COPY.head+'</div>'
+           +'<div class="sup">'+COPY.sup+'</div>'
+           +'<div class="btnw"><button class="pbtn" id="btnPhoto">'+CAMSVG+COPY.btn+'</button></div>'
+         +'</div>'
+       +'</div></div></div></div>';
+    }
+    // camera (same camera for 3a and 3b)
+    h+='<div class="cam" id="cam">'
+      +'<div class="c-head"><button class="cglass" id="camClose" aria-label="close">'+XSVG+'</button>'
+        +'<div class="c-titles"><div class="t">'+COPY.camTitle+'</div><div class="s">'+COPY.gym+'</div></div><div class="c-spacer"></div></div>'
+      +'<div class="c-area"><div class="c-frozen"></div><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i></div>'
+      +'<div class="c-ctrl"><div class="pill"><span class="dot"></span><span class="spin">'+ticks+'</span><span id="pillTxt">'+hint()+'</span></div>'
+        +'<button class="shutter" id="shutter" aria-label="take the photo"></button><div class="c-gap"></div></div>'
+      +'<div class="c-dim"></div><div class="c-flash" id="flash"></div>'
+      +'</div>';
+    phone.innerHTML=h;
+
+    if(cs==='4'){
+      const host=style==='ridge'?$('trip'):phone.querySelector('.mt-board');
+      const w=document.createElement('div');w.className='here '+(style==='ridge'?'r':'m');
+      w.innerHTML='<button class="hereb" id="hereB"><svg class="ico" viewBox="0 0 24 24"><path d="'+ARROW+'"/></svg><span class="spin">'+ticks+'</span><span id="hereT">'+COPY.here+'</span></button>';
+      host.appendChild(w);
+      $('hereB').onclick=hereTap;
+    }
+    S.hbusy=false;
+    if($('btnPhoto'))$('btnPhoto').onclick=openCamera;
+    $('camClose').onclick=closeCamera;
+    $('shutter').onclick=shutter;
+    $('btnGps').disabled=true;
+    $('btnDrop').disabled=false;$('btnBack').disabled=true;
+    setCap2('');
+    S.last=performance.now();
+
+    if(cs==='3a'){
+      S.view='prog';S.prog=0;
+      phone.classList.add('arrived');
+      setCap('demo: GPS stays weak, real app waits up to 3 min');
+      setState('verifying (dwell running)');
+      requestAnimationFrame(()=>{$('take').classList.add('on')});
+      later(()=>{ if(!S.verified&&S.camera==='off') toFallback() },FALLBACK_AT);
+    }else if(cs==='1'){
+      haptic0('none on open');
+      setCap('trip page just opened after "let\'s go". the popup rises over it.');
+      setState('trip page, popup: '+S.variant);
+      later(()=>popOpen(true),450);
+      wirePop();
+    }else if(cs==='4'){
+      setCap('on the way. tap "i\'m at the gym" when you are there.');
+      setState('on the way, button ready');
+    }else if(cs==='2'){
+      setCap('on the way. the signal drops in a moment (or use the buttons below).');
+      setState('on the way, signal ok');
+      later(()=>{ if(!S.weak) weak(true) },1500);
+    }else{
+      setCap('expected travel time has passed, the phone never saw the gym area.');
+      setCap2('the gym photo is saved from a photo taken inside the gym area (case 3a). only a fingerprint of it is kept, never the photo.');
+      setState('trip page, popup: '+(S.saved==='yes'?'take a photo':'ok only'));
+      later(()=>popOpen(true),450);
+      wirePop();
+    }
+  }
+  function haptic0(t){$('hap').textContent='haptics: '+t}
+  function hint(){return S.cs==='3b'?COPY.hint3b:COPY.hint}
+
+  function wirePop(){
+    const b=$('popB'),t=$('popT');
+    b.onclick=()=>{
+      if(S.cs==='1'){
+        haptic('Haptics.tap()');
+        setCap('opens iOS Settings for GymLock');
+        popOpen(false);setState('popup closed, iOS Settings opens');
+      }else if(S.saved==='yes'){
+        openCamera();
+      }else{
+        popOpen(false);setState('popup closed, trip goes on');setCap('');
+      }
+    };
+    if(t)t.onclick=()=>{popOpen(false);setState('popup closed, trip goes on');setCap('');};
+  }
+
+  /* ---------------- case 4: i'm at the gym ---------------- */
+  function hereTap(){
+    if(S.hbusy||S.cs!=='4')return;
+    S.hbusy=true;
+    haptic('Haptics.tap()');
+    const b=$('hereB');b.disabled=true;b.classList.add('busy');$('hereT').textContent=COPY.finding;
+    setCap('demo: real app asks for one fresh fix, up to 15 s');
+    setState('finding you');
+    later(()=>{
+      const out=S.hout;
+      if(out==='far'){
+        b.disabled=false;b.classList.remove('busy');$('hereT').textContent=COPY.here;
+        S.hbusy=false;
+        haptic('Haptics.tap()'); // no warning haptic in this file's list
+        const w=$('weak');w.innerHTML=COPY.far;w.classList.add('on');
+        setCap('a good fix far from the gym: no check, the trip goes on.');
+        setState('on the way, '+COPY.far);
+        later(()=>{w.classList.remove('on')},3000);
+        return;
+      }
+      phone.classList.add('arrived');
+      $('take').classList.add('on');
+      if(out==='in'){
+        S.view='prog';S.prog=0;applyView();
+        setCap('the 2-minute check starts now. if GPS goes weak, the photo panel takes over (3a).');
+        setState('verifying (dwell running)');
+        later(()=>{ if(!S.verified&&S.camera==='off') toFallback() },FALLBACK_AT);
+      }else{
+        S.view='fb';applyView();
+        toFallback();
+        setCap('no good fix: photo check. the phone saw the gym area, so any gym gear passes; if it didn\'t, the photo must match your gym photo (3b).');
+      }
+    },1500);
+  }
+
+  /* ---------------- transitions ---------------- */
+  function applyView(){
+    $('vProg').classList.toggle('show',S.view==='prog');
+    $('vFb').classList.toggle('show',S.view==='fb');
+  }
+  function toFallback(){
+    S.view='fb';applyView();
+    $('btnGps').disabled=false;
+    setCap('fallback: progress cross-fades out in 0.25 s. nothing else on screen but the button.');
+    setState('fallback (GPS weak)');
+  }
+  function setVerified(){
+    if(S.verified)return;
+    S.verified=true;S.vAt=performance.now();
+    if(S.rm&&S.style==='ridge'){ // cross-fade instead of the bar morph
+      const b=$('rBar');b.style.opacity=0;
+      requestAnimationFrame(()=>{phone.classList.add('verified');b.style.transition='opacity .2s linear';b.style.opacity=1});
+    }else phone.classList.add('verified');
+    $('rLabel')&&($('rLabel').textContent=COPY.verified);
+    $('rDots')&&($('rDots').textContent='');
+    $('mLabel')&&($('mLabel').textContent=COPY.verified);
+    $('mDots')&&($('mDots').textContent='');
+    $('mTime')&&($('mTime').style.display='none');
+    $('btnGps').disabled=true;
+    setCap('');
+    setState('verified (existing finale)');
+    later(()=>{setCap('then folds into the Home hero card (existing 0.72 s fold)');setState('handed to Home')},2400);
+  }
+  function openCamera(){
+    S.camera='live';S.failed=false;
+    $('pillTxt').textContent=hint();
+    $('cam').classList.remove('frozen');
+    $('cam').classList.add('on');
+    $('btnGps').disabled=true;
+    setState('camera');setCap('camera: the shutter takes the photo, the close circle returns');
+  }
+  function closeCamera(){
+    if(S.camera==='checking')return;
+    S.camera='off';
+    $('cam').classList.remove('on','frozen');
+    if(S.cs==='3a'||S.cs==='4'){
+      $('btnGps').disabled=(S.view!=='fb'||S.verified);
+      setState('fallback (GPS weak)');setCap('');
+    }else{setState('trip page, popup');setCap('')}
+  }
+  function shutter(){
+    if(S.camera!=='live')return;
+    haptic(S.retake?'Haptics.tap()':'Haptics.medium()');
+    const f=$('flash');f.className='c-flash fire';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{f.className='c-flash out'}));
+    S.camera='checking';
+    $('cam').classList.add('frozen');
+    $('pillTxt').textContent=COPY.checking;
+    setState('checking photo');
+    later(()=>{
+      $('cam').classList.remove('frozen');
+      if(S.result==='pass'){
+        S.camera='off';
+        $('cam').classList.remove('on');
+        haptic('Haptics.commit()');
+        if(S.cs==='3b'){
+          // trip goes to the existing verified finale: dark takeover, "you're here." then verified
+          popOpen(false);
+          S.prog=0.97;S.view='prog';applyView();
+          phone.classList.add('arrived');
+          $('take').classList.add('on');
+          later(setVerified,650);
+        }else{
+          S.view='prog';applyView();
+          later(setVerified,150);
+        }
+      }else{
+        S.camera='live';S.failed=true;S.retake=true;
+        $('pillTxt').textContent=S.cs==='3b'?COPY.fail3b:COPY.fail;
+        setState('camera ('+(S.cs==='3b'?"photo doesn't match":'no gym gear found')+', retake)');
+      }
+    },1200);
+  }
+  function gpsReturns(){
+    if(S.view!=='fb'||S.camera!=='off'||S.verified)return;
+    S.view='prog';applyView();
+    $('btnGps').disabled=true;
+    setState('GPS back, progress returns');
+    later(()=>{haptic('Haptics.commit()');setVerified()},450);
+  }
+  function weak(on){
+    S.weak=on;
+    $('weak').classList.toggle('on',on);
+    $('btnDrop').disabled=on;$('btnBack').disabled=!on;
+    setState(on?'on the way, signal weak':'on the way, signal ok');
+    setCap(on?'one quiet line in the spare line of the support block. no button, no popup. opacity 0.2 s.':'line fades out in 0.2 s.');
+  }
+
+/* ---------------- per-frame drawing ---------------- */
+  const GYM=["##.......##","##.......##","###########","##.......##","##.......##"];
+  const CHK=["..........#",".........##","........##.","#......##..","##....##...",".##..##....","..####.....","...##......"];
+  function pts(rows,yo){const o=[];rows.forEach((r,ri)=>{[...r].forEach((c,ci)=>{if(c==='#')o.push([ci,ri+yo])})});return o.sort((a,b)=>a[0]!==b[0]?a[0]-b[0]:a[1]-b[1])}
+  const DB=pts(GYM,1.5),CK=pts(CHK,0);
+  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+  function drawMatrix(now,p){
+    const cv=$('mCanvas');if(!cv)return;
+    const c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,264,192);
+    const pitch=24,t=now/1000,ox=(264-10*pitch)/2,oy=(192-7*pitch)/2;
+    const el=S.verified?(now-S.vAt)/1000:-1;
+    const flash=el<0?0:cl(1-Math.abs(el-0.12)/0.25,0,1);
+    const morph=el<0?0:(S.rm?1:cl((el-0.25)/0.55,0,1));
+    const e=morph<=0?0:1-Math.pow(1-morph,3);
+    const fill=(S.verified?1:p)*11;
+    DB.forEach((pt,i)=>{
+      const gx=pt[0],gy=pt[1];const k=cl(fill-gx,0,1);
+      let a=0.14+0.86*k;if(!S.rm&&k<1)a+=0.05*Math.sin(t*2.2+gx*0.7);
+      a=Math.max(a,flash);
+      let px=ox+gx*pitch,py=oy+gy*pitch,r=pitch*(0.3+0.08*k);
+      if(e>0){
+        if(i<CK.length){px+=(ox+CK[i][0]*pitch-px)*e;py+=(oy+CK[i][1]*pitch-py)*e;a=1;r=pitch*0.36}
+        else a*=(1-e);
+      }
+      if(a<=0.01)return;
+      if(e===0&&k>0&&k<1){c.fillStyle='rgba(244,244,242,'+(0.16*k)+')';c.beginPath();c.arc(px,py,r*1.9,0,7);c.fill()}
+      c.fillStyle='rgba(244,244,242,'+cl(a,0,1)+')';c.beginPath();c.arc(px,py,r,0,7);c.fill();
+    });
+  }
+  const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+  function frame(now){
+    const dt=(now-S.last)/1000;S.last=now;
+    if(!S.verified&&S.view==='prog'&&S.camera==='off')S.prog=Math.min(0.97,S.prog+dt/DWELL_DEMO);
+    const p=S.verified?1:S.prog;
+    const left=Math.ceil(120*(1-p));
+    if(S.style==='ridge'){
+      const f=$('rFill');if(f)f.style.width=(p*100)+'%';
+      const tm=$('rTime');if(tm)tm.textContent=fmt(left);
+      if(!S.verified){const d=$('rDots');if(d)d.textContent='.'.repeat(S.rm?3:1+Math.floor(now/380)%3)}
+    }else{
+      const tm=$('mTime');if(tm&&!S.verified)tm.textContent=fmt(left);
+      const d=$('mDots');
+      if(d&&!S.verified){const step=Math.floor(now/1000*2.4)%3;let s='';for(let i=0;i<3;i++)s+='<span style="opacity:'+((S.rm||i<=step)?1:0)+'">.</span>';d.innerHTML=s}
+      drawMatrix(now,p);
+    }
+    requestAnimationFrame(frame);
+  }
+
+    /* ---------------- controls ---------------- */
+  function seg(id,key,after){
+    $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      [...$(id).children].forEach(x=>x.classList.toggle('on',x===b));
+      S[key]=b.dataset.v;after&&after();}
+  }
+  function resetRes(){
+    S.result='pass';
+    ['segRes','segRes3'].forEach(id=>[...$(id).children].forEach((x,i)=>x.classList.toggle('on',i===0)));
+  }
+  seg('segCase','cs',()=>{resetRes();build()});
+  seg('segStyle','style',build);
+  seg('segSize','size',build);
+  seg('segVar','variant',build);
+  seg('segOut','hout');
+  seg('segSaved','saved',build);
+  seg('segRes','result');
+  seg('segRes3','result');
+  $('btnReplay').onclick=build;
+  $('btnGps').onclick=gpsReturns;
+  $('btnDrop').onclick=()=>weak(true);
+  $('btnBack').onclick=()=>weak(false);
+  $('chkRm').onchange=e=>{S.rm=e.target.checked;build()};
+
+  build();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

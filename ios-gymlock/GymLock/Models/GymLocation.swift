@@ -117,4 +117,8 @@ enum ArrivalTuning {
     /// After the dwell runs out, how long the phone keeps listening for a good fix behind the
     /// trip page's photo popup. A fix inside the gym area in this time confirms the arrival.
     static let keepTrying: TimeInterval = 600
+
+    /// "i'm at the gym": how long the manual check waits for one fresh fix before it hands over
+    /// to the photo check.
+    static let manualFixTimeout: TimeInterval = 15
 }
