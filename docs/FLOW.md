@@ -207,7 +207,11 @@ REST DAY (a selected sleep day that isn't a gym day)
 | --- | --- |
 | Woke up before the alarm | "Start early" button. The gym lock takes over from the night lock. Already built. |
 | Countdown runs out on the way | "Still going" gives a few extra minutes. Already built. |
-| At the gym but GPS can't confirm | "I'm here" button, apps unlock. Already built. How the day counts: see Flow 3. |
+| At the gym but GPS can't confirm | The trip page shows a closable popup: "can't confirm you're here." with "take a photo" and "not now". A photo with gym gear in it unlocks the apps. *(Rishi, 2026-11-30: replaces the "I'm here" button. Rishi, 2026-12-03: a popup, never a screen without a way out.)* How the day counts: see Flow 3. |
+| Taps "i'm at the gym" (next to "gym next" on the trip page, there the whole way) | The phone asks for one fresh location fix, up to 15 s ("finding you…"). A good fix inside the gym area verifies the arrival at once, with no 2-minute check. A good fix far away shows "you're 1.2 mi from <gym>." for 3 s and the trip goes on. No fix (weak signal, or location off) shows the closable photo popup. Nothing changes in the session until a photo passes, so a tap by mistake costs nothing; "not now" goes back to the trip and the button brings the popup back. It never unlocks anything by itself. *(Rishi, 2026-12-03)* |
+| Location set wrong for the trip (location off, Precise Location off, or "While Using" only) | Once per trip, as the trip page opens: a card with "open settings" (opens iOS Settings for GymLock) and "not now". The trip goes on either way, and "i'm at the gym" still works. *(Rishi, 2026-12-03)* |
+| Weak signal on the way | A small line under "finish the trip.": "signal is weak. still tracking." It shows after 30 s of only rough fixes (not while standing still with a good fix) and goes away when a good fix comes back. No button, no popup. *(Rishi, 2026-12-03)* |
+| Travel time plus 5 min has passed, signal weak, gym area never seen | Once per trip, a popup: "can't see you yet." If a gym photo is saved (see Flow 3), "take a photo": the photo must match the saved gym photo. If none is saved: "keep going. your apps unlock when the phone finds you at the gym." with "ok". *(Rishi, 2026-12-03)* |
 | Snoozed, then slept through the second ring | Same as ignoring: locked until 08:35, then the reschedule notification. |
 | Phone was off or dead, alarm never rang | Nothing is recorded and there's no penalty screen. The next time the app opens, it offers a reschedule. *(Change)* |
 
@@ -318,7 +322,8 @@ GYM DAY
 | Workout logged by hand in the Health app | Ignored. |
 | Health permission turned off | The app can't tell this apart from "no workout" (Apple hides it). 20 min at the gym still counts. The message points them to the permission. |
 | Steps out to the car for 3 min | Short trips outside (under 5 min) don't reset the clock. |
-| GPS can't confirm, taps "I'm here" | Apps unlock. Time at the gym can't be measured, so the day counts when Apple Health confirms 20 min, or when they add a progress photo (like home workouts). *(Change: today "I'm here" counts the day at once)* |
+| GPS can't confirm in the 2-minute check (no good fix in 3 min, inside the gym area), or "i'm at the gym" found no fix | The trip page stays (no dark panel) and shows the closable popup "can't confirm you're here." with "take a photo" and "not now". The photo is checked on the phone and never saved. If iOS saw the phone in the gym area, or no gym photo is saved yet, any gym gear passes (a machine or weights); otherwise the photo must match the saved gym photo. A pass unlocks the apps. A fail says "couldn't spot gym gear. try again." (or "doesn't look like your gym. try again."). After the automatic check, the phone keeps listening for a good fix for 10 more minutes: one that lands first verifies the arrival on its own and the popup goes away. Time at the gym can't be measured, so the day counts when Apple Health confirms 20 min, or when they add a progress photo (like home workouts). *(Rishi, 2026-11-30: replaces "I'm here" and the separate trouble screen. Rishi, 2026-12-03: a closable popup. Approved prototypes: docs/prototypes/gps-fallback.html, gps-cases.html.)* |
+| The saved gym photo | A photo that passed while iOS saw the phone in the gym area is kept as a fingerprint (numbers from Apple's Vision, never the photo), the newest 3 per gym, on the phone only. It is what "must match the saved gym photo" checks against. *(Rishi, 2026-12-01)* |
 | Gym is right next to home (home is inside the gym area) | Time only counts after the app saw them leave home, or with Apple Health. |
 | Two workouts in one day | One sticker, and the day counts once. |
 
@@ -561,7 +566,7 @@ Using a freeze automatically, planning one ahead, and the refund are already bui
 11. On arrival: "20 minutes and today counts." When the workout is done, a notification at 30 min or on leaving, built from their real numbers, which opens the Progress spotlight.
 12. Fix the bug: only alarm notifications may start a session. **(Built: `2026-09-26`)**
 13. The "verified" sticker means the workout was done. GPS arrivals alone become "gym visits." **(Built: `2026-09-27`)**
-14. "I'm here" (GPS failed): the day counts with Apple Health or a progress photo. **(Built: `2026-09-27`)**
+14. "I'm here" (GPS failed): the day counts with Apple Health or a progress photo. **(Built: `2026-09-27`)** Replaced by the gym photo on the trip page (Rishi, 2026-11-30); the day still counts the same way. **(Built: `0aac4fe`)** Trip page GPS cases (Rishi, 2026-12-03): "i'm at the gym" with no 2-minute check, the location settings card, the weak-signal line, "can't see you yet", and the photo as a closable popup. **(Built: `378dbe1`, `18327a0`, `cb51be7`)**
 
 **Skips, reschedules, home workouts**
 
