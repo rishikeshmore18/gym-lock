@@ -145,9 +145,16 @@ struct TripView: View {
             }
         }
         .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.3), value: popup)
+        // GPS stayed too weak in the gym area: offer the photo, closable.
+        .onChange(of: route == .arrivalTrouble, initial: true) { _, isTrouble in
+            if isTrouble { openPhotoPopup() }
+        }
         .onChange(of: route) { _, newRoute in
             // GPS came back on its own: the session left `.arrivalTrouble`.
             if cameraSource == .panel && newRoute != .arrivalTrouble { cameraSource = nil }
+            if case .photo = popup, newRoute != .arrivalTrouble, newRoute != .countdown, newRoute != .departed {
+                popup = nil
+            }
             // Arrived (the finale plays next): nothing to photograph any more.
             if newRoute == .gymSuccess {
                 cameraSource = nil
@@ -201,7 +208,10 @@ struct TripView: View {
 
     private var phase: TripPhase {
         switch route {
-        case .confirmingArrival, .arrivalTrouble: .verifying
+        // A weak signal at the gym is not a takeover any more: the trip page stays, with the
+        // photo popup over it and "i'm at the gym" under it (Rishi, 2026-12-03).
+        case .arrivalTrouble: .onTheWay
+        case .confirmingArrival: .verifying
         case .gymSuccess: .verified
         default: session.departedAt == nil ? .atHome : .onTheWay
         }
@@ -220,7 +230,7 @@ struct TripView: View {
             heading: voice.windowHeading(hasLeft: phase.hasLeft),
             support: voice.windowSupport(hasLeft: phase.hasLeft),
             entryStarted: entryStarted,
-            needsPhoto: route == .arrivalTrouble,
+            needsPhoto: false,
             verifyProgress: { date in Self.verifyProgress(session: session, at: date) },
             note: note(at: now, model: model, phase: phase),
             isFinding: isFinding
@@ -253,7 +263,7 @@ struct TripView: View {
     /// True once on the way, no gym area seen yet, the signal is weak and the route's own
     /// travel time plus five minutes has passed since leaving.
     private func cantSeeDue(at now: Date, model: TripModel) -> Bool {
-        guard phase == .onTheWay, popup == nil, cameraSource == nil, !isFinding else { return false }
+        guard phase == .onTheWay, route != .arrivalTrouble, popup == nil, cameraSource == nil, !isFinding else { return false }
         guard !TripPopupLedger.cantSeeShown.contains(session.id) else { return false }
         guard model.isSignalWeak(at: now) else { return false }
         #if DEBUG
@@ -292,7 +302,19 @@ struct TripView: View {
         case .cantSee(let canPhoto):
             popup = nil
             if canPhoto { openCamera(.popup) }
+        case .photo:
+            popup = nil
+            openCamera(.popup)
         }
+    }
+
+    /// The closable photo popup: after "i'm at the gym" found no fix, or when GPS stayed too
+    /// weak in the gym area. "not now" goes back to the trip; "i'm at the gym" brings it back.
+    private func openPhotoPopup() {
+        guard cameraSource == nil, !isFinding else { return }
+        var match = false
+        if case .matchGym = photoCheck() { match = true }
+        popup = .photo(match: match)
     }
 
     private func openCamera(_ source: CameraSource) {
@@ -300,8 +322,9 @@ struct TripView: View {
         cameraSource = source
     }
 
-    /// "i'm at the gym". The coordinator moves the route itself when a fix lands inside the
-    /// gym area (verified at once) or never comes (the photo panel); only "far" stays here.
+    /// "i'm at the gym". A fix inside the gym area verifies at once (the coordinator moves the
+    /// route); far away shows the distance; no fix offers the closable photo popup. Nothing
+    /// changes in the session until a photo passes, so a mistaken tap costs nothing.
     private func imHere() {
         guard !isFinding else { return }
         isFinding = true
@@ -314,7 +337,11 @@ struct TripView: View {
             let shown = Date().timeIntervalSince(began)
             if shown < 0.8 { try? await Task.sleep(for: .seconds(0.8 - shown)) }
             isFinding = false
-            if case .far(let metres) = result { showFar(metres) }
+            switch result {
+            case .far(let metres): showFar(metres)
+            case .noFix: openPhotoPopup()
+            case .confirmed: break
+            }
         }
     }
 

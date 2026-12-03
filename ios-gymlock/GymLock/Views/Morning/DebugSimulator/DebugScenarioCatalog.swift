@@ -419,7 +419,7 @@ enum SimCatalog {
                 ? "Tap i'm at the gym: finding you, then verified at once (no 2-minute check)."
                 : step == .imHereFar
                 ? "Tap i'm at the gym: finding you, then \"you're 2.4 km from <gym>.\" for 3 s; the trip goes on."
-                : "Tap i'm at the gym: finding you, then \"snap your gym.\" with take a photo."
+                : "Tap i'm at the gym: finding you, then the \"can't confirm you're here.\" popup: take a photo / not now."
             return SimScenario(step: step, summary: "Parks the trip demo halfway. Tap \"i'm at the gym\" next to \"gym next\".",
                                expected: expected, stage: .journey,
                                time: .now(note: "gym time is now plus your time to gym"),
@@ -475,7 +475,7 @@ enum SimCatalog {
                                conditions: hl)
         case .arrivalTrouble:
             return SimScenario(step: step, summary: "In the area, but the arrival cannot be confirmed.",
-                               expected: "Trip page asks for a gym photo; a later good fix verifies on its own.", stage: .arrival,
+                               expected: "Trip page stays; a closable \"can't confirm you're here.\" popup offers a photo; a later good fix verifies on its own.", stage: .arrival,
                                journey: SimJourneyReading(state: .inRegion, verified: false, note: "In the area, could not confirm."))
 
         // MARK: Health
