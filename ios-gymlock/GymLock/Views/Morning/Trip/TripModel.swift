@@ -2,6 +2,16 @@ import CoreLocation
 import MapKit
 import Observation
 
+/// What is wrong with the phone's location permission for this trip, if anything.
+enum TripLocationIssue: Equatable {
+    /// Location is off for GymLock (denied or restricted).
+    case off
+    /// Precise location is off: the phone only shares a rough area.
+    case preciseOff
+    /// Location is "while using" only, not "always".
+    case whileUsing
+}
+
 /// The live geometry of one trip to the gym: where the user is, the route Apple
 /// Maps gives from there to the gym, and how much of it is left.
 ///
@@ -43,6 +53,9 @@ final class TripModel: NSObject {
     /// The user's position snapped onto the route.
     private(set) var snapped: CLLocationCoordinate2D?
 
+    /// What is wrong with the location permission, nil when it is fine or not asked yet.
+    private(set) var locationIssue: TripLocationIssue?
+
     /// The longest the route has been this trip. Progress is measured against
     /// it, so a re-route from further along never jumps the climber backwards.
     @ObservationIgnored private var tripLength: CLLocationDistance = 0
@@ -51,6 +64,15 @@ final class TripModel: NSObject {
     @ObservationIgnored private var routeTask: Task<Void, Never>?
     @ObservationIgnored private var lastRouteRequest: Date?
     @ObservationIgnored private var isRunning = false
+    /// When the last fix that passed the accuracy filter landed, and when the model started.
+    @ObservationIgnored private var lastGoodFixAt: Date?
+    @ObservationIgnored private var startedAt: Date?
+    /// The first too-rough fix since the last good one. Standing still with a good signal sends
+    /// no updates at all (distance filter), so only rough fixes, or none ever, mean "weak".
+    @ObservationIgnored private var roughSince: Date?
+
+    /// No good fix for this long counts as a weak signal.
+    private static let weakSignalSeconds: TimeInterval = 30
 
     /// How far off the line counts as a new way, in metres.
     private static let offRouteMetres: CLLocationDistance = 60
@@ -107,9 +129,42 @@ final class TripModel: NSObject {
 
     // MARK: - Lifecycle
 
+    /// True while the trip is running and no good fix has landed for 30 seconds
+    /// (or none at all since it started).
+    func isSignalWeak(at now: Date) -> Bool {
+        guard isRunning else { return false }
+        if let roughSince { return now.timeIntervalSince(roughSince) > Self.weakSignalSeconds }
+        // Never one good fix since the trip started (underground, no signal at all).
+        if lastGoodFixAt == nil, let startedAt {
+            return now.timeIntervalSince(startedAt) > Self.weakSignalSeconds
+        }
+        return false
+    }
+
+    /// A fix arrived but was too rough to use.
+    func noteRoughFix() {
+        if roughSince == nil { roughSince = Date() }
+    }
+
+    /// Reads the permission state from the location manager.
+    func refreshLocationIssue() {
+        switch manager.authorizationStatus {
+        case .denied, .restricted:
+            locationIssue = .off
+        case .notDetermined:
+            locationIssue = nil
+        case .authorizedWhenInUse:
+            locationIssue = manager.accuracyAuthorization == .reducedAccuracy ? .preciseOff : .whileUsing
+        default:
+            locationIssue = manager.accuracyAuthorization == .reducedAccuracy ? .preciseOff : nil
+        }
+    }
+
     func start() {
         guard !isRunning else { return }
         isRunning = true
+        startedAt = Date()
+        refreshLocationIssue()
         #if DEBUG
         if TripSimulation.shared.isActive {
             TripSimulation.shared.attach(self)
@@ -132,6 +187,8 @@ final class TripModel: NSObject {
     /// Takes one position, from GPS or from the debug simulator.
     func ingest(_ coordinate: CLLocationCoordinate2D) {
         guard CLLocationCoordinate2DIsValid(coordinate) else { return }
+        lastGoodFixAt = Date()
+        roughSince = nil
         user = coordinate
         if origin == nil { origin = coordinate }
 
@@ -281,10 +338,17 @@ extension TripModel: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let latest = locations.last else { return }
         // A fix worse than this would drag the dot through buildings.
-        guard latest.horizontalAccuracy >= 0, latest.horizontalAccuracy <= 120 else { return }
+        guard latest.horizontalAccuracy >= 0, latest.horizontalAccuracy <= 120 else {
+            Task { @MainActor in self.noteRoughFix() }
+            return
+        }
         let coordinate = latest.coordinate
         Task { @MainActor in self.ingest(coordinate) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        Task { @MainActor in self.refreshLocationIssue() }
+    }
 }

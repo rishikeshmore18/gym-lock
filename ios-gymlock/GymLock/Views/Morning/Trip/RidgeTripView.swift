@@ -1466,6 +1466,9 @@ struct RidgeTripView: View {
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 42, alignment: .topLeading)
+                .overlay(alignment: .bottomLeading) {
+                    TripNoteLine(note: frame.note)
+                }
                 .contentTransition(.opacity)
                 .animation(Theme.stateChange, value: frame.support)
                 .padding(.top, 4)
@@ -1543,13 +1546,13 @@ struct RidgeTripView: View {
             .allowsHitTesting(atHome)
             .accessibilityHidden(!atHome)
 
-            TripStatusRow()
+            TripStatusRow(isFinding: frame.isFinding, onHere: actions.imHere)
                 .opacity(atHome ? 0 : 1)
                 .offset(y: (atHome || reduceMotion) ? 0 : 0)
-                .allowsHitTesting(false)
+                .allowsHitTesting(frame.phase == .onTheWay)
                 .accessibilityHidden(atHome)
         }
-        .frame(height: 56)
+        .frame(minHeight: 56) // the row takes two lines on narrow phones
         .animation(animation, value: atHome)
     }
 

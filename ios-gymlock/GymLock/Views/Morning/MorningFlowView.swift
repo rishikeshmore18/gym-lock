@@ -158,7 +158,7 @@ struct MorningFlowView: View {
             gym: gym,
             onLeft: { coordinator.markDeparted(detected: false) },
             onEnd: { endFromTrip(session) },
-            onPhotoVerified: { coordinator.confirmArrivalByPhoto() },
+            onPhotoVerified: { data in coordinator.confirmArrivalByPhoto(imageData: data) },
             onAcknowledgeDeparture: { coordinator.acknowledgeDeparture() },
             onShown: { tripShownFor = sessionID },
             onHidden: { if tripShownFor == sessionID { tripShownFor = nil } },
@@ -168,7 +168,9 @@ struct MorningFlowView: View {
             onFinaleDone: {
                 guard coordinator.session?.id == sessionID else { return }
                 landOnHome { coordinator.endArrivalOnHome() }
-            }
+            },
+            onManualCheck: { await coordinator.manualCheckIn() },
+            photoCheck: { coordinator.gymPhotoCheck }
         )
     }
 

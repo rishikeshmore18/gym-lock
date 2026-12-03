@@ -2,18 +2,22 @@ import SwiftUI
 
 /// The gym photo camera on the trip page's weak-signal fallback.
 ///
-/// Shown over the trip page while GPS is too weak to confirm the arrival. One
-/// photo of a machine or some weights is checked on the phone with the same
-/// Vision check the morning missions use (`VisionSubject.gymGear`), and a pass
-/// hands the arrival to the coordinator. The photo is never shown back, never
-/// saved and never kept: the data is dropped as soon as the check returns.
+/// Shown over the trip page while GPS is too weak to confirm the arrival, or
+/// from the "can't see you yet" popup. With `.gear`, one photo of a machine or
+/// some weights is checked on the phone with the same Vision check the morning
+/// missions use (`VisionSubject.gymGear`). With `.matchGym`, the photo must
+/// look like the user's saved gym photo (`GymPhotoReference`). A pass hands the
+/// image data to `onVerified` (the coordinator may save a fingerprint from it).
+/// The photo is never shown back and never written to disk here: the data is
+/// kept in memory only and dropped when a check fails or the view goes away.
 ///
 /// It reuses the mission camera, glass and shutter so it looks and feels like
 /// the other camera pages. It owns no decision beyond "did the photo pass".
 struct GymPhotoCameraView: View {
     let gymName: String?
+    let check: GymSessionCoordinator.GymPhotoCheck
     let onClose: () -> Void
-    let onVerified: () -> Void
+    let onVerified: (Data) -> Void
 
     @State private var camera = MissionCameraModel()
     @State private var verifier: any MissionVerificationProviding = VisionMissionVerifier()
@@ -35,7 +39,12 @@ struct GymPhotoCameraView: View {
             return TripCopy.cameraOff
         case .preparing, .ready:
             if isChecking { return TripCopy.cameraChecking }
-            return hasFailed ? TripCopy.cameraFailed : TripCopy.cameraHint
+            switch check {
+            case .gear:
+                return hasFailed ? TripCopy.cameraFailed : TripCopy.cameraHint
+            case .matchGym:
+                return hasFailed ? TripCopy.cameraMatchFailed : TripCopy.cameraMatchHint
+            }
         }
     }
 
@@ -236,12 +245,21 @@ struct GymPhotoCameraView: View {
     /// The capture came back. The data lives only inside this check and is gone after it.
     private func check(_ imageData: Data) {
         verifyTask?.cancel()
+        let check = self.check
+        let verifier = self.verifier
         verifyTask = Task {
-            let result = await verifier.verify(imageData: imageData, subject: .gymGear)
+            let passed: Bool
+            switch check {
+            case .gear:
+                let result = await verifier.verify(imageData: imageData, subject: .gymGear)
+                passed = result.status == .verified
+            case .matchGym(let gymID):
+                passed = await GymPhotoReference.matches(imageData: imageData, gymID: gymID)
+            }
             guard !Task.isCancelled else { return }
-            if result.status == .verified {
+            if passed {
                 // The coordinator's confirmation plays the success haptic.
-                onVerified()
+                onVerified(imageData)
             } else {
                 hasFailed = true
                 isChecking = false

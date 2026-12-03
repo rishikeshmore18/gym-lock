@@ -233,6 +233,9 @@ struct MatrixTripView: View {
                 .animation(.easeOut(duration: 0.17), value: frame.support)
         }
         .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
+        .overlay(alignment: .bottomLeading) {
+            TripNoteLine(note: frame.note)
+        }
     }
 
     private var actionZone: some View {
@@ -250,13 +253,13 @@ struct MatrixTripView: View {
             .accessibilityHidden(!showButton)
             .animation(.easeOut(duration: 0.14), value: showButton)
 
-            TripStatusRow()
+            TripStatusRow(isFinding: frame.isFinding, onHere: actions.imHere)
                 .opacity(showRow ? 1.0 : 0.0)
-                .allowsHitTesting(false)
+                .allowsHitTesting(showRow)
                 .accessibilityHidden(!showRow)
                 .animation(.easeOut(duration: 0.35).delay(showRow ? 0.12 : 0.0), value: showRow)
         }
-        .frame(height: 56)
+        .frame(minHeight: 56) // the row takes two lines on narrow phones
     }
 
     // MARK: Takeover

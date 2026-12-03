@@ -1,5 +1,6 @@
 import CoreLocation
 import SwiftUI
+import UIKit
 
 /// The trip to the gym, as one page.
 ///
@@ -24,14 +25,19 @@ struct TripView: View {
     let gym: GymLocation
     let onLeft: () -> Void
     let onEnd: () -> Void
-    /// A gym photo passed while GPS was too weak to confirm the arrival.
-    let onPhotoVerified: () -> Void
+    /// A gym photo passed (weak signal at the gym, or "can't see you yet"). Carries the
+    /// image data so the coordinator can keep a fingerprint; nothing is written here.
+    let onPhotoVerified: (Data) -> Void
     let onAcknowledgeDeparture: () -> Void
     /// The trip page is on screen for this session (the router uses it to
     /// decide whether the verified finale plays before the fold into Home).
     let onShown: () -> Void
     let onHidden: () -> Void
     let onFinaleDone: () -> Void
+    /// "i'm at the gym": asks the coordinator for one fresh fix.
+    let onManualCheck: () async -> GymArrivalMonitor.ManualCheck
+    /// How a gym photo is checked right now.
+    let photoCheck: () -> GymSessionCoordinator.GymPhotoCheck
 
     @AppStorage(HeroCardStyle.storageKey) private var cardStyleRaw = HeroCardStyle.default.rawValue
 
@@ -40,9 +46,25 @@ struct TripView: View {
     /// played it; the entry waits for its "Let's go".
     @State private var waitsForIntro: Bool
     @State private var entryStarted = false
-    /// The gym camera sits over the page while the weak-signal panel asks for a photo.
-    @State private var showsCamera = false
+    /// Where the gym camera was opened from. Nil while it is closed.
+    @State private var cameraSource: CameraSource?
+    /// How the open camera checks its photo, decided when it opens.
+    @State private var cameraCheck: GymSessionCoordinator.GymPhotoCheck = .gear
+    /// The popup over the page (location settings, or "can't see you yet").
+    @State private var popup: TripPopupKind?
+    /// "i'm at the gym" is waiting for a fix.
+    @State private var isFinding = false
+    /// "you're X from <gym>." for a few seconds after a far result.
+    @State private var farLine: String?
+    @State private var farTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The camera sits over the page from two doors: the weak-signal panel
+    /// (`.arrivalTrouble`) and the "can't see you yet" popup (on the way).
+    private enum CameraSource: Equatable {
+        case panel
+        case popup
+    }
 
     init(
         session: GymSession,
@@ -50,11 +72,13 @@ struct TripView: View {
         gym: GymLocation,
         onLeft: @escaping () -> Void,
         onEnd: @escaping () -> Void,
-        onPhotoVerified: @escaping () -> Void,
+        onPhotoVerified: @escaping (Data) -> Void,
         onAcknowledgeDeparture: @escaping () -> Void,
         onShown: @escaping () -> Void,
         onHidden: @escaping () -> Void,
-        onFinaleDone: @escaping () -> Void
+        onFinaleDone: @escaping () -> Void,
+        onManualCheck: @escaping () async -> GymArrivalMonitor.ManualCheck,
+        photoCheck: @escaping () -> GymSessionCoordinator.GymPhotoCheck
     ) {
         self.session = session
         self.route = route
@@ -66,6 +90,8 @@ struct TripView: View {
         self.onShown = onShown
         self.onHidden = onHidden
         self.onFinaleDone = onFinaleDone
+        self.onManualCheck = onManualCheck
+        self.photoCheck = photoCheck
         _waitsForIntro = State(initialValue: route == .countdown && WakeIntroLedger.isEligible(session, route: .countdown))
     }
 
@@ -76,6 +102,10 @@ struct TripView: View {
             if let model {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     page(model: model, frame: frame(at: context.date, model: model))
+                        // The travel time is up and the phone still has not found the user.
+                        .onChange(of: cantSeeDue(at: context.date, model: model)) { _, due in
+                            if due { openCantSee() }
+                        }
                 }
             }
         }
@@ -90,22 +120,44 @@ struct TripView: View {
         // The camera is a layer over this page, not a cover, so the dwell and
         // the map keep running underneath it.
         .overlay {
-            if showsCamera && route == .arrivalTrouble {
+            if cameraSource != nil {
                 GymPhotoCameraView(
                     gymName: gym.name,
-                    onClose: { showsCamera = false },
-                    onVerified: {
-                        showsCamera = false
-                        onPhotoVerified()
+                    check: cameraCheck,
+                    onClose: { cameraSource = nil },
+                    onVerified: { data in
+                        cameraSource = nil
+                        onPhotoVerified(data)
                     }
                 )
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
             }
         }
-        .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.25), value: showsCamera)
-        // GPS came back on its own: the session left `.arrivalTrouble`.
+        .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.25), value: cameraSource)
+        // Location settings and "can't see you yet" rise over the page (never while the camera is open).
+        .overlay {
+            if let popup {
+                TripPopupLayer(
+                    kind: popup,
+                    onPrimary: { primaryTapped(popup) },
+                    onSecondary: { self.popup = nil }
+                )
+            }
+        }
+        .animation(.easeOut(duration: reduceMotion ? 0.2 : 0.3), value: popup)
         .onChange(of: route) { _, newRoute in
-            if newRoute != .arrivalTrouble { showsCamera = false }
+            // GPS came back on its own: the session left `.arrivalTrouble`.
+            if cameraSource == .panel && newRoute != .arrivalTrouble { cameraSource = nil }
+            // Arrived (the finale plays next): nothing to photograph any more.
+            if newRoute == .gymSuccess {
+                cameraSource = nil
+                popup = nil
+            }
+        }
+        // The permission is not what the trip needs: say so once, after the
+        // wake page's "Let's go", when the trip page first shows.
+        .onChange(of: settingsIssue, initial: true) { _, issue in
+            if let issue { openLocationPopup(issue) }
         }
         .onAppear {
             if model == nil {
@@ -118,6 +170,7 @@ struct TripView: View {
         }
         .onDisappear {
             model?.stop()
+            farTask?.cancel()
             onHidden()
         }
         // The departure moment is a change on this page, not a screen: once it
@@ -132,7 +185,7 @@ struct TripView: View {
 
     @ViewBuilder
     private func page(model: TripModel, frame: TripFrame) -> some View {
-        let actions = TripActions(left: onLeft, end: onEnd, takePhoto: { showsCamera = true }, finaleDone: onFinaleDone)
+        let actions = TripActions(left: onLeft, end: onEnd, takePhoto: { openCamera(.panel) }, imHere: imHere, finaleDone: onFinaleDone)
         if HeroCardStyle(rawValue: cardStyleRaw) == .matrix {
             MatrixTripView(model: model, frame: frame, actions: actions)
         } else {
@@ -164,8 +217,106 @@ struct TripView: View {
             support: voice.windowSupport(hasLeft: phase.hasLeft),
             entryStarted: entryStarted,
             needsPhoto: route == .arrivalTrouble,
-            verifyProgress: { date in Self.verifyProgress(session: session, at: date) }
+            verifyProgress: { date in Self.verifyProgress(session: session, at: date) },
+            note: note(at: now, model: model, phase: phase),
+            isFinding: isFinding
         )
+    }
+
+    /// The quiet line in the support block: the far result for a few seconds,
+    /// otherwise the weak-signal line. Only while on the way.
+    private func note(at now: Date, model: TripModel, phase: TripPhase) -> TripNote? {
+        guard phase == .onTheWay else { return nil }
+        if let farLine { return TripNote(text: farLine, showsIcon: false) }
+        if model.isSignalWeak(at: now) { return TripNote(text: TripCopy.weakSignal, showsIcon: true) }
+        return nil
+    }
+
+    // MARK: - Popups and the camera
+
+    /// The permission problem to show, once the trip page has really started.
+    private var settingsIssue: TripLocationIssue? {
+        entryStarted ? model?.locationIssue : nil
+    }
+
+    private func openLocationPopup(_ issue: TripLocationIssue) {
+        guard popup == nil, cameraSource == nil, phase == .atHome || phase == .onTheWay else { return }
+        guard !TripPopupLedger.settingsShown.contains(session.id) else { return }
+        TripPopupLedger.settingsShown.insert(session.id)
+        showPopupSoon(.location(issue))
+    }
+
+    /// True once on the way, no gym area seen yet, the signal is weak and the route's own
+    /// travel time plus five minutes has passed since leaving.
+    private func cantSeeDue(at now: Date, model: TripModel) -> Bool {
+        guard phase == .onTheWay, popup == nil, cameraSource == nil, !isFinding else { return false }
+        guard !TripPopupLedger.cantSeeShown.contains(session.id) else { return false }
+        guard let departedAt = session.departedAt, model.routeTravelTime > 0 else { return false }
+        guard model.isSignalWeak(at: now) else { return false }
+        return now >= departedAt.addingTimeInterval(model.routeTravelTime + 5 * 60)
+    }
+
+    private func openCantSee() {
+        guard popup == nil, cameraSource == nil else { return }
+        guard !TripPopupLedger.cantSeeShown.contains(session.id) else { return }
+        TripPopupLedger.cantSeeShown.insert(session.id)
+        var canPhoto = false
+        if case .matchGym = photoCheck() { canPhoto = true }
+        showPopupSoon(.cantSee(canPhoto: canPhoto))
+    }
+
+    /// A short beat after the page shows, so the popup does not land mid-entry.
+    private func showPopupSoon(_ kind: TripPopupKind) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            guard popup == nil, cameraSource == nil else { return }
+            popup = kind
+        }
+    }
+
+    private func primaryTapped(_ kind: TripPopupKind) {
+        switch kind {
+        case .location:
+            Haptics.tap()
+            popup = nil
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+        case .cantSee(let canPhoto):
+            popup = nil
+            if canPhoto { openCamera(.popup) }
+        }
+    }
+
+    private func openCamera(_ source: CameraSource) {
+        cameraCheck = photoCheck()
+        cameraSource = source
+    }
+
+    /// "i'm at the gym". The coordinator moves the route itself when a fix lands inside the
+    /// gym area (the 2-minute check) or never comes (the photo panel); only "far" stays here.
+    private func imHere() {
+        guard !isFinding else { return }
+        isFinding = true
+        farTask?.cancel()
+        farLine = nil
+        Task {
+            let result = await onManualCheck()
+            isFinding = false
+            if case .far(let metres) = result { showFar(metres) }
+        }
+    }
+
+    private func showFar(_ metres: CLLocationDistance) {
+        Haptics.tap()
+        let name = gym.name.isEmpty ? TripCopy.farGymFallback : gym.name
+        farLine = TripCopy.farFromGym(TripFormat.distance(metres), gym: name)
+        farTask?.cancel()
+        farTask = Task {
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            farLine = nil
+        }
     }
 
     /// How far through the two-minute check, from the session's own candidate
