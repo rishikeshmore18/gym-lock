@@ -20,7 +20,7 @@ enum GymPhotoReference {
         #if DEBUG
         if let saved = TripSimulation.shared.gpsCase?.savedGymPhoto { return saved }
         #endif
-        FileManager.default.fileExists(atPath: fileURL(gymID: gymID).path)
+        return FileManager.default.fileExists(atPath: fileURL(gymID: gymID).path)
     }
 
     /// Saves a fingerprint of a photo that passed inside the gym area.
