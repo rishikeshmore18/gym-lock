@@ -91,6 +91,8 @@ enum TripCopy {
     static let weakSignal = "signal is weak. still tracking."
     static let hereButton = "i'm at the gym"
     static let hereFinding = "finding you…"
+    /// Under "finish the trip." while "finding you…" runs.
+    static func findingHint(seconds: Int) -> String { "this can take up to \(seconds) seconds." }
     static let hereHint = "checks your location now"
     static func farFromGym(_ distance: String, gym: String) -> String { "you're \(distance) from \(gym)." }
     static let farGymFallback = "the gym"

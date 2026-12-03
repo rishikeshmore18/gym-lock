@@ -242,6 +242,8 @@ struct TripView: View {
     private func note(at now: Date, model: TripModel, phase: TripPhase) -> TripNote? {
         guard phase == .onTheWay else { return nil }
         if let farLine { return TripNote(text: farLine, showsIcon: false) }
+        // While "finding you…" runs, say how long it can take (Rishi, 2026-12-03).
+        if isFinding { return TripNote(text: TripCopy.findingHint(seconds: Int(ArrivalTuning.manualFixTimeout)), showsIcon: false) }
         if model.isSignalWeak(at: now) { return TripNote(text: TripCopy.weakSignal, showsIcon: true) }
         return nil
     }
