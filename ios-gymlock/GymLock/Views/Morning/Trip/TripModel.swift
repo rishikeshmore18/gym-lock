@@ -133,6 +133,9 @@ final class TripModel: NSObject {
     /// (or none at all since it started).
     func isSignalWeak(at now: Date) -> Bool {
         guard isRunning else { return false }
+        #if DEBUG
+        if TripSimulation.shared.gpsCase?.weak == true { return true }
+        #endif
         if let roughSince { return now.timeIntervalSince(roughSince) > Self.weakSignalSeconds }
         // Never one good fix since the trip started (underground, no signal at all).
         if lastGoodFixAt == nil, let startedAt {
@@ -148,6 +151,12 @@ final class TripModel: NSObject {
 
     /// Reads the permission state from the location manager.
     func refreshLocationIssue() {
+        #if DEBUG
+        if let test = TripSimulation.shared.gpsCase {
+            locationIssue = test.issue
+            return
+        }
+        #endif
         switch manager.authorizationStatus {
         case .denied, .restricted:
             locationIssue = .off
