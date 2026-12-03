@@ -7,9 +7,14 @@ enum TripPopupKind: Equatable {
     /// The trip is taking longer than the route said and the phone has not found the user.
     /// `canPhoto` is true when a saved gym photo can be matched.
     case cantSee(canPhoto: Bool)
+    /// The phone can't confirm the user at the gym (weak signal in the gym area, or "i'm at the
+    /// gym" found no fix): a photo can. `match` when it must match the saved gym photo.
+    /// Always closable (Rishi, 2026-12-03): a mistaken tap goes straight back to the trip.
+    case photo(match: Bool)
 
     var symbol: String {
         switch self {
+        case .photo: "camera.fill"
         case .location(.whileUsing): "location"
         case .location: "location.slash"
         case .cantSee(let canPhoto): canPhoto ? "camera.fill" : "location.slash"
@@ -22,6 +27,7 @@ enum TripPopupKind: Equatable {
         case .location(.preciseOff): TripCopy.preciseOffTitle
         case .location(.whileUsing): TripCopy.whileUsingTitle
         case .cantSee: TripCopy.cantSeeTitle
+        case .photo: TripCopy.photoPopupTitle
         }
     }
 
@@ -31,6 +37,7 @@ enum TripPopupKind: Equatable {
         case .location(.preciseOff): TripCopy.preciseOffBody
         case .location(.whileUsing): TripCopy.whileUsingBody
         case .cantSee(let canPhoto): canPhoto ? TripCopy.cantSeePhotoBody : TripCopy.cantSeeNoPhotoBody
+        case .photo(let match): match ? TripCopy.photoPopupMatchBody : TripCopy.photoPopupBody
         }
     }
 
@@ -38,6 +45,7 @@ enum TripPopupKind: Equatable {
         switch self {
         case .location: TripCopy.popupOpenSettings
         case .cantSee(let canPhoto): canPhoto ? TripCopy.photoButton : TripCopy.popupOk
+        case .photo: TripCopy.photoButton
         }
     }
 
@@ -46,6 +54,7 @@ enum TripPopupKind: Equatable {
         switch self {
         case .location: TripCopy.popupNotNow
         case .cantSee(let canPhoto): canPhoto ? TripCopy.popupNotNow : nil
+        case .photo: TripCopy.popupNotNow
         }
     }
 }

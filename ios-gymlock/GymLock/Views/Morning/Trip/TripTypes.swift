@@ -73,6 +73,10 @@ enum TripCopy {
     static let leftButton = "I've left"
     static let statusLeft = "left home"
     static let statusNext = "gym next"
+    // The photo popup (Rishi, 2026-12-03: a closable popup, never a dead end).
+    static let photoPopupTitle = "can't confirm you're here."
+    static let photoPopupBody = "the signal is weak. snap a machine or some weights to unlock your apps."
+    static let photoPopupMatchBody = "snap the same spot as your gym photo to unlock your apps."
     static let photoHeading = "snap your gym."
     static let photoSupport = "the signal is weak in here. a photo of a machine or weights unlocks your apps."
     static let photoButton = "take a photo"

@@ -399,15 +399,6 @@ final class GymArrivalMonitor: NSObject {
         }
     }
 
-    /// After a manual check found no fix: keep listening quietly behind the photo panel, so a
-    /// good fix that lands first still confirms on its own. Only while the monitor is watching.
-    func keepTryingAfterManualCheck() {
-        guard gym != nil, onTrouble != nil, startedConfirmingAt == nil else { return }
-        if case .arrived = phase { return }
-        noteCandidate(manual: true)
-        weakSignal()
-    }
-
     /// The arrival was confirmed outside the monitor (a gym photo, or a good fix from the user's
     /// own "i'm at the gym" tap), from any point in the morning (the weak-signal
     /// panel, the "can't see you yet" popup, or after the manual check).

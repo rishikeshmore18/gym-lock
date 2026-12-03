@@ -1012,7 +1012,7 @@ final class GymSessionCoordinator {
     /// saw the gym area becomes a saved fingerprint of the user's gym (`GymPhotoReference`).
     func confirmArrivalByPhoto(imageData: Data? = nil) {
         guard let current = session, current.state.isLive, !current.gymArrivalVerified else { return }
-        let allowed: [GymSessionState] = [.departed, .approachingGym, .arrivalTrouble]
+        let allowed: [GymSessionState] = [.preparing, .departed, .approachingGym, .arrivalTrouble]
         guard allowed.contains(current.state) else { return }
         if arrival.sawGymArea, let imageData, let gymID = store?.primaryGym?.id {
             Task { await GymPhotoReference.save(imageData: imageData, gymID: gymID) }
@@ -1046,7 +1046,8 @@ final class GymSessionCoordinator {
 
     /// "i'm at the gym" on the trip page (Rishi, 2026-12-03). One fresh fix decides, with no
     /// 2-minute check: inside the gym area confirms the arrival at once; far away changes
-    /// nothing; no fix (weak signal or location off) hands over to the photo panel.
+    /// nothing; no fix (weak signal or location off) leaves the session as it is, and the trip
+    /// page offers a closable photo popup.
     func manualCheckIn() async -> GymArrivalMonitor.ManualCheck {
         guard let current = session, current.state.isLive, !current.gymArrivalVerified else { return .confirmed }
         #if DEBUG
@@ -1083,11 +1084,9 @@ final class GymSessionCoordinator {
             // A real GPS fix inside the gym area: time at the gym counts as for any arrival.
             confirmArrival()
             arrival.acceptPhotoConfirmation()
-        case .noFix:
-            arrival.keepTryingAfterManualCheck()
-            // The monitor wasn't watching (location off, no Always permission): move it here.
-            if session?.state != .arrivalTrouble { reportArrivalTrouble() }
-        case .far:
+        case .noFix, .far:
+            // Nothing changes until a photo passes: the trip page offers a closable photo
+            // popup, so a mistaken tap leaves the morning as it was (Rishi, 2026-12-03).
             break
         }
     }
