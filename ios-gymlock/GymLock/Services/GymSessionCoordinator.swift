@@ -975,7 +975,9 @@ final class GymSessionCoordinator {
     /// could not prove it.
     private func reportArrivalTrouble() {
         guard var current = session, current.state.isLive else { return }
-        guard current.state == .approachingGym || current.state == .departed else { return }
+        // .preparing too: "i'm at the gym" can be tapped before leaving home was detected.
+        let allowed: [GymSessionState] = [.approachingGym, .departed, .preparing]
+        guard allowed.contains(current.state) else { return }
 
         current.hadArrivalTrouble = true
         current.state = .arrivalTrouble
@@ -1042,34 +1044,52 @@ final class GymSessionCoordinator {
         return .gear
     }
 
-    /// "i'm at the gym" on the trip page (Rishi, 2026-12-03). One fresh fix decides: inside the
-    /// gym area starts the 2-minute check, far away changes nothing, and no fix (weak signal or
-    /// location off) hands over to the photo panel. It never unlocks anything by itself.
+    /// "i'm at the gym" on the trip page (Rishi, 2026-12-03). One fresh fix decides, with no
+    /// 2-minute check: inside the gym area confirms the arrival at once; far away changes
+    /// nothing; no fix (weak signal or location off) hands over to the photo panel.
     func manualCheckIn() async -> GymArrivalMonitor.ManualCheck {
-        guard let current = session, current.state.isLive, !current.gymArrivalVerified else { return .started }
+        guard let current = session, current.state.isLive, !current.gymArrivalVerified else { return .confirmed }
         #if DEBUG
         if let faked = TripSimulation.shared.gpsCase?.manual {
             // A GPS-case test: the fix is faked, the rest is the real path.
             try? await Task.sleep(for: .seconds(1.5))
-            switch faked {
-            case .started:
-                debugNoteCandidate()
-                TripSimulation.shared.runManualDwell()
-            case .noFix:
-                debugNoteCandidate()
-                reportArrivalTroubleManually()
-            case .far:
-                break
-            }
+            applyManualCheck(faked)
             return faked
         }
         #endif
-        let result = await arrival.manualCheck()
-        if result == .noFix, session?.state != .arrivalTrouble {
-            // The monitor wasn't watching (location off, no Always permission): no state moved.
-            reportArrivalTrouble()
+        guard let gym = store?.primaryGym else {
+            applyManualCheck(.noFix)
+            return .noFix
         }
+        let fix = await arrival.freshFix()
+        // The morning may have moved on while waiting (an arrival, the session ended).
+        guard let now = session, now.state.isLive, !now.gymArrivalVerified else { return .confirmed }
+
+        let result: GymArrivalMonitor.ManualCheck
+        if let fix {
+            let centre = CLLocation(latitude: gym.latitude, longitude: gym.longitude)
+            let distance = fix.distance(from: centre)
+            result = distance <= gym.radius + ArrivalTuning.dwellTolerance ? .confirmed : .far(distance)
+        } else {
+            result = .noFix
+        }
+        applyManualCheck(result)
         return result
+    }
+
+    private func applyManualCheck(_ result: GymArrivalMonitor.ManualCheck) {
+        switch result {
+        case .confirmed:
+            // A real GPS fix inside the gym area: time at the gym counts as for any arrival.
+            confirmArrival()
+            arrival.acceptPhotoConfirmation()
+        case .noFix:
+            arrival.keepTryingAfterManualCheck()
+            // The monitor wasn't watching (location off, no Always permission): move it here.
+            if session?.state != .arrivalTrouble { reportArrivalTrouble() }
+        case .far:
+            break
+        }
     }
 
     /// Gives up on confirming and releases the apps without crediting a visit.

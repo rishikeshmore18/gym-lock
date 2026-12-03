@@ -454,7 +454,7 @@ extension GymSessionCoordinator {
         case .gpsCantSeeNone:
             debugStartGPSCase(.init(weak: true, travelTimeUp: true, savedGymPhoto: false))
         case .imHereInside:
-            debugStartGPSCase(.init(manual: .started))
+            debugStartGPSCase(.init(manual: .confirmed))
         case .imHereFar:
             debugStartGPSCase(.init(manual: .far(2_400)))
         case .imHereNoFix:

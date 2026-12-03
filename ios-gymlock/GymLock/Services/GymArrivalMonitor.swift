@@ -361,28 +361,22 @@ final class GymArrivalMonitor: NSObject {
     // MARK: Manual check ("i'm at the gym")
 
     enum ManualCheck: Equatable {
-        /// A good fix inside the gym area: the 2-minute check has started.
-        case started
+        /// A good fix inside the gym area: the arrival is confirmed at once (no 2-minute check).
+        case confirmed
         /// A good fix this far from the gym: no check, the trip goes on.
         case far(CLLocationDistance)
         /// No good fix in time (weak signal, or location off): the photo check takes over.
         case noFix
     }
 
-    /// The user taps "i'm at the gym" (Rishi, 2026-12-03: there is always a manual way in when
-    /// detection fails). Asks for one fresh fix, up to `ArrivalTuning.manualFixTimeout`.
-    /// Never unlocks anything by itself: it starts the normal 2-minute check, or hands over to
-    /// the photo check.
-    func manualCheck() async -> ManualCheck {
-        guard let gym else { return .noFix }
-        if case .arrived = phase { return .started }
-        // Already checking (a region entry got there first): nothing new to start.
-        if startedConfirmingAt != nil { return .started }
-
+    /// One fresh fix for the user's own "i'm at the gym" tap (Rishi, 2026-12-03), up to
+    /// `ArrivalTuning.manualFixTimeout`. Works whether or not the monitor is watching, so a
+    /// stale phase or a missing Always permission can never make the button do nothing.
+    func freshFix() async -> CLLocation? {
         // Plain values only: the fix is awaited off the main actor.
         let maxAccuracy = ArrivalTuning.maximumAcceptableAccuracy
         let timeout = ArrivalTuning.manualFixTimeout
-        let fix: CLLocation? = await withTaskGroup(of: CLLocation?.self) { group in
+        return await withTaskGroup(of: CLLocation?.self) { group in
             group.addTask {
                 do {
                     for try await update in CLLocationUpdate.liveUpdates() {
@@ -403,27 +397,19 @@ final class GymArrivalMonitor: NSObject {
             group.cancelAll()
             return first
         }
-
-        // The morning may have moved on while waiting (an arrival, the session ended).
-        if case .arrived = phase { return .started }
-        if startedConfirmingAt != nil { return .started }
-        guard self.gym != nil, onTrouble != nil else { return .noFix }
-
-        guard let fix else {
-            // Start the check and drop straight into the weak-signal state: the trip page asks for
-            // a photo, while the phone keeps listening for a good fix behind it.
-            noteCandidate(manual: true)
-            weakSignal()
-            return .noFix
-        }
-        let centre = CLLocation(latitude: gym.latitude, longitude: gym.longitude)
-        let distance = fix.distance(from: centre)
-        guard distance <= gym.radius + ArrivalTuning.dwellTolerance else { return .far(distance) }
-        noteCandidate(manual: true)
-        return .started
     }
 
-    /// A gym photo passed on the trip page, from any point in the morning (the weak-signal
+    /// After a manual check found no fix: keep listening quietly behind the photo panel, so a
+    /// good fix that lands first still confirms on its own. Only while the monitor is watching.
+    func keepTryingAfterManualCheck() {
+        guard gym != nil, onTrouble != nil, startedConfirmingAt == nil else { return }
+        if case .arrived = phase { return }
+        noteCandidate(manual: true)
+        weakSignal()
+    }
+
+    /// The arrival was confirmed outside the monitor (a gym photo, or a good fix from the user's
+    /// own "i'm at the gym" tap), from any point in the morning (the weak-signal
     /// panel, the "can't see you yet" popup, or after the manual check).
     func acceptPhotoConfirmation() {
         if case .arrived = phase { return }
