@@ -166,7 +166,9 @@ struct PlansChangedView: View {
                 if ready {
                     proceed(at: input.t)
                 } else {
-                    // Tapping early does nothing but say "not yet".
+                    // Tapping early does nothing but say "not yet", in the
+                    // shake and in the hand alike.
+                    haptics.play(.rigid)
                     withAnimation(.linear(duration: 0.24)) { earlyTapShake += 1 }
                 }
             }
