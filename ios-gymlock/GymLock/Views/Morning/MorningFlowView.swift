@@ -40,8 +40,6 @@ struct MorningFlowView: View {
         }
         .animation(Theme.settle, value: coordinator.route)
         .storyEditor(origin: $shareOrigin)
-        // The nudge is a sheet rather than a route: the countdown underneath is
-        // still the truth, and the user should be able to dismiss back onto it.
         // The X on the trip page: the 30-second pause the first time this morning, then can't today.
         .fullScreenCover(isPresented: tripPauseBinding) {
             if let session {
@@ -58,25 +56,6 @@ struct MorningFlowView: View {
                         coordinator.beginCantToday(from: .trip)
                     }
                 )
-            }
-        }
-        .sheet(isPresented: nudgeBinding) {
-            if let session {
-                StillGettingReadyView(
-                    session: session,
-                    onLeaving: {
-                        coordinator.dismissPreparationNudge()
-                        coordinator.markDeparted(detected: false)
-                    },
-                    onExtend: { coordinator.extendWindow() },
-                    onQuickWorkout: {
-                        coordinator.dismissPreparationNudge()
-                        coordinator.offerQuickWorkout()
-                    },
-                    onDismiss: { coordinator.dismissPreparationNudge() }
-                )
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
             }
         }
     }
@@ -108,13 +87,6 @@ struct MorningFlowView: View {
         } else {
             tripPauseFor = session.id
         }
-    }
-
-    private var nudgeBinding: Binding<Bool> {
-        Binding(
-            get: { coordinator.isShowingPreparationNudge },
-            set: { if !$0 { coordinator.dismissPreparationNudge() } }
-        )
     }
 
     // MARK: - Routing

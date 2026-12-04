@@ -188,7 +188,8 @@ struct GymSession: Codable, Hashable, Identifiable {
     /// Which mirror phrase this attempt drew, so it is stable across a redraw.
     var mirrorPhraseIndex: Int
 
-    /// Minutes of extension already granted. Only one extension is ever allowed.
+    /// Minutes of extension granted by the old "+10 min" nudge (removed). Kept so a
+    /// saved session that used it still reads its window correctly.
     var extensionMinutesUsed: Int
 
     var anchor: SessionAnchor?
@@ -196,8 +197,6 @@ struct GymSession: Codable, Hashable, Identifiable {
     /// Which departure message was used, so the next gym day picks a different
     /// one.
     var departureMessageIndex: Int?
-    /// True once the 75% nudge has been shown, so it only ever appears once.
-    var hasShownPreparationNudge: Bool
 
     // MARK: Snooze
 
@@ -278,18 +277,12 @@ struct GymSession: Codable, Hashable, Identifiable {
 
     // MARK: Rules
 
-    /// The longest single extension the user may take.
-    static let maximumExtensionMinutes = 15
-    /// What the extension button offers by default.
-    static let defaultExtensionMinutes = 10
     /// A short grace period after "still going" on an expired window. This is
     /// not a fresh timer.
     static let graceMinutes = 10
     /// The snooze length when the plan has not said otherwise. Short on
     /// purpose: long enough to be worth taking, too short to fall back asleep.
     static let snoozeMinutes = 5
-    /// Fraction of the window at which the "still getting ready?" nudge appears.
-    static let nudgeFraction: Double = 0.75
 
     init(
         id: UUID = UUID(),
@@ -322,7 +315,6 @@ struct GymSession: Codable, Hashable, Identifiable {
         anchor = nil
         departedAt = nil
         departureMessageIndex = nil
-        hasShownPreparationNudge = false
         quickWorkoutMinutes = nil
         quickWorkoutStartedAt = nil
         quickWorkoutDeadline = nil
@@ -351,8 +343,6 @@ struct GymSession: Codable, Hashable, Identifiable {
     var windowMinutes: Int {
         timeToGymMinutes + extensionMinutesUsed
     }
-
-    var canExtend: Bool { extensionMinutesUsed == 0 }
 
     /// True once the single snooze has been spent, for the rest of this
     /// session. Drives both the missing button and the shorter copy.

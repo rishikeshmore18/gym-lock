@@ -105,8 +105,6 @@ final class GymSessionCoordinator {
     private(set) var session: GymSession?
     /// Set when the user has left and the confirmation screen has not been seen.
     private(set) var isShowingDepartureMoment = false
-    /// Set at 75% of the preparation window, once.
-    private(set) var isShowingPreparationNudge = false
 
     private let defaults: UserDefaults
     private let notifier: MorningNotifier
@@ -1819,29 +1817,6 @@ final class GymSessionCoordinator {
         }
     }
 
-    /// The single permitted extension.
-    func extendWindow(by minutes: Int = GymSession.defaultExtensionMinutes) {
-        guard var current = session, current.canExtend else { return }
-
-        let granted = min(minutes, GymSession.maximumExtensionMinutes)
-        current.extensionMinutesUsed = granted
-        current.deadline = (current.deadline ?? Date()).addingTimeInterval(Double(granted) * 60)
-        session = current
-
-        isShowingPreparationNudge = false
-        persist()
-        Haptics.tap()
-
-        let gymBy = TimeOfDay(from: current.deadline ?? Date()).displayString
-        Task { [notifier] in
-            await notifier.scheduleDeadlineReminder(at: current.deadline ?? Date(), gymBy: gymBy)
-        }
-    }
-
-    func dismissPreparationNudge() {
-        isShowingPreparationNudge = false
-    }
-
     // MARK: - Departure
 
     /// Marks the user as having left, either detected or self-declared.
@@ -1852,7 +1827,6 @@ final class GymSessionCoordinator {
         current.state = .departed
         session = current
 
-        isShowingPreparationNudge = false
         isShowingDepartureMoment = true
         Haptics.tap()
 
@@ -1894,7 +1868,6 @@ final class GymSessionCoordinator {
 
         current.state = .windowExpired
         session = current
-        isShowingPreparationNudge = false
         persist()
 
         Task { [notifier] in await notifier.cancelDeadlineReminder() }
@@ -2375,7 +2348,6 @@ final class GymSessionCoordinator {
         if shield.isShielded { releaseShield(sessionID: session?.id) }
 
         isShowingDepartureMoment = false
-        isShowingPreparationNudge = false
         cantTodayReturn = nil
         session = nil
         defaults.removeObject(forKey: Key.session)
@@ -2468,7 +2440,7 @@ final class GymSessionCoordinator {
     // MARK: - Ticking
 
     /// A one-second loop watching only the moments the flow must react to on its
-    /// own: the 75% nudge, the deadline, and the shield failsafe.
+    /// own: the deadline and the shield failsafe.
     private func startTicking() {
         ticker?.cancel()
         ticker = Task { [weak self] in
@@ -2492,7 +2464,7 @@ final class GymSessionCoordinator {
 
     private func tick() {
         evaluateVisits()
-        guard var current = session else {
+        guard let current = session else {
             ticker?.cancel()
             ticker = nil
             return
@@ -2519,15 +2491,6 @@ final class GymSessionCoordinator {
             handleExpiry()
             return
         }
-
-        guard current.departedAt == nil, !current.hasShownPreparationNudge else { return }
-
-        if current.elapsedFraction() >= GymSession.nudgeFraction {
-            current.hasShownPreparationNudge = true
-            session = current
-            isShowingPreparationNudge = true
-            persist()
-        }
     }
 
     // MARK: - Debug access
@@ -2544,10 +2507,6 @@ final class GymSessionCoordinator {
     func debugReplace(_ updated: GymSession) {
         session = updated
         persist()
-    }
-
-    func debugShowNudge() {
-        isShowingPreparationNudge = true
     }
 
     func debugNoteCandidate() {

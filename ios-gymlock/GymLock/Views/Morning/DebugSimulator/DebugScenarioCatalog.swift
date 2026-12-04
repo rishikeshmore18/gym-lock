@@ -376,7 +376,7 @@ enum SimCatalog {
                                conditions: st)
         case .countdownAt75:
             return SimScenario(step: step, summary: "Moves the preparation countdown to 75 percent used.",
-                               expected: "The preparation nudge appears once.", stage: .journey,
+                               expected: "The trip countdown shows a quarter of the time left. No popup.", stage: .journey,
                                time: .now(note: "relative to now"), journey: notDeparted, conditions: st)
         case .tripDemo:
             return SimScenario(step: step, summary: "Plays the whole trip page by itself: Let's go, leaving home, the walk on the live map, arriving, the shortened check, verified.",

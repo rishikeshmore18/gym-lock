@@ -229,7 +229,6 @@ struct TimeToGymTests {
         var current = session(alarm: t(6), timeToGym: 60, arrivalTarget: date(7))
         current.extensionMinutesUsed = 10
         #expect(current.windowMinutes == 70)
-        #expect(!current.canExtend)
     }
 
     @Test func theScheduledRingIsTheNearestOne() {
@@ -287,11 +286,5 @@ struct TimeToGymTests {
         #expect(decoded == plan)
         #expect(decoded.rhythm.timeToGymMinutes == 75)
         #expect(decoded.rhythm.timeToGo == t(16, 45))
-    }
-
-    @Test func theNudgeSpeaksToTheWholeTrip() {
-        for daypart in SessionDaypart.allCases {
-            #expect(SessionVoice(daypart: daypart, hasSnoozed: false).nudgeHeading == "still heading to the gym?")
-        }
     }
 }

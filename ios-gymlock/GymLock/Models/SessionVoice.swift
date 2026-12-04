@@ -174,20 +174,6 @@ nonisolated struct SessionVoice: Hashable {
         }
     }
 
-    // MARK: - The single nudge
-
-    /// One line for every daypart: Time to Gym covers getting ready and the
-    /// trip together, so the nudge does not guess which one the user is in.
-    var nudgeHeading: String { "still heading to the gym?" }
-
-    var nudgeSupport: String {
-        switch daypart {
-        case .morning: "no rush. the window is still open."
-        case .midday: "no rush. the window is still open."
-        case .evening: "no rush. the window is still open."
-        }
-    }
-
     // MARK: - Departure
 
     var departureSupport: String {

@@ -93,8 +93,6 @@ struct SessionVoiceTests {
                     voice.runningLateSupport,
                     voice.runningLateHeadline(until: "17:45"),
                     voice.plansChangedSupport,
-                    voice.nudgeHeading,
-                    voice.nudgeSupport,
                     voice.departureSupport,
                     voice.windowHeading(hasLeft: false),
                     voice.windowSupport(hasLeft: false),
