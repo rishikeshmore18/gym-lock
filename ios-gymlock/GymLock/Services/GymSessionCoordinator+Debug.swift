@@ -421,11 +421,9 @@ extension GymSessionCoordinator {
             if session?.state != .preparing { simulate(.missionComplete) }
             guard var current = session else { return }
             let total = Double(current.windowMinutes) * 60
-            current.committedAt = Date().addingTimeInterval(-total * GymSession.nudgeFraction)
-            current.deadline = Date().addingTimeInterval(total * (1 - GymSession.nudgeFraction))
-            current.hasShownPreparationNudge = false
+            current.committedAt = Date().addingTimeInterval(-total * 0.75)
+            current.deadline = Date().addingTimeInterval(total * 0.25)
             debugReplace(current)
-            debugShowNudge()
 
         case .countdownExpired:
             if session?.state != .preparing { simulate(.missionComplete) }
