@@ -63,9 +63,9 @@ nonisolated enum WorkoutRules {
             return !visit.isHome || calendar.isDate($0.startedAt, inSameDayAs: visit.healthAnchor)
         }) { return .health }
         if let manualAt = visit.manualAt,
-           photos.contains(where: {
-               PhotoProof.qualifies($0, takenAfter: manualAt, calendar: calendar)
-                   && visit.photoDeadline.map { deadline in $0.createdAt <= deadline } ?? true
+           photos.contains(where: { photo in
+               PhotoProof.qualifies(photo, takenAfter: manualAt, calendar: calendar)
+                   && (visit.photoDeadline.map { photo.createdAt <= $0 } ?? true)
            }) {
             return .photo
         }
