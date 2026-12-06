@@ -44,7 +44,7 @@ enum SimStage: String, CaseIterable, Identifiable {
         case .alarm: [.alarmRingsNow, .day0PauseNow, .wakeAndGoGymDay, .snoozedMorning, .goLaterGymDay, .ignoreAlarmUntilDeadline, .plainWakeAlarmRings]
         case .journey: [.tripDemo, .tripRealWalk, .departed, .countdownAt75, .runningLate30]
         case .arrival: [.gymRegionEntered, .driveBy, .gymDwellConfirmed, .arrivalTrouble]
-        case .workout: [.arriveStay20, .healthWorkout22, .quickWorkoutComplete, .imHereCameraPhoto]
+        case .workout: [.arriveStay20, .healthWorkout22, .quickWorkoutComplete, .homeWorkoutPhotoExpired, .homeWorkoutHealthLater, .imHereCameraPhoto]
         case .progress: [.exampleA, .cancelAReschedule, .atRiskThursday, .jumpTwoMonthsAfterJoining]
         }
     }
@@ -269,6 +269,7 @@ enum SimCatalog {
         .runningLateTwice, .phoneWasOffOnGymDay,
         .arriveStay20, .arriveLeaveAt12, .stepOutThreeMinutes, .healthWorkout22,
         .handTypedWorkout, .unplannedVisit, .visitInSleepHours, .imHereCameraPhoto,
+        .homeWorkoutPhotoExpired, .homeWorkoutHealthLater,
         .use3HomeWorkouts, .homeWorkoutNoHealthPhoto, .cancelAReschedule,
         .jumpTwoMonthsAfterJoining, .jumpToJuly1, .newYearFreezesExpire,
         .planFreezeThisWeek, .atRiskThursday, .atRiskSunday, .atRiskHomeWorkoutsUsedUp,
@@ -496,6 +497,19 @@ enum SimCatalog {
             return SimScenario(step: step, summary: "Starts and finishes the quick home workout.",
                                expected: "Finish turns into the 15 s Health check. Nothing found: the photo step in your card style (Ridge first light, Matrix swarm). A photo of you counts it, then Home and the done flow.", stage: .workout,
                                time: .now(note: "relative to now"),
+                               gymTime: .fixed(minutes: 0, note: "Home workout, not at the gym"),
+                               conditions: hl, writesRealData: true)
+
+        case .homeWorkoutPhotoExpired:
+            return SimScenario(step: step, summary: "Home workout finished 11 min ago, Health found nothing, no photo taken.",
+                               expected: "The photo step shows the time-up screen. Tap ok: the day ends uncounted.", stage: .workout,
+                               time: .now(note: "photo step started 11 min ago"),
+                               gymTime: .fixed(minutes: 0, note: "Home workout, not at the gym"),
+                               conditions: hl, writesRealData: true)
+        case .homeWorkoutHealthLater:
+            return SimScenario(step: step, summary: "Home workout finished 25 min ago, no photo, then a 20 min Health workout shows up.",
+                               expected: "It counts through Health: the morning lands on Home and the done flow plays.", stage: .workout,
+                               time: .now(note: "photo step started 25 min ago"),
                                gymTime: .fixed(minutes: 0, note: "Home workout, not at the gym"),
                                conditions: hl, writesRealData: true)
 

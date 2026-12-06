@@ -58,6 +58,8 @@ extension GymSessionCoordinator {
 
         // Fallbacks
         case quickWorkoutComplete
+        case homeWorkoutPhotoExpired
+        case homeWorkoutHealthLater
 
         // The three doors: every way a real morning can actually begin.
         case alarmKitButtonTapped
@@ -164,7 +166,7 @@ extension GymSessionCoordinator {
                 "arrival"
             case .healthWorkoutDetected, .noHealthWorkout, .healthDenied:
                 "health"
-            case .quickWorkoutComplete:
+            case .quickWorkoutComplete, .homeWorkoutPhotoExpired, .homeWorkoutHealthLater:
                 "fallbacks"
             case .alarmKitButtonTapped, .alarmKitSnoozeTapped,
                  .notificationActionImUp, .notificationActionSnooze,
@@ -243,6 +245,8 @@ extension GymSessionCoordinator {
             case .noHealthWorkout: "no HealthKit workout"
             case .healthDenied: "HealthKit denied"
             case .quickWorkoutComplete: "quick workout complete"
+            case .homeWorkoutPhotoExpired: "home workout, skip 11 min (photo expired)"
+            case .homeWorkoutHealthLater: "home workout, skip 25 min (Health finds it)"
             case .alarmKitButtonTapped: "AlarmKit: tapped I'm up"
             case .alarmKitSnoozeTapped: "AlarmKit: tapped 5 more min"
             case .notificationActionImUp: "notification: I'm up"
@@ -545,6 +549,12 @@ extension GymSessionCoordinator {
             if session == nil { simulate(.alarmFired) }
             startQuickWorkout(minutes: HomeWorkoutRules.defaultMinutes)
             finishQuickWorkout(completed: true)
+
+        case .homeWorkoutPhotoExpired:
+            debugHomeWorkoutSkipAhead(minutes: 11, healthWorkoutMinutes: nil)
+
+        case .homeWorkoutHealthLater:
+            debugHomeWorkoutSkipAhead(minutes: 25, healthWorkoutMinutes: 20)
 
         // MARK: The three doors
         //
@@ -1372,6 +1382,28 @@ extension GymSessionCoordinator {
         )
         if evaluate { evaluateVisits() }
         return visit
+    }
+
+    /// Fast-forwards a home workout that just finished: the Health check is over,
+    /// the photo step started `minutes` ago. With a Health workout, one then shows up.
+    private func debugHomeWorkoutSkipAhead(minutes: Int, healthWorkoutMinutes: Int?) {
+        guard let store = debugStore else { return }
+        endSession()
+        store.debugSeedGym()
+        simulate(.alarmFired)
+        beginCantToday()
+        resolveCantToday(.homeWorkout)
+        startQuickWorkout(minutes: HomeWorkoutRules.defaultMinutes)
+        finishQuickWorkout(completed: true)
+        guard var current = session else { return }
+        let past = Date().addingTimeInterval(-Double(minutes) * 60)
+        current.homeWorkoutFinishedAt = past
+        current.healthCheckEndsAt = nil
+        current.photoStepStartedAt = past
+        debugReplace(current)
+        if let workoutMinutes = healthWorkoutMinutes {
+            debugEmitWorkout(start: Date().addingTimeInterval(-5 * 60), minutes: workoutMinutes, handTyped: false)
+        }
     }
 
     private func debugEmitWorkout(start: Date, minutes: Int, handTyped: Bool) {
