@@ -2,8 +2,9 @@
 //  HomeWorkoutView.swift
 //  GymLock · the home workout host (setup + count-up timer)
 //
-//  One screen for both session states (.quickWorkoutPicker and .quickWorkoutActive), so the art
-//  stays in place when "start" is tapped and morphs into the timer instead of cutting.
+//  One screen for the setup, the timer and the Apple Health check after "finish" (.quickWorkoutPicker,
+//  .quickWorkoutActive, and .homeWorkoutAwaitingProof while the check runs), so the art stays in
+//  place: "start" morphs into the timer, and "finish" morphs into the check's countdown.
 //
 //  The host owns everything the four looks share: the facts (real data), the frame clock, the
 //  haptics (fired once per moment, never replayed when the app comes back late), the glass
@@ -18,7 +19,7 @@ import UIKit
 
 struct HomeWorkoutView: View {
     let session: GymSession
-    /// True while the session is in .quickWorkoutActive.
+    /// True from "start" on: the timer is running, or stopped at "finish" during the Health check.
     let isRunning: Bool
     let isAtCap: Bool
     let onStart: () -> Void
@@ -29,6 +30,9 @@ struct HomeWorkoutView: View {
     let onClose: () -> Void
     /// Back from the running screen before 20:00 (a mistaken start). The timer is thrown away.
     let onBack: () -> Void
+    /// Health found the workout during the check: after the short "counted." beat, the morning
+    /// lands on Home (FLOW, Flow 4).
+    var onCounted: () -> Void = {}
 
     @Environment(AppStore.self) private var store
     @Environment(GymSessionCoordinator.self) private var coordinator
@@ -45,6 +49,12 @@ struct HomeWorkoutView: View {
     @State private var reachedSent = false
     @State private var isConfirmingEnd = false
     @State private var isConfirmingBack = false
+    @State private var countedBeatPlayed = false
+
+    /// "finish" was tapped: the clock stops and the button shows the Health check.
+    private var isFinished: Bool { session.homeWorkoutFinishedAt != nil }
+    /// Health found the workout (during the check, or while this screen was still up).
+    private var isCounted: Bool { session.state == .homeWorkoutVerified }
 
     var body: some View {
         GeometryReader { geo in
@@ -76,6 +86,14 @@ struct HomeWorkoutView: View {
             if running, runStart == nil { runStart = Date() }
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .task(id: isCounted) {
+            guard isCounted, !countedBeatPlayed else { return }
+            countedBeatPlayed = true
+            Haptics.commit()
+            try? await Task.sleep(for: .seconds(1.1))
+            guard !Task.isCancelled else { return }
+            onCounted()
+        }
         .confirmationDialog(HomeWorkoutCopy.endTitle, isPresented: $isConfirmingEnd, titleVisibility: .visible) {
             Button(HomeWorkoutCopy.keepGoing, role: .cancel) {}
             Button(HomeWorkoutCopy.endWithout, role: .destructive) { onFinish(false) }
@@ -108,7 +126,9 @@ struct HomeWorkoutView: View {
     private func elapsed(at date: Date) -> Double {
         guard isRunning else { return 0 }
         let started = session.quickWorkoutStartedAt ?? runStart ?? date
-        return max(0, date.timeIntervalSince(started))
+        // After "finish" the clock stops where it was tapped.
+        let end = session.homeWorkoutFinishedAt.map { min(date, $0) } ?? date
+        return max(0, end.timeIntervalSince(started))
     }
 
     private func frame(facts: HomeWorkoutFacts, at date: Date, size: CGSize, insets: EdgeInsets) -> HomeWorkoutFrame {
@@ -174,7 +194,7 @@ struct HomeWorkoutView: View {
 
             VStack(spacing: 12) {
                 if f.isDone {
-                    Text(HomeWorkoutCopy.finishHint)
+                    Text(isFinished ? HomeWorkoutCopy.checkHint : HomeWorkoutCopy.finishHint)
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(dark ? Color.white.opacity(0.62) : Theme.inkSecondary)
                         .transition(.opacity)
@@ -185,6 +205,8 @@ struct HomeWorkoutView: View {
             .padding(.bottom, insets.bottom + HomeWorkoutLayout.buttonBottomInset)
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.18) : Theme.settle, value: f.isDone)
+        .animation(reduceMotion ? .easeInOut(duration: 0.18) : Theme.settle, value: isFinished)
+        .animation(reduceMotion ? .easeInOut(duration: 0.18) : Theme.settle, value: isCounted)
         .animation(Theme.stateChange, value: f.isRunning)
     }
 
@@ -201,6 +223,8 @@ struct HomeWorkoutView: View {
                     onStart()
                 }
             }
+        } else if isFinished {
+            checkCapsule(dark: dark, now: f.now)
         } else if f.isDone {
             capsule(HomeWorkoutCopy.finish, dark: dark, enabled: true) {
                 Haptics.tap()
@@ -211,6 +235,44 @@ struct HomeWorkoutView: View {
             // Before 20 there is no button; the slot stays reserved so nothing jumps at 20:00.
             Color.clear.frame(height: HomeWorkoutLayout.buttonHeight)
         }
+    }
+
+    /// "finish" turned into the Apple Health check: a countdown from 15 s, then "counted." if Health
+    /// found the workout. Not a button: there is nothing to tap while it checks.
+    private func checkCapsule(dark: Bool, now: Double) -> some View {
+        let fg = dark ? Theme.ink : Color.white
+        let ends = session.healthCheckEndsAt?.timeIntervalSinceReferenceDate ?? now
+        let seconds = max(1, min(Int(HomeWorkoutRules.healthCheckSeconds), Int((ends - now).rounded(.up))))
+        return HStack(spacing: 10) {
+            if isCounted {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 16, weight: .bold))
+                Text(HomeWorkoutCopy.counted)
+                    .font(.system(size: 17, weight: .semibold))
+            } else {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(fg)
+                Text(HomeWorkoutCopy.checking)
+                    .font(.system(size: 17, weight: .semibold))
+                Text("\(seconds) s")
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .contentTransition(.numericText(countsDown: true))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 3)
+                    .background(dark ? Theme.surfaceMuted : Color.white, in: .capsule)
+                    .animation(.easeOut(duration: 0.2), value: seconds)
+            }
+        }
+        .foregroundStyle(fg)
+        .frame(maxWidth: .infinity)
+        .frame(height: HomeWorkoutLayout.buttonHeight)
+        .background(dark ? Color.white : Theme.ink, in: .capsule)
+        .transition(.opacity)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(isCounted ? HomeWorkoutCopy.counted : "\(HomeWorkoutCopy.checking), \(seconds) seconds left")
     }
 
     private func capsule(_ title: String, dark: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {

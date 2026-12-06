@@ -17,8 +17,13 @@ enum MorningRoute: Equatable {
     case plansChanged
     case quickWorkoutPicker
     case quickWorkoutActive
+    /// "finish" was tapped: the finish button counts down the Apple Health check (up to 15 s).
+    case homeWorkoutCheck
+    /// The photo step: Health had nothing, the photo is the proof (FLOW, Flow 4).
     case homeWorkoutProof
-    case momentumSaved
+    /// The home workout counted. The screen that was up plays a short beat, then the morning
+    /// lands on Home and the done flow plays.
+    case homeWorkoutCounted
     case cantToday
     case gymSuccess
 }
@@ -126,6 +131,8 @@ final class GymSessionCoordinator {
     private(set) var pendingSpotlightDay: Date?
 
     private var ticker: Task<Void, Never>?
+    /// The Apple Health check after "finish" (FLOW, Flow 4). Cancelled when the workout counts.
+    private var healthCheckTask: Task<Void, Never>?
 
     /// The screen the can't today X goes back to. Nil when the screen was opened for a morning
     /// that is already over (the missed-alarm notice, a phone that was off): its X then ends it.
@@ -245,7 +252,10 @@ final class GymSessionCoordinator {
         guard var current = session, current.state == .homeWorkoutAwaitingProof,
               counted.contains(where: { $0.isHome && $0.sessionID == current.id })
         else { return }
+        healthCheckTask?.cancel()
+        healthCheckTask = nil
         current.state = .homeWorkoutVerified
+        current.healthCheckEndsAt = nil
         session = current
         persist()
         Haptics.commit()
@@ -663,9 +673,9 @@ final class GymSessionCoordinator {
         case .quickWorkoutActive:
             return .quickWorkoutActive
         case .homeWorkoutAwaitingProof:
-            return .homeWorkoutProof
+            return session.healthCheckEndsAt != nil ? .homeWorkoutCheck : .homeWorkoutProof
         case .homeWorkoutVerified:
-            return .momentumSaved
+            return .homeWorkoutCounted
         case .cantToday:
             return .cantToday
         default:
@@ -1963,11 +1973,21 @@ final class GymSessionCoordinator {
             return
         }
 
-        let started = current.quickWorkoutStartedAt ?? Date()
+        let now = Date()
+        let started = current.quickWorkoutStartedAt ?? now
         // The timer counts up with no upper limit: record the minutes actually done.
-        let done = Int(Date().timeIntervalSince(started) / 60)
+        let done = Int(now.timeIntervalSince(started) / 60)
         current.quickWorkoutMinutes = max(current.quickWorkoutMinutes ?? HomeWorkoutRules.defaultMinutes, done)
         current.state = .homeWorkoutAwaitingProof
+        current.homeWorkoutFinishedAt = now
+        // Up to 15 s of Apple Health first. Without Health to read, straight to the photo step.
+        if health.isUsable {
+            current.healthCheckEndsAt = now.addingTimeInterval(HomeWorkoutRules.healthCheckSeconds)
+            current.photoStepStartedAt = nil
+        } else {
+            current.healthCheckEndsAt = nil
+            current.photoStepStartedAt = now
+        }
         session = current
 
         let outcome = SessionOutcome(
@@ -1983,9 +2003,10 @@ final class GymSessionCoordinator {
         releaseShield(sessionID: current.id)
         persist()
 
-        // The check that decides it: Health now, a photo any time until
-        // midnight. Modelled as a home visit so the settling rules are the
-        // gym's rules, with the timer's start standing in for the arrival.
+        // The check that decides it: Health (any time today), or a photo taken
+        // in the photo step within 10 minutes of "finish". Modelled as a home
+        // visit so the settling rules are the gym's rules, with the timer's
+        // start standing in for the arrival.
         let visit = GymVisit(
             outcomeID: outcome.id,
             sessionID: current.id,
@@ -1993,12 +2014,90 @@ final class GymSessionCoordinator {
             arrivedAt: started,
             timeCounts: false,
             manualAt: started,
-            isHome: true
+            isHome: true,
+            photoDeadline: now.addingTimeInterval(HomeWorkoutRules.photoWindow)
         )
         visits.begin(visit)
         fetchWorkouts(around: started)
         Haptics.tap()
         evaluateVisits()
+        runHealthCheck()
+    }
+
+    // MARK: - Home workout proof (FLOW, Flow 4)
+
+    /// Reads Apple Health again every 5 s until the check ends: a watch can take a few seconds to
+    /// hand its workout over. A workout that lands settles the visit and cancels this.
+    private func runHealthCheck() {
+        healthCheckTask?.cancel()
+        healthCheckTask = nil
+        guard let current = session, current.state == .homeWorkoutAwaitingProof,
+              let ends = current.healthCheckEndsAt else { return }
+        let started = current.quickWorkoutStartedAt ?? current.homeWorkoutFinishedAt ?? Date()
+        let sessionID = current.id
+        healthCheckTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                let remaining = ends.timeIntervalSinceNow
+                if remaining <= 0 { break }
+                try? await Task.sleep(for: .seconds(min(5, remaining)))
+                guard !Task.isCancelled, let self, self.session?.id == sessionID else { return }
+                if ends.timeIntervalSinceNow > 0.5 { self.fetchWorkouts(around: started) }
+            }
+            guard !Task.isCancelled else { return }
+            self?.endHealthCheck(sessionID: sessionID)
+        }
+    }
+
+    /// The check ran out without a workout: the photo step opens.
+    private func endHealthCheck(sessionID: UUID) {
+        healthCheckTask = nil
+        guard var current = session, current.id == sessionID,
+              current.state == .homeWorkoutAwaitingProof, current.healthCheckEndsAt != nil else { return }
+        current.healthCheckEndsAt = nil
+        current.photoStepStartedAt = Date()
+        session = current
+        persist()
+    }
+
+    /// A relaunch in the middle of the check: resume the seconds left, or end it at once.
+    private func resumeHealthCheckIfNeeded() {
+        guard let current = session, current.state == .homeWorkoutAwaitingProof,
+              let ends = current.healthCheckEndsAt else { return }
+        if ends.timeIntervalSinceNow > 0 {
+            runHealthCheck()
+        } else {
+            endHealthCheck(sessionID: current.id)
+        }
+    }
+
+    /// Saves the photo-step photo to Progress (replacing today's photo, FLOW edge cases) and
+    /// settles the visit. Returns whether the home workout now counts. The person check runs
+    /// before this, in the photo step.
+    func submitHomeWorkoutPhoto(_ data: Data, takenAt: Date) async -> Bool {
+        guard let photos, let current = session,
+              current.state == .homeWorkoutAwaitingProof || current.state == .homeWorkoutVerified else { return false }
+        if current.state == .homeWorkoutVerified { return true }
+        guard await photos.addReplacingDay(imageData: data, source: .camera, createdAt: takenAt) != nil else { return false }
+        evaluateVisits()
+        return session?.state == .homeWorkoutVerified
+    }
+
+    /// A counted home workout ends the morning on Home, where the done flow plays, the same as a
+    /// counted gym day (Rishi, 2026-12-06: no "momentum saved" screen).
+    func endHomeWorkoutOnHome() {
+        healthCheckTask?.cancel()
+        healthCheckTask = nil
+        endSession(clearingAnchor: true)
+        requestedTab = .home
+    }
+
+    /// "don't count it", or the 10 minutes ran out. Nothing counts now; the visit stays open, so a
+    /// 20-min Apple Health workout found later today still counts.
+    func endHomeWorkoutUncounted() {
+        healthCheckTask?.cancel()
+        healthCheckTask = nil
+        if let current = session { markSlotResolved(current) }
+        endSession(clearingAnchor: true)
     }
 
     // MARK: - Can't today
@@ -2323,6 +2422,8 @@ final class GymSessionCoordinator {
     func endSession(clearingAnchor: Bool = true, keepingReminders: Bool = false) {
         ticker?.cancel()
         ticker = nil
+        healthCheckTask?.cancel()
+        healthCheckTask = nil
         // A later arrival is then a visit with no alarm.
         arrival.endWatching()
 
@@ -2432,6 +2533,7 @@ final class GymSessionCoordinator {
         // Running late works the same way.
         resolveElapsedSnooze()
         resolveElapsedRunningLate()
+        resumeHealthCheckIfNeeded()
 
         reconcileShieldWithSession()
         startTicking()

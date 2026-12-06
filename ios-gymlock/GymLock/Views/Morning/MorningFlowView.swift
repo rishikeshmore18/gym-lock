@@ -11,7 +11,6 @@ import SwiftUI
 struct MorningFlowView: View {
     @Environment(AppStore.self) private var store
     @Environment(GymSessionCoordinator.self) private var coordinator
-    @Environment(ProgressPhotoStore.self) private var photos: ProgressPhotoStore?
 
     /// Raised by the two success screens. The morning flow is itself a
     /// full-screen cover, so the editor is presented from here rather than
@@ -108,8 +107,9 @@ struct MorningFlowView: View {
 
     private func screenKey(for route: MorningRoute, session: GymSession) -> String {
         if usesTrip(route, session: session) { return "trip" }
-        // Setup and the running timer are one page: the art morphs into the timer in place.
-        if route == .quickWorkoutPicker || route == .quickWorkoutActive { return "homeWorkout" }
+        // Setup, the running timer and the Health check are one page: the art morphs in place.
+        // The photo step is its own page. A counted workout stays on whichever page was up.
+        if let home = homeWorkoutScreen(for: route, session: session) { return home.rawValue }
         return String(describing: route)
     }
 
@@ -117,8 +117,68 @@ struct MorningFlowView: View {
     private func screen(for route: MorningRoute, session: GymSession) -> some View {
         if usesTrip(route, session: session), let gym = store.primaryGym {
             tripScreen(route: route, session: session, gym: gym)
+        } else if let home = homeWorkoutScreen(for: route, session: session) {
+            homeWorkoutView(home, route: route, session: session)
         } else {
             routedScreen(for: route, session: session)
+        }
+    }
+
+    // MARK: - Home workout (FLOW, Flow 4)
+
+    private enum HomeWorkoutScreen: String {
+        /// Setup, timer and the Health check after "finish".
+        case workout = "homeWorkout"
+        /// The photo step.
+        case photo = "homeWorkoutPhoto"
+    }
+
+    private func homeWorkoutScreen(for route: MorningRoute, session: GymSession) -> HomeWorkoutScreen? {
+        switch route {
+        case .quickWorkoutPicker, .quickWorkoutActive, .homeWorkoutCheck:
+            return .workout
+        case .homeWorkoutProof:
+            return .photo
+        case .homeWorkoutCounted:
+            // Counted during the Health check: the workout page plays the beat. After the photo
+            // step opened: the photo step plays it.
+            return session.photoStepStartedAt == nil ? .workout : .photo
+        default:
+            return nil
+        }
+    }
+
+    /// One branch per page, so a route change inside the page (start, finish, counted) keeps the
+    /// view and its state instead of rebuilding it.
+    @ViewBuilder
+    private func homeWorkoutView(_ screen: HomeWorkoutScreen, route: MorningRoute, session: GymSession) -> some View {
+        let sessionID = session.id
+        let counted = {
+            guard coordinator.session?.id == sessionID else { return }
+            landOnHome { coordinator.endHomeWorkoutOnHome() }
+        }
+        switch screen {
+        case .workout:
+            HomeWorkoutView(
+                session: session,
+                isRunning: route != .quickWorkoutPicker,
+                isAtCap: coordinator.homeWorkoutCapReached,
+                onStart: { coordinator.startQuickWorkout(minutes: HomeWorkoutRules.defaultMinutes) },
+                onReachedMinimum: { coordinator.quickWorkoutReachedMinimum() },
+                onFinish: { coordinator.finishQuickWorkout(completed: $0) },
+                onClose: { coordinator.leaveQuickWorkoutPicker() },
+                onBack: { coordinator.backOutOfQuickWorkout() },
+                onCounted: counted
+            )
+        case .photo:
+            HomeWorkoutPhotoView(
+                session: session,
+                onCounted: counted,
+                onUncounted: {
+                    guard coordinator.session?.id == sessionID else { return }
+                    coordinator.endHomeWorkoutUncounted()
+                }
+            )
         }
     }
 
@@ -191,33 +251,9 @@ struct MorningFlowView: View {
                 onCantToday: { coordinator.beginCantToday(from: .closedWindow) }
             )
 
-        case .quickWorkoutPicker, .quickWorkoutActive:
-            HomeWorkoutView(
-                session: session,
-                isRunning: route == .quickWorkoutActive,
-                isAtCap: coordinator.homeWorkoutCapReached,
-                onStart: { coordinator.startQuickWorkout(minutes: HomeWorkoutRules.defaultMinutes) },
-                onReachedMinimum: { coordinator.quickWorkoutReachedMinimum() },
-                onFinish: { coordinator.finishQuickWorkout(completed: $0) },
-                onClose: { coordinator.leaveQuickWorkoutPicker() },
-                onBack: { coordinator.backOutOfQuickWorkout() }
-            )
-
-        case .homeWorkoutProof:
-            HomeWorkoutProofView(
-                photos: photos,
-                onDone: { coordinator.acknowledgeResult() }
-            )
-
-        case .momentumSaved:
-            MomentumSavedView(
-                momentumWeeks: store.streak.weeks,
-                recentMomentum: store.log.recentMomentum(),
-                onKeepGoing: { coordinator.acknowledgeResult() },
-                onDone: { coordinator.acknowledgeResult() },
-                voice: SessionVoice(session: session),
-                onShare: { shareOrigin = .session(day: session.day) }
-            )
+        case .quickWorkoutPicker, .quickWorkoutActive, .homeWorkoutCheck, .homeWorkoutProof, .homeWorkoutCounted:
+            // Drawn by homeWorkoutView(_:route:session:) above.
+            EmptyView()
 
         case .cantToday:
             CantTodayView(

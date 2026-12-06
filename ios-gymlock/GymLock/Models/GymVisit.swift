@@ -63,7 +63,10 @@ nonisolated enum WorkoutRules {
             return !visit.isHome || calendar.isDate($0.startedAt, inSameDayAs: visit.healthAnchor)
         }) { return .health }
         if let manualAt = visit.manualAt,
-           photos.contains(where: { PhotoProof.qualifies($0, takenAfter: manualAt, calendar: calendar) }) {
+           photos.contains(where: {
+               PhotoProof.qualifies($0, takenAfter: manualAt, calendar: calendar)
+                   && visit.photoDeadline.map { deadline in $0.createdAt <= deadline } ?? true
+           }) {
             return .photo
         }
         return nil
@@ -127,6 +130,10 @@ nonisolated struct GymVisit: Codable, Hashable, Identifiable {
     /// check runs on the timer's day only. Decoded as false for visits saved
     /// before home workouts were followed.
     var isHome: Bool
+    /// The last moment a photo can prove this visit. A home workout's photo is
+    /// taken in the photo step, within 10 minutes of "finish" (FLOW, Flow 4).
+    /// Nil: no limit beyond the same day (gym visits, older home visits).
+    var photoDeadline: Date?
 
     init(
         id: UUID = UUID(),
@@ -137,7 +144,8 @@ nonisolated struct GymVisit: Codable, Hashable, Identifiable {
         timeCounts: Bool,
         manualAt: Date? = nil,
         sleepBedtime: String? = nil,
-        isHome: Bool = false
+        isHome: Bool = false,
+        photoDeadline: Date? = nil
     ) {
         self.id = id
         self.outcomeID = outcomeID
@@ -148,12 +156,13 @@ nonisolated struct GymVisit: Codable, Hashable, Identifiable {
         self.manualAt = manualAt
         self.sleepBedtime = sleepBedtime
         self.isHome = isHome
+        self.photoDeadline = photoDeadline
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, outcomeID, sessionID, countsOn, arrivedAt, timeCounts, manualAt, sleepBedtime
         case pendingExitAt, leftAt, proof, countedAt, doneFireAt, doneLine, previousLastLine, shortFireAt
-        case isHome
+        case isHome, photoDeadline
     }
 
     /// `isHome` is missing on visits saved before home workouts were followed,
@@ -177,6 +186,7 @@ nonisolated struct GymVisit: Codable, Hashable, Identifiable {
         previousLastLine = try container.decodeIfPresent(String.self, forKey: .previousLastLine)
         shortFireAt = try container.decodeIfPresent(Date.self, forKey: .shortFireAt)
         isHome = (try? container.decodeIfPresent(Bool.self, forKey: .isHome)) ?? false
+        photoDeadline = try container.decodeIfPresent(Date.self, forKey: .photoDeadline)
     }
 
     var isCounted: Bool { countedAt != nil }

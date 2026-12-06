@@ -451,7 +451,8 @@ struct SkipRulesTests {
         let photo = SessionOutcome(kind: .homeWorkout, minutes: 20, proof: .photo)
         #expect(photo.counts)
 
-        #expect(HomeWorkoutRules.notFoundMessage == "no workout in Apple Health? add a progress photo to count it.")
+        #expect(HomeWorkoutRules.healthCheckSeconds == 15)
+        #expect(HomeWorkoutRules.photoWindow == 600)
     }
 
     @Test func aHomeWorkoutFollowedByACameraPhotoCountsThroughTheTracker() {
@@ -485,6 +486,41 @@ struct SkipRulesTests {
             source: .camera
         )
         coordinator.evaluateVisits(extraPhotos: [photo])
+        #expect(coordinator.visits.visits.first?.proof == .photo)
+        #expect(store.log.outcomes.first?.counts == true)
+    }
+
+    @Test func aHomeWorkoutPhotoAfterTheTenMinuteWindowDoesNotCount() {
+        let (coordinator, store) = makeCoordinator()
+        defer { withExtendedLifetime(coordinator) {} }
+
+        let now = Date()
+        let timerStart = now.addingTimeInterval(-40 * 60)
+        let finishedAt = now.addingTimeInterval(-15 * 60)
+        let outcome = SessionOutcome(kind: .homeWorkout, minutes: 25, countsOn: calendar.startOfDay(for: now), proof: .unproven)
+        store.log.record(outcome)
+        coordinator.visits.begin(
+            GymVisit(
+                outcomeID: outcome.id,
+                sessionID: nil,
+                countsOn: calendar.startOfDay(for: now),
+                arrivedAt: timerStart,
+                timeCounts: false,
+                manualAt: timerStart,
+                isHome: true,
+                photoDeadline: finishedAt.addingTimeInterval(HomeWorkoutRules.photoWindow)
+            )
+        )
+
+        // 15 minutes after "finish": the window closed 5 minutes ago.
+        let late = ProgressPhoto(id: UUID(), createdAt: now, fileName: "p.jpg", thumbnailName: "t.jpg", source: .camera)
+        coordinator.evaluateVisits(extraPhotos: [late])
+        #expect(coordinator.visits.visits.first?.isCounted != true)
+        #expect(store.log.outcomes.first?.counts != true)
+
+        // Inside the window it counts.
+        let inTime = ProgressPhoto(id: UUID(), createdAt: finishedAt.addingTimeInterval(4 * 60), fileName: "q.jpg", thumbnailName: "u.jpg", source: .camera)
+        coordinator.evaluateVisits(extraPhotos: [inTime])
         #expect(coordinator.visits.visits.first?.proof == .photo)
         #expect(store.log.outcomes.first?.counts == true)
     }
