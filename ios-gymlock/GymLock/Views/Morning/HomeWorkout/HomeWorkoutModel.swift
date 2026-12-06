@@ -74,6 +74,9 @@ enum HomeWorkoutCopy {
     static let end = "end"
     static let sub = "20 min counts. go longer if you want."
     static let finishHint = "apps unlocked. finish when you want."
+    static let checking = "checking apple health"
+    static let checkHint = "a photo comes next if nothing shows up."
+    static let counted = "counted."
 
     static func streak(_ weeks: Int) -> String { "\(weeks) week streak" }
 

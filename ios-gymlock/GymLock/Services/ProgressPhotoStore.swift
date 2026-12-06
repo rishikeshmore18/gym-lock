@@ -297,6 +297,25 @@ final class ProgressPhotoStore {
         return saved
     }
 
+    /// Saves a photo that proves today's home workout (FLOW, Flow 4 edge cases: "the workout photo
+    /// replaces it"). No comparison sheet: the user is mid-proof, and the decision is the rule's.
+    ///
+    /// Written before the day's old photo is deleted, so a failed write keeps the photo the user
+    /// already had. A replacement keeps the Day 0 standing of the photo it replaces.
+    @discardableResult
+    func addReplacingDay(imageData: Data, source: ProgressPhotoSource, createdAt: Date) async -> ProgressPhoto? {
+        guard !isImporting, pendingReplacement == nil else { return nil }
+        let existing = photo(on: createdAt)
+        guard let saved = await commit(
+            imageData: imageData,
+            source: source,
+            createdAt: createdAt,
+            isDayZero: existing?.isDayZero ?? false
+        ) else { return nil }
+        if let existing, existing.id != saved.id { await remove(existing) }
+        return saved
+    }
+
     /// Throws the waiting photo away, keeping the one already saved.
     ///
     /// Deliberately synchronous and total: the new photo only ever existed in

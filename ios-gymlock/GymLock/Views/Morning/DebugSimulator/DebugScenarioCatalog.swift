@@ -494,7 +494,7 @@ enum SimCatalog {
         // MARK: Fallbacks
         case .quickWorkoutComplete:
             return SimScenario(step: step, summary: "Starts and finishes the quick home workout.",
-                               expected: "Home workout recorded for today.", stage: .workout,
+                               expected: "Finish turns into the 15 s Health check. Nothing found: the photo step in your card style (Ridge first light, Matrix swarm). A photo of you counts it, then Home and the done flow.", stage: .workout,
                                time: .now(note: "relative to now"),
                                gymTime: .fixed(minutes: 0, note: "Home workout, not at the gym"),
                                conditions: hl, writesRealData: true)
@@ -754,7 +754,7 @@ enum SimCatalog {
                                writesRealData: true)
         case .homeWorkoutNoHealthPhoto:
             return SimScenario(step: step, summary: "Home workout with no Health workout, then a camera photo.",
-                               expected: "The photo is what counts it.", stage: .workout,
+                               expected: "The photo is what counts it: the morning lands on Home and the done flow plays.", stage: .workout,
                                time: .now(note: "timer started 30 min ago"),
                                gymTime: .fixed(minutes: 0, note: "Home workout, not at the gym"), writesRealData: true)
         case .cancelAReschedule:

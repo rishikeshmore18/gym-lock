@@ -383,13 +383,23 @@ GYM DAY
                   └─ no days left ──────────────────► counts as a skip
 
  [home workout, 20 min]   max 3 a month · resets on the 1st
-   └─ in-app 20-min timer ──► timer ends ──► apps UNLOCKED
-        └─ APPLE HEALTH CHECK (20 min or longer, not typed in by hand)
-             ├─ found ─────► +1 day · 🏅 verified sticker
-             └─ not found ─► "no workout in Apple Health? add a progress photo to count it."
-                               └─ [take photo]  camera only · after the timer · same day
-                                    ├─ photo saved to Progress ──► +1 day · 🏅
-                                    └─ no photo ──► doesn't count (can add one until midnight)
+   └─ in-app 20-min timer ──► 20:00 ──► apps UNLOCKED (timer keeps counting up)
+        └─ [finish]  the timer stops
+             └─ APPLE HEALTH CHECK, up to 15 s, counting down inside the finish button
+                (20 min or longer, not typed in by hand; skipped when Health can't be read)
+                  ├─ found ─────► +1 day · 🏅 ──► lands on Home ──► the done flow plays
+                  └─ not found ─► PHOTO STEP (Ridge: first light · Matrix: swarm)
+                       "couldn't detect your workout."
+                       "take a quick photo to count it. your N-week streak stays safe."
+                       (no streak yet: "take a quick photo to count it. it starts your streak.")
+                       shown 4.5 s over the camera warming up, a tap skips it
+                       └─ camera only · within 10 min of [finish] · a person must be in it
+                            ├─ [use photo] passes ──► saved to Progress ──► +1 day · 🏅
+                            │                          ──► lands on Home ──► the done flow plays
+                            ├─ no person ──► "can't see you in it. try again."
+                            ├─ ✕ ──► "don't count it?" ──► [don't count it] ──► nothing counted
+                            └─ 10 min pass ──► "the 10 minutes are up." ──► nothing counted
+                       a 20-min Apple Health workout found later the same day still counts
 
  [skip]
    └─ apps UNLOCKED · nothing counted · the week check updates
@@ -531,7 +541,9 @@ Using a freeze automatically, planning one ahead, and the refund are already bui
 | Rescheduled day falls on a rest day with the plain alarm | The rescheduled alarm replaces the plain one. |
 | Reschedule time inside sleep hours | Can't be picked. |
 | 4th home workout in a month | Greyed out: "3 of 3 home workouts used. back on the 1st." |
-| Home-workout photo from the library, or taken before the timer | Doesn't count. It must be a camera photo taken after the timer starts, the same day. |
+| Home-workout photo from the library, or taken before the timer | Doesn't count. It must be a camera photo taken in the photo step, within 10 minutes of "finish", with a person in it (checked on the phone, never uploaded). *(Rishi, 2026-12-06: replaces "any time until midnight". At home nothing else proves the workout, so the photo is taken right away.)* |
+| Leaves the app during the photo step | Opening it again within the 10 minutes goes straight back to the camera. After that: "the 10 minutes are up." *(Rishi, 2026-12-06)* |
+| Home workout counted (Health or photo) | The morning lands on Home and the done flow plays, the same as a counted gym day. The "momentum saved" screen is gone. *(Rishi, 2026-12-06)* |
 | Already added a progress photo earlier today | The workout photo replaces it (one photo a day is already built). |
 | Two workouts in one day (gym + home, or two gym visits) | Counts as 1 day. Already built. |
 | Changes the plan in the middle of a week | The week under way follows the plan at once: the gym days on the alarm screen and the Momentum goal on Home are always the same number. Weeks already over keep the goal they were judged by. *(Built `2026-10-15`; until then the change waited for Monday)* |
@@ -573,6 +585,7 @@ Using a freeze automatically, planning one ahead, and the refund are already bui
 15. One skip screen (reschedule, home workout, skip) with "make it up. this keeps your streak." Remove "reschedule within 24h" and the 28-day skip count.
 16. Real reschedule: later today or a free day this week, with a real alarm and lock, no sleep-hour times. Offered again while free days remain this week.
 17. A home workout counts as a full workout, verified by Apple Health (20+ min) or a camera progress photo. Max 3 a month. Remove the 15-min option.
+    - **Change:** the photo step (Rishi, 2026-12-06). After "finish": a Health check of up to 15 s, then the photo step in the card style (Ridge: first light, Matrix: swarm), camera only, within 10 minutes, a person in the photo. A counted home workout lands on Home and plays the done flow. Approved prototype: `docs/prototypes/home-workout-photo-step.html`.
 
 **Streak and freezes**
 

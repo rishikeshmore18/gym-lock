@@ -242,13 +242,17 @@ nonisolated enum ReschedulePlanner {
 
 /// The home workout rules (FLOW, Flow 4): 20 minutes is the minimum and the
 /// timer counts up with no upper limit, at most 3 counted a calendar month, and
-/// it only counts once Apple Health confirms it or a camera progress photo lands.
+/// it only counts once Apple Health confirms it or a camera photo with a person
+/// in it is taken in the photo step, within 10 minutes of "finish".
 nonisolated enum HomeWorkoutRules {
     static let monthlyLimit = 3
     /// The minimum that counts; the same 20 as the gym (`WorkoutRules.minimumMinutes`).
     static let defaultMinutes = 20
     static let capMessage = "3 of 3 home workouts used. back on the 1st."
-    static let notFoundMessage = "no workout in Apple Health? add a progress photo to count it."
+    /// The Apple Health check after "finish", counted down in the finish button.
+    static let healthCheckSeconds: TimeInterval = 15
+    /// The photo must be taken within this long of "finish" (Rishi, 2026-12-06).
+    static let photoWindow: TimeInterval = 10 * 60
 
     /// The Health check for a home workout: the gym's rules (20+ minutes, not
     /// typed by hand, starting no earlier than 15 minutes before the timer

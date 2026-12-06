@@ -241,6 +241,15 @@ struct GymSession: Codable, Hashable, Identifiable {
     var quickWorkoutMinutes: Int?
     var quickWorkoutStartedAt: Date?
     var quickWorkoutDeadline: Date?
+    /// When "finish" was tapped on the home workout. The timer stops here and the 10-minute photo
+    /// window starts here (FLOW, Flow 4).
+    var homeWorkoutFinishedAt: Date?
+    /// While set, the finish button counts down the Apple Health check (up to 15 s). Cleared when
+    /// the check ends, found or not.
+    var healthCheckEndsAt: Date?
+    /// When the photo step opened (the check ended without a workout). Nil while checking, and when
+    /// Health found the workout during the check.
+    var photoStepStartedAt: Date?
 
     var cantTodayResolution: CantTodayResolution?
 
@@ -318,6 +327,9 @@ struct GymSession: Codable, Hashable, Identifiable {
         quickWorkoutMinutes = nil
         quickWorkoutStartedAt = nil
         quickWorkoutDeadline = nil
+        homeWorkoutFinishedAt = nil
+        healthCheckEndsAt = nil
+        photoStepStartedAt = nil
         cantTodayResolution = nil
         snoozeUsedAt = nil
         snoozeExpiresAt = nil
