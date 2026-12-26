@@ -6,8 +6,8 @@
 //
 //    - missions on:  over ActivationMissionView (route .mission). The mission capsule starts the
 //                    mission exactly as the mission card's "start" does (its `isRunning = true`).
-//    - missions off: over GymWindowView (route .countdown). The capsule ("Let's go") hands over to
-//                    the countdown underneath.
+//    - missions off: over TripView, or the gym picker when no gym is saved (route .countdown). The
+//                    capsule ("Let's go") hands over to the page underneath.
 //
 //  When it plays (all must hold):
 //    - the user has hit "I'm up" / "I'm going" (`committedAt` is set) and has not left yet

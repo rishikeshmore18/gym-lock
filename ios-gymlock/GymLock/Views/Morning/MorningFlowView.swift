@@ -39,6 +39,10 @@ struct MorningFlowView: View {
         }
         .animation(Theme.settle, value: coordinator.route)
         .storyEditor(origin: $shareOrigin)
+        // Location allowed for the first time mid-trip: start watching for the arrival now.
+        .onChange(of: coordinator.arrival.canDetectArrival) { _, canDetect in
+            if canDetect { coordinator.watchForGymMidSession() }
+        }
         // The X on the trip page: the 30-second pause the first time this morning, then can't today.
         .fullScreenCover(isPresented: tripPauseBinding) {
             if let session {
@@ -78,7 +82,7 @@ struct MorningFlowView: View {
         )
     }
 
-    /// The X on the trip page or the countdown. The 30-second pause plays once a morning: if it has
+    /// The X on the trip page, or "End" on the gym picker. The 30-second pause plays once a morning: if it has
     /// already been seen, the X goes straight to the can't today screen.
     private func endFromTrip(_ session: GymSession) {
         if PauseSeenLedger.hasSeen(session.id) {
@@ -90,8 +94,8 @@ struct MorningFlowView: View {
 
     // MARK: - Routing
 
-    /// Countdown, departure and the arrival check are one trip page when the
-    /// user has a gym to draw a route to. Without one, the older screens stay.
+    /// Countdown, departure and the arrival check are one trip page. It needs a gym to draw
+    /// a route to; without one, `needsGym` asks for it first.
     private func usesTrip(_ route: MorningRoute, session: GymSession) -> Bool {
         guard store.primaryGym != nil else { return false }
         switch route {
@@ -105,8 +109,20 @@ struct MorningFlowView: View {
         }
     }
 
+    /// On the way with no gym saved (skipped in setup). The gym picker takes the trip page's
+    /// place, and the trip page opens as soon as a gym is picked.
+    private func needsGym(_ route: MorningRoute) -> Bool {
+        guard store.primaryGym == nil else { return false }
+        switch route {
+        case .countdown, .departed, .confirmingArrival, .arrivalTrouble: return true
+        default: return false
+        }
+    }
+
     private func screenKey(for route: MorningRoute, session: GymSession) -> String {
         if usesTrip(route, session: session) { return "trip" }
+        // One identity across its routes: leaving home mid-search keeps the typed name.
+        if needsGym(route) { return "addGym" }
         // Setup, the running timer and the Health check are one page: the art morphs in place.
         // The photo step is its own page. A counted workout stays on whichever page was up.
         if let home = homeWorkoutScreen(for: route, session: session) { return home.rawValue }
@@ -117,6 +133,8 @@ struct MorningFlowView: View {
     private func screen(for route: MorningRoute, session: GymSession) -> some View {
         if usesTrip(route, session: session), let gym = store.primaryGym {
             tripScreen(route: route, session: session, gym: gym)
+        } else if needsGym(route) {
+            addGymScreen(session: session)
         } else if let home = homeWorkoutScreen(for: route, session: session) {
             homeWorkoutView(home, route: route, session: session)
         } else {
@@ -182,6 +200,22 @@ struct MorningFlowView: View {
         }
     }
 
+    private func addGymScreen(session: GymSession) -> some View {
+        GymPickerView(
+            onPicked: { gym in
+                withAnimation(Theme.settle) { store.primaryGym = gym }
+                coordinator.watchForGymMidSession()
+                coordinator.arrival.requestAlways()
+            },
+            onSkip: { endFromTrip(session) },
+            skipTitle: "End"
+        )
+        // The "I'm up" wake page when missions are off, as on the trip page.
+        .overlay {
+            WakeIntroPresenter(session: session, route: .countdown)
+        }
+    }
+
     private func tripScreen(route: MorningRoute, session: GymSession, gym: GymLocation) -> some View {
         let sessionID = session.id
         return TripView(
@@ -229,18 +263,9 @@ struct MorningFlowView: View {
                 onCancel: { coordinator.beginCantToday(from: .trip) }
             )
 
-        case .countdown:
-            GymWindowView(
-                session: session,
-                lockedApps: store.profile.orderedDistractingApps,
-                onDeparted: { coordinator.markDeparted(detected: false) },
-                onEnd: { endFromTrip(session) }
-            )
-
-        case .departed:
-            DepartedView(session: session) {
-                coordinator.acknowledgeDeparture()
-            }
+        case .countdown, .departed, .confirmingArrival, .arrivalTrouble:
+            // The trip page, or the gym picker without a gym. Drawn in screen(for:session:) above.
+            EmptyView()
 
         case .plansChanged:
             PlansChangedView(
@@ -275,22 +300,6 @@ struct MorningFlowView: View {
                 },
                 startsOnPicker: coordinator.wantsReschedulePicker,
                 onPickerShown: { coordinator.consumeReschedulePicker() }
-            )
-
-        case .confirmingArrival:
-            ConfirmingArrivalView(
-                session: session,
-                gymName: store.primaryGym?.name,
-                onSkipToTrouble: { coordinator.reportArrivalTroubleManually() }
-            )
-
-        case .arrivalTrouble:
-            // Only reachable with no gym to draw a trip to, which can't watch for an arrival.
-            // There is no trouble screen any more (Rishi, 2026-11-30): the old confirming screen.
-            ConfirmingArrivalView(
-                session: session,
-                gymName: store.primaryGym?.name,
-                onSkipToTrouble: {}
             )
 
         case .gymSuccess:

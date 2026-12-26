@@ -93,10 +93,8 @@ struct SessionVoiceTests {
                     voice.runningLateSupport,
                     voice.runningLateHeadline(until: "17:45"),
                     voice.plansChangedSupport,
-                    voice.departureSupport,
                     voice.windowHeading(hasLeft: false),
                     voice.windowSupport(hasLeft: false),
-                    voice.windowFooterDetail(hasLeft: false),
                 ]
                 for line in lines {
                     #expect(!line.contains("\u{2014}"))

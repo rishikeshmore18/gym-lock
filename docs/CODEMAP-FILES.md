@@ -27,7 +27,7 @@ GymLock/Models/ProgressPeriod.swift [616] ProgressDayStatus,ProgressDay,Progress
 GymLock/Models/ProgressPhoto.swift [298] +ProgressPhoto,CodingKeys,ProgressPhotoSlide,Marker,Content — Where a progress photo came from. Recorded for diagnostics only — the card
 GymLock/Models/SessionEvent.swift [157] SessionEventKind,SessionEvent,SessionEventLog,DetectedWorkout,CodingKeys — A behavioural event worth remembering.
 GymLock/Models/SessionResume.swift [223] Decision,Resolution — Decides whether a morning should be running right now.
-GymLock/Models/SessionVoice.swift [209]  — Every line the session flow says, chosen by when the user actually trains.
+GymLock/Models/SessionVoice.swift [185]  — Every line the session flow says, chosen by when the user actually trains.
 GymLock/Models/Share/FrameAvailability.swift [78]  — Where one frame stands for one share.
 GymLock/Models/Share/Milestone.swift [135] Milestone,Kind — A threshold crossed on a specific day.
 GymLock/Models/Share/PhotoTransform.swift [124]  — How the photograph is cropped into the canvas.
@@ -64,7 +64,7 @@ GymLock/Services/GymArrivalMonitor.swift [529] GymArrivalMonitor,Availability,Ph
 GymLock/Services/GymPhotoReference.swift [107] GymPhotoReference — The user's own gym, remembered as image fingerprints (Rishi, 2026-12-01).
 GymLock/Services/GymSearchService.swift [151] GymSearchService,GymSearchResult — Finds the user's gym on the map so they never type a coordinate.
 GymLock/Services/GymSessionCoordinator+Debug.swift [1864] +GymSessionCoordinator,DebugStep,DebugDay0 — Jumps the morning to any state without waiting for a real 6:30 AM, a real
-GymLock/Services/GymSessionCoordinator.swift [2686] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
+GymLock/Services/GymSessionCoordinator.swift [2691] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
 GymLock/Services/GymVisitTracker.swift [242] GymVisitTracker,Key — Follows every gym visit from arrival until it is settled (FLOW, Flow 3).
 GymLock/Services/HealthWorkoutObserver.swift [320] HealthWorkoutObserver,Availability,+HKWorkoutActivityType — Notices workouts that Apple Health already recorded.
 GymLock/Services/MissionCameraModel.swift [172] MissionCameraModel,Availability,+MissionCameraModel — The camera behind the photo missions.
@@ -183,7 +183,7 @@ GymLock/Views/Home/Hero/Risk/RiskScene.swift [41] RiskScenePicker — The approv
 GymLock/Views/Home/Hero/Risk/RiskToneArt.swift [185] RiskToneCache,RiskToneArt — GymLock · streak at risk, Matrix
 GymLock/Views/Home/Hero/Risk/StreakRiskCard.swift [290] StreakRiskCard,ArtKey,RiskClock,StreakRiskActionRow,RiskActionShape,RiskActionPress — The hero card while the streak is at risk (FLOW, Flow 6; look approved by Rishi, 2026-12-2
 GymLock/Views/Home/PreferencesView.swift [559] PreferencesView,PreferencesHome,CardStyleSection,TimeToGymEditor,PresetGlassRow,PresetPressStyle… — Preferences, reached from Profile.
-GymLock/Views/Home/ProfileView.swift [221] ProfileView — The Profile tab.
+GymLock/Views/Home/ProfileView.swift [256] ProfileView — The Profile tab.
 GymLock/Views/Home/RootTabBar.swift [572] RootTab,TabMotion,TabItemLabel,TabTrack,LiquidGlassBar,MaterialTabBar… — The four destinations of the main app.
 GymLock/Views/Home/RootTabView.swift [390] RootTabView — The top-level navigation shell.
 GymLock/Views/Home/StreakCard.swift [239] StreakCardMetrics,StreakCardContent — How big the expanded streak card and its contents are on this device.
@@ -214,7 +214,6 @@ GymLock/Views/Morning/AlarmSlotEditor.swift [126] AlarmSlotEditor — Edits one 
 GymLock/Views/Morning/AlarmSoundListView.swift [172] AlarmSoundListView — The Sound page, after Apple's own in Edit Alarm: Haptics at the top, the
 GymLock/Views/Morning/AlarmSoundPickerSheet.swift [151] AlarmSoundPickerSheet — Reuses the tracks and the import path already built in onboarding.
 GymLock/Views/Morning/AlarmSubpage.swift [48] AlarmSubpage — A page pushed from the Alarm screen, built the way the Alarm screen is:
-GymLock/Views/Morning/ArrivalViews.swift [102] ConfirmingArrivalView — The brief moment between "the phone thinks you're at the gym" and "you are".
 GymLock/Views/Morning/AudioFilePicker.swift [50] AudioFilePicker,Coordinator — The system Files picker for one audio file, wrapped for SwiftUI.
 GymLock/Views/Morning/BlockedAppsSetupView.swift [292] BlockedAppsSetupView — Choosing what GymLock actually blocks. Asked once, then never again.
 GymLock/Views/Morning/CantToday/CantTodayDrum.swift [523] CantTodayDrumEngine,Phase,Event,CantTodayDrum — GymLock · the "can't today" screen (three looks)
@@ -235,9 +234,7 @@ GymLock/Views/Morning/DebugSimulator/DaySimulatorModel.swift [167] SimRunner,Sim
 GymLock/Views/Morning/DebugSimulator/DaySimulatorResultView.swift [135] DaySimulatorResultView — What one run did, read-only. There is no automatic verdict: the scenarios
 GymLock/Views/Morning/DebugSimulator/DebugScenarioCatalog.swift [916] SimStage,SimDayRule,SimTimeReading,SimJourney,SimJourneyReading,SimGymTime… — Every simulator scenario is still one `GymSessionCoordinator.DebugStep`.
 GymLock/Views/Morning/DebugSimulator/StreakRiskPreview.swift [104] StreakRiskPreview,Sample — Shows the real streak-at-risk card on Home on any day of the week, for the Day Flow
-GymLock/Views/Morning/DepartedView.swift [151] DepartedView — The moment the user actually leaves.
-GymLock/Views/Morning/GymPickerView.swift [261] GymPickerView — Choosing the gym — the one extra thing the user ever configures.
-GymLock/Views/Morning/GymWindowView.swift [203] GymWindowView — The live window: how long is left to be standing in the gym.
+GymLock/Views/Morning/GymPickerView.swift [263] GymPickerView — Choosing the gym — the one extra thing the user ever configures.
 GymLock/Views/Morning/HapticBeatStrip.swift [70] HapticBeatStrip — The rhythm of a vibration, drawn as it plays: one mark per tap, a wider
 GymLock/Views/Morning/HomeWorkout/HomeWorkoutModel.swift [240] HomeWorkoutLook,HomeWorkoutFacts,HomeWorkoutCopy,HomeWorkoutClock,Beat,HomeWorkoutFrame… — GymLock · the home workout (setup + count-up timer), four looks
 GymLock/Views/Morning/HomeWorkout/HomeWorkoutRidge.swift [58] HomeWorkoutRidge,Fit — GymLock · shared geometry for the two Ridge home workout looks
@@ -270,8 +267,8 @@ GymLock/Views/Morning/Missions/Screens/MissionHeroCard.swift [78] MissionHeroCar
 GymLock/Views/Morning/Missions/Screens/MissionLightStages.swift [281] MissionBackRow,MissionNoticeBlock,MissionStepsStage,MissionSpeechStage — GymLock · mission screens
 GymLock/Views/Morning/Missions/Screens/MissionSwapSheet.swift [117] MissionSwapSheet — GymLock · mission screens
 GymLock/Views/Morning/MorningAlarmPlanView.swift [388] MorningAlarmPlanView — One overview of the next morning: when the alarm rings, what happens after
-GymLock/Views/Morning/MorningFlowView.swift [315] MorningFlowView,HomeWorkoutScreen — The router for a live morning.
-GymLock/Views/Morning/MorningKit.swift [397] MorningHeader,HaloedGlyph,SparkMark,StatusPill,MorningPrimaryButton,MorningPrimaryStyle… — The small wordmark that sits at the top of every morning screen, with an
+GymLock/Views/Morning/MorningFlowView.swift [324] MorningFlowView,HomeWorkoutScreen — The router for a live morning.
+GymLock/Views/Morning/MorningKit.swift [346] MorningHeader,SparkMark,StatusPill,MorningPrimaryButton,MorningPrimaryStyle,MorningChoiceRow… — The small wordmark that sits at the top of every morning screen, with an
 GymLock/Views/Morning/MorningSetupFlowView.swift [123] MorningSetupFlowView,Step — The one-time setup that runs after activation.
 GymLock/Views/Morning/PlansChanged/Day0PauseStage.swift [1544] Day0PauseStage,Day0PauseWave,Day0PauseChipSpec,Day0PauseLowerThird,Day0PauseBeat,Kind… — Day0PauseStage.swift
 GymLock/Views/Morning/PlansChanged/MatrixPrinterPauseStage.swift [1539] MatrixPrinterPauseStage,Day,Row,Door,Part,MPPCache… — GymLock · the "plans changed" pause · Matrix printer look
@@ -281,7 +278,7 @@ GymLock/Views/Morning/PlansChanged/PauseScript.swift [247] PauseLine,Kind,PauseC
 GymLock/Views/Morning/PlansChanged/PrinterDotFont.swift [176]  — GymLock · the "plans changed" pause · Matrix printer look
 GymLock/Views/Morning/PlansChanged/RidgePauseStage.swift [898] RidgePauseMath,RidgeCamState,RidgePauseGeo,RidgePausePath,RidgePauseShapes,RidgePauseFrame… — GymLock · the "plans changed" pause · Ridge look
 GymLock/Views/Morning/PlansChangedView.swift [474] PauseSeenLedger,PlansChangedView,PauseLook,PauseModel,PausePhase,PauseLayout… — Whether this morning's session has already sat through the full 30-second pause, so a late
-GymLock/Views/Morning/RhythmDial.swift [505] RhythmDial,Handle,MinuteDial,CountdownRing — The 24-hour sleep dial: a moon at bedtime, a sun at wake time, and a coral
+GymLock/Views/Morning/RhythmDial.swift [451] RhythmDial,Handle,MinuteDial — The 24-hour sleep dial: a moon at bedtime, a sun at wake time, and a coral
 GymLock/Views/Morning/SleepWakeRhythmView.swift [412] SleepWakeRhythmView,TimeField,PresetChips,TimePickerSheet — Sets the window that gets the user from bed to moving.
 GymLock/Views/Morning/SongTrimmerView.swift [1118] SongTrimmerView,Presentation,PreviewSweep,TrimmerGlass,+View,TrimmerPressStyle… — Picks a track and chooses the 28 seconds of it that will wake the user.
 GymLock/Views/Morning/Trip/GymPhotoCameraView.swift [290] GymPhotoCameraView,GymPhotoBracket — The gym photo camera on the trip page's weak-signal fallback.
@@ -421,7 +418,7 @@ GymLockTests/ProgressPhotoSelectionTests.swift [212] ProgressPhotoSelectionTests
 GymLockTests/ProgressSpotlightTests.swift [233] ProgressSpotlightTests — `docs/FLOW.md`, Flow 3, "The Progress spotlight": only the workout-done
 GymLockTests/ReelSceneTests.swift [61] ReelSceneTests
 GymLockTests/SessionResumeTests.swift [329] SessionResumeTests — The matrix that decides whether people get ambushed.
-GymLockTests/SessionVoiceTests.swift [198] SessionVoiceTests,SnoozeStateTests — The daypart voice and the single-snooze rule, pinned.
+GymLockTests/SessionVoiceTests.swift [196] SessionVoiceTests,SnoozeStateTests — The daypart voice and the single-snooze rule, pinned.
 GymLockTests/ShareContextBuilderTests.swift [197] ShareContextBuilderTests — How the context's fields are derived from the record.
 GymLockTests/ShareFrameAvailabilityTests.swift [139] ShareFrameAvailabilityTests — Which frames are offered for which situation.
 GymLockTests/SkipRulesTests.swift [630] SkipRulesTests — `docs/FLOW.md`, Flow 4 and its edge cases: the one skip screen, real

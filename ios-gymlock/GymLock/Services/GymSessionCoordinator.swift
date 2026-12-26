@@ -898,6 +898,13 @@ final class GymSessionCoordinator {
         arrival.arm(for: gym)
     }
 
+    /// A gym was saved, or location was allowed, while a session was already on its way. The
+    /// watch that starts with the countdown found no gym (or no permission) then, so it starts now.
+    func watchForGymMidSession() {
+        guard let state = session?.state, state == .preparing || state == .departed else { return }
+        beginWatchingForArrival()
+    }
+
     private func beginWatchingForArrival() {
         guard let gym = store?.primaryGym, arrival.canDetectArrival else { return }
 
@@ -995,10 +1002,8 @@ final class GymSessionCoordinator {
         store?.record(.technicalFailure, sessionID: current.id, detail: "arrival not confirmed")
     }
 
-    /// Lets the user jump to the trouble screen from the confirming state.
-    ///
-    /// Someone standing in their gym watching "confirming arrival…" should not
-    /// have to wait out the full timeout before being offered a way through.
+    /// Moves a confirming arrival straight to trouble, without waiting out the timeout.
+    /// Only the debug simulator uses it: its button went with the old confirming screen.
     func reportArrivalTroubleManually() {
         guard var current = session, current.state == .approachingGym else { return }
         current.hadArrivalTrouble = true
