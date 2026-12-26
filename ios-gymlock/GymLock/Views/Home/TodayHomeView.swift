@@ -95,15 +95,12 @@ struct TodayHomeView: View {
                             onSelect: select
                         )
 
-                        if let banner = coordinator.streakRiskBanner {
-                            StreakRiskBannerView(
-                                banner: banner,
-                                onReschedule: { coordinator.rescheduleForTodayFromBanner() },
-                                onHomeWorkout: { coordinator.homeWorkoutFromBanner() }
-                            )
-                        }
-
-                        DynamicHeroCard(store: store, coordinator: coordinator)
+                        // Turns into the warning, with its two ways out, while the streak is at risk.
+                        DynamicHeroCard(
+                            store: store,
+                            coordinator: coordinator,
+                            isVisible: isVisible && !launchCover.isHoldingApp
+                        )
 
                         MiniCardsRow(
                             protection: cards.protection,

@@ -13,8 +13,8 @@ GymLock/Models/GymSchedule.swift [92] Weekday,TimeOfDay,GymSchedule — A day of
 GymLock/Models/GymSession.swift [446] GymSessionState,SessionAnchor,CantTodayResolution,SnoozeRealertDelivery,GymSession,+GymSession — Every position a morning can be in, as one value.
 GymLock/Models/GymVisit.swift [322] CodingKeys — Why a gym visit counts (FLOW, Flow 3). `unproven` is a gym visit that has
 GymLock/Models/HeroCopy.swift [535] HeroCopy,Row,HeroCopyFacts — The words on the Dynamic hero card, from the prototype's copy tables (copy12.ts STATE12 an
-GymLock/Models/HeroMoment.swift [301] HeroRotationStore — Which Dynamic hero card draws Home. Only Dynamic ships; there is no Classic.
-GymLock/Models/HeroMomentResolver.swift [591] HeroMomentRules,HeroMomentState,HeroDayFacts,HeroMomentResolver — Moments a user meets once in their life (spec §2.2).
+GymLock/Models/HeroMoment.swift [309] HeroRotationStore — Which Dynamic hero card draws Home. Only Dynamic ships; there is no Classic.
+GymLock/Models/HeroMomentResolver.swift [621] HeroMomentRules,HeroMomentState,HeroDayFacts,HeroMomentResolver — Moments a user meets once in their life (spec §2.2).
 GymLock/Models/HomeStage.swift [697] HomeCardModel,HeroStage,ChecklistItem,ProtectionCard,Mood,NextCard… — One rendered frame of home's card section, derived entirely from real state.
 GymLock/Models/Illustration.swift [158] Illustration,LoopState — The user-supplied illustration library.
 GymLock/Models/MomentumField.swift [207] MomentumMark,MomentumDay,MomentumField — What one day contributed to the week.
@@ -40,7 +40,7 @@ GymLock/Models/Share/StoryLayout.swift [292] StoryLayout,TypeScale,StoryElementL
 GymLock/Models/SkipRules.swift [282] Choice — One of the three doors on the skip screen (FLOW, Flow 4).
 GymLock/Models/SleepSchedule.swift [472] +Weekday,SleepSchedule,Toggle,SleepRules,Night,+MorningPlan… — The day before, wrapping Monday back to Sunday.
 GymLock/Models/StreakEngine.swift [263] StreakEngine — Turns the ledger into the streak, one week at a time.
-GymLock/Models/StreakRisk.swift [303] NoticeTime,StreakRiskBanner,StreakRisk,Notice,FreezeNotice,Planned… — The time of day the streak-at-risk and freeze notifications use: 10:00,
+GymLock/Models/StreakRisk.swift [369] NoticeTime,StreakRiskBanner,StreakRiskActions,StreakRisk,Notice,FreezeNotice… — The time of day the streak-at-risk and freeze notifications use: 10:00,
 GymLock/Models/StreakVault.swift [212] CodingKeys,+StreakVault — The rules of the streak, in one place.
 GymLock/Models/WeeklyGoals.swift [71] WeeklyGoals — The weekly goal of any week, past, live or future (FLOW, item 19a).
 GymLock/Models/WindDownLock.swift [92] WindDownLock — Pure clock maths for the wind-down lock.
@@ -64,7 +64,7 @@ GymLock/Services/GymArrivalMonitor.swift [529] GymArrivalMonitor,Availability,Ph
 GymLock/Services/GymPhotoReference.swift [107] GymPhotoReference — The user's own gym, remembered as image fingerprints (Rishi, 2026-12-01).
 GymLock/Services/GymSearchService.swift [151] GymSearchService,GymSearchResult — Finds the user's gym on the map so they never type a coordinate.
 GymLock/Services/GymSessionCoordinator+Debug.swift [1864] +GymSessionCoordinator,DebugStep,DebugDay0 — Jumps the morning to any state without waiting for a real 6:30 AM, a real
-GymLock/Services/GymSessionCoordinator.swift [2677] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
+GymLock/Services/GymSessionCoordinator.swift [2686] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
 GymLock/Services/GymVisitTracker.swift [242] GymVisitTracker,Key — Follows every gym visit from arrival until it is settled (FLOW, Flow 3).
 GymLock/Services/HealthWorkoutObserver.swift [320] HealthWorkoutObserver,Availability,+HKWorkoutActivityType — Notices workouts that Apple Health already recorded.
 GymLock/Services/MissionCameraModel.swift [172] MissionCameraModel,Availability,+MissionCameraModel — The camera behind the photo missions.
@@ -133,10 +133,10 @@ GymLock/Views/Home/GlassSurface.swift [40] GlassCapsuleBackground,+View — Liqu
 GymLock/Views/Home/GymLockLaunchIntroView.swift [80] GymLockLaunchIntroView — What a cold launch opens on: the canvas and the real logo, nothing else.
 GymLock/Views/Home/Hero/DoneFlow/DoneFlowBuilder.swift [451] DoneFlowBuilder,Resume,Built,SessionWindow,Record — Builds the done flow from the user's own record (02-experience-spec §4). Every figure on e
 GymLock/Views/Home/Hero/DoneFlow/DoneFlowHost.swift [140] DoneFlowHost,DoneFlowStage,DoneFlowGlassCircle — The done flow on screen (02-experience-spec §4.2–4.3).
-GymLock/Views/Home/Hero/DynamicHeroCard.swift [160] DynamicHeroCard,DynamicHeroFace — The Dynamic hero card on Home (02-experience-spec §2, §5, §6).
+GymLock/Views/Home/Hero/DynamicHeroCard.swift [207] DynamicHeroCard,DynamicHeroFace — The Dynamic hero card on Home (02-experience-spec §2, §5, §6).
 GymLock/Views/Home/Hero/HeroCardLabView.swift [270] HeroCardLabView,Mode,Scheme,ParityState — Debug-only lab for the Dynamic hero card.
 GymLock/Views/Home/Hero/HeroHapticBlocker.swift [11] +View — Silences every hero haptic (the card and the done flow) while this view is on screen
-GymLock/Views/Home/Hero/HeroHaptics.swift [208] HeroHapticPlayer,HeroHapticPolicy,HeroHapticScheduler — GymLock · Matrix / Ridge hero (native port)
+GymLock/Views/Home/Hero/HeroHaptics.swift [210] HeroHapticPlayer,HeroHapticPolicy,HeroHapticScheduler — GymLock · Matrix / Ridge hero (native port)
 GymLock/Views/Home/Hero/HomeLanding.swift [151] HomeLanding,HomeLandingHost — The way out of the can't today screen after "skip" or "set alarm" (Rishi, 2026-11-29), and
 GymLock/Views/Home/Hero/Matrix/JSRuntime.swift [372] JSMap,JSSet,MXTgt,MXJS,+MatrixBoard — GymLock · Matrix hero
 GymLock/Views/Home/Hero/Matrix/MatrixBoard.swift [437] PixelRows,MatrixBoard,MX,Icon,MatrixLED,Pixel… — GymLock · Matrix hero (native port)
@@ -170,13 +170,16 @@ GymLock/Views/Home/Hero/Ridge/Gen/RWProps13.swift [3056]  — RWProps13.swift
 GymLock/Views/Home/Hero/Ridge/Gen/RWStage13.swift [266]  — RWStage13.swift
 GymLock/Views/Home/Hero/Ridge/Gen/RWTypes.swift [268]  — GymLock · Ridge hero
 GymLock/Views/Home/Hero/Ridge/Gen/RWWash.swift [934]  — GymLock · Ridge hero
-GymLock/Views/Home/Hero/Ridge/Gen/RWWash2.swift [1869]  — RWWash2.swift
+GymLock/Views/Home/Hero/Ridge/Gen/RWWash2.swift [1875]  — RWWash2.swift
 GymLock/Views/Home/Hero/Ridge/Gen/RWWash3.swift [1040]  — RWWash3.swift
 GymLock/Views/Home/Hero/Ridge/RidgeCanvas.swift [613] Kind,State — GymLock · Ridge hero
 GymLock/Views/Home/Hero/Ridge/RidgeCardView.swift [294] +MatrixLook,RidgeFrameSink,RidgeCardRuntime,Clock,RidgeCardView,RidgePaintingLayer… — GymLock · Ridge hero card (native port)
 GymLock/Views/Home/Hero/Ridge/RidgeRenderThread.swift [73]  — GymLock · Ridge hero card
 GymLock/Views/Home/Hero/Ridge/RidgeRuntime.swift [633] Built,Frame — GymLock · Ridge hero
 GymLock/Views/Home/Hero/Ridge/RidgeStoryView.swift [1084] RidgeClimaxCopy,RidgeStoryRuntime,RidgeStoryLook,RidgeStoryView,RidgeStoryCopyLayer,RidgeTitle… — GymLock · Ridge done flow (native port)
+GymLock/Views/Home/Hero/Risk/RiskPeakArt.swift [359] RiskPeakCache,RiskPeakArt — GymLock · streak at risk, Ridge
+GymLock/Views/Home/Hero/Risk/RiskToneArt.swift [185] RiskToneCache,RiskToneArt — GymLock · streak at risk, Matrix
+GymLock/Views/Home/Hero/Risk/StreakRiskCard.swift [263] StreakRiskCard,RiskClock,StreakRiskActionRow,RiskActionShape,RiskActionPress — The hero card while the streak is at risk (FLOW, Flow 6; look approved by Rishi, 2026-12-2
 GymLock/Views/Home/PreferencesView.swift [559] PreferencesView,PreferencesHome,CardStyleSection,TimeToGymEditor,PresetGlassRow,PresetPressStyle… — Preferences, reached from Profile.
 GymLock/Views/Home/ProfileView.swift [221] ProfileView — The Profile tab.
 GymLock/Views/Home/RootTabBar.swift [572] RootTab,TabMotion,TabItemLabel,TabTrack,LiquidGlassBar,MaterialTabBar… — The four destinations of the main app.
@@ -184,8 +187,7 @@ GymLock/Views/Home/RootTabView.swift [390] RootTabView — The top-level navigat
 GymLock/Views/Home/StreakCard.swift [239] StreakCardMetrics,StreakCardContent — How big the expanded streak card and its contents are on this device.
 GymLock/Views/Home/StreakChip.swift [116] StreakChip,PressableChipStyle — The compact streak control that lives in the top-right of home.
 GymLock/Views/Home/StreakIntroController.swift [342] StreakPresentation,StreakIntroController,Timing — The states the streak can be in.
-GymLock/Views/Home/StreakRiskBannerView.swift [48] StreakRiskBannerView — The streak-at-risk banner on Home (FLOW, Flow 6).
-GymLock/Views/Home/TodayHomeView.swift [548] TodayHomeView — The primary home screen.
+GymLock/Views/Home/TodayHomeView.swift [545] TodayHomeView — The primary home screen.
 GymLock/Views/Home/Visuals/GymLockVisuals.swift [539] GymLockProgressRing,GymLockStepDots,GymLockSegmentedProgress,GymLockLinearProgress,GymLockMiniBarChart,GymLockChecklist… — The circular progress treatment: thick elegant track, round caps, progress
 GymLock/Views/Home/Visuals/HeroCard.swift [684] HeroMetrics,HeroCardView,ImageHero,RingHero,CountdownHero,SetupHero… — Sizing for the hero, derived from the width actually available.
 GymLock/Views/Home/Visuals/HeroPreviewMatrix.swift [209] StageCanvas — Every hero state rendered side by side with the mini-card row, so the whole
@@ -230,7 +232,7 @@ GymLock/Views/Morning/DebugSimulator/DaySimulatorLibraryView.swift [133] DaySimu
 GymLock/Views/Morning/DebugSimulator/DaySimulatorModel.swift [167] SimRunner,SimRunDisposition,DaySimulatorModel — What the simulator needs from the app to run a scenario. Real runs pass
 GymLock/Views/Morning/DebugSimulator/DaySimulatorResultView.swift [135] DaySimulatorResultView — What one run did, read-only. There is no automatic verdict: the scenarios
 GymLock/Views/Morning/DebugSimulator/DebugScenarioCatalog.swift [916] SimStage,SimDayRule,SimTimeReading,SimJourney,SimJourneyReading,SimGymTime… — Every simulator scenario is still one `GymSessionCoordinator.DebugStep`.
-GymLock/Views/Morning/DebugSimulator/StreakRiskPreview.swift [94] StreakRiskPreview,Sample — Shows the real streak-at-risk banner on Home on any day of the week, for the Day Flow
+GymLock/Views/Morning/DebugSimulator/StreakRiskPreview.swift [98] StreakRiskPreview,Sample — Shows the real streak-at-risk card on Home on any day of the week, for the Day Flow
 GymLock/Views/Morning/DepartedView.swift [151] DepartedView — The moment the user actually leaves.
 GymLock/Views/Morning/GymPickerView.swift [261] GymPickerView — Choosing the gym — the one extra thing the user ever configures.
 GymLock/Views/Morning/GymWindowView.swift [203] GymWindowView — The live window: how long is left to be standing in the gym.
@@ -403,7 +405,7 @@ GymLockTests/BadgeEngineTests.swift [222] BadgeEngineTests — The badges, pinne
 GymLockTests/DayDialTests.swift [1035] DayDialTests — The Day Dial's maths.
 GymLockTests/DebugScenarioLibraryTests.swift [308] DebugScenarioLibraryTests,Recorder — Parity between the Day Flow Simulator and every `DebugStep`. If a new step
 GymLockTests/FrameAvailabilityTests.swift [194] FrameAvailabilityTests — Locked versus not-today, for every frame.
-GymLockTests/FreezeAndRiskTests.swift [509] FreezeAndRiskTests — `docs/FLOW.md`, "Everything to Change" items 21 and 22: freezes on a
+GymLockTests/FreezeAndRiskTests.swift [585] FreezeAndRiskTests — `docs/FLOW.md`, "Everything to Change" items 21 and 22: freezes on a
 GymLockTests/GymLockTests.swift [18] GymLockTests — GymLockTests
 GymLockTests/GymVisitTests.swift [452] GymVisitTests — `docs/FLOW.md`, Flow 3 and "Goes to the gym in sleep hours anyway": when a
 GymLockTests/HallOfFameModelTests.swift [304] HallOfFameModelTests — Fixed calendar (Gregorian, UTC, weeks start Monday) so no result depends on

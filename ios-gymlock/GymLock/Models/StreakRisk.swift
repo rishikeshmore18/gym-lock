@@ -36,7 +36,8 @@ enum NoticeTime {
 
 // MARK: - The banner
 
-/// What the Home banner shows while the streak is at risk (FLOW, Flow 6).
+/// What Home shows while the streak is at risk (FLOW, Flow 6): the hero card
+/// turns into the warning, with the two ways out under it.
 struct StreakRiskBanner: Hashable {
     static let rescheduleLabel = "reschedule for today"
     static let freezeLineText = "otherwise a freeze gets used."
@@ -47,6 +48,33 @@ struct StreakRiskBanner: Hashable {
     var freezeLine: String?
     /// Home workouts still available this calendar month.
     var homeWorkoutsLeft: Int
+    /// Workouts still needed this week.
+    var needed: Int
+    /// The streak that ends, in weeks.
+    var streakWeeks: Int
+    /// Sunday: whatever is needed has to happen today.
+    var isLastDay: Bool
+    /// They hold a freeze, so that is what this week would cost.
+    var holdsFreeze: Bool
+    /// Enough days are left to do it: one workout counts per day. A week that
+    /// can no longer be reached is never asked for on the card.
+    var isReachable: Bool
+
+    // The card's words (approved by Rishi, 2026-12-26; FLOW, approved
+    // exceptions). The notification and VoiceOver keep the full sentence.
+
+    /// "workout", "workouts", or "workout today" on the last day.
+    var cardNoun: String {
+        let noun = needed == 1 ? "workout" : "workouts"
+        return isLastDay ? "\(noun) today" : noun
+    }
+
+    /// What is lost, after "or lose": "a freeze" while one is held (it is
+    /// spent first and the streak survives), otherwise "6 weeks".
+    var cardLoss: String {
+        if holdsFreeze { return "a freeze" }
+        return streakWeeks == 1 ? "1 week" : "\(streakWeeks) weeks"
+    }
 
     /// Only the reschedule button shows once home workouts are used up.
     var showsHomeWorkout: Bool { homeWorkoutsLeft > 0 }
@@ -57,6 +85,25 @@ struct StreakRiskBanner: Hashable {
     /// The notification carries the same text.
     var notificationBody: String {
         [line, freezeLine].compactMap { $0 }.joined(separator: " ")
+    }
+}
+
+/// The ways out offered under the card, each only while it can really be used.
+struct StreakRiskActions: Hashable {
+    /// Nil when no time is left today and no other day is free this week.
+    var rescheduleLabel: String?
+    var homeWorkoutsLeft: Int
+
+    var isEmpty: Bool { rescheduleLabel == nil && homeWorkoutsLeft <= 0 }
+
+    init(risk: StreakRiskBanner, choices: [ReschedulePlanner.Choice]) {
+        homeWorkoutsLeft = risk.homeWorkoutsLeft
+        if choices.contains(where: \.isLaterToday) {
+            rescheduleLabel = StreakRiskBanner.rescheduleLabel
+        } else {
+            // Too late for today: the picker still offers the free days left.
+            rescheduleLabel = choices.isEmpty ? nil : "reschedule"
+        }
     }
 }
 
@@ -148,6 +195,17 @@ enum StreakRisk {
         return chances
     }
 
+    /// Days left this week a workout could still count on: today unless it
+    /// already counted, then every day through Sunday.
+    static func daysLeft(log: MomentumLog, at moment: Date, calendar: Calendar) -> Int {
+        let weekCalendar = ProgressAnalytics.displayCalendar(calendar)
+        guard let week = weekCalendar.dateInterval(of: .weekOfYear, for: moment) else { return 0 }
+        let today = calendar.startOfDay(for: moment)
+        let after = max(0, (calendar.dateComponents([.day], from: today, to: week.end).day ?? 1) - 1)
+        let countedToday = StreakEngine.sessionDays(in: log, weekStarting: week.start, calendar: calendar).contains(today)
+        return after + (countedToday ? 0 : 1)
+    }
+
     /// Workouts still needed when the week is at risk at `moment`, or nil.
     static func neededIfAtRisk(
         log: MomentumLog,
@@ -196,7 +254,8 @@ enum StreakRisk {
             streakWeeks: streakWeeks,
             isSunday: calendar.component(.weekday, from: now) == Weekday.sunday.rawValue,
             freezesHeld: freezesHeld,
-            homeWorkoutsUsed: homeWorkoutsUsed
+            homeWorkoutsUsed: homeWorkoutsUsed,
+            daysLeft: daysLeft(log: log, at: now, calendar: calendar)
         )
     }
 
@@ -242,7 +301,8 @@ enum StreakRisk {
                     streakWeeks: streakWeeks,
                     isSunday: calendar.component(.weekday, from: fire) == Weekday.sunday.rawValue,
                     freezesHeld: freezesHeld,
-                    homeWorkoutsUsed: HomeWorkoutRules.usedThisMonth(log: log, now: fire, calendar: calendar)
+                    homeWorkoutsUsed: HomeWorkoutRules.usedThisMonth(log: log, now: fire, calendar: calendar),
+                    daysLeft: daysLeft(log: log, at: fire, calendar: calendar)
                 )
                 return Notice(fireDate: fire, body: banner.notificationBody)
             }
@@ -257,12 +317,18 @@ enum StreakRisk {
         streakWeeks: Int,
         isSunday: Bool,
         freezesHeld: Int,
-        homeWorkoutsUsed: Int
+        homeWorkoutsUsed: Int,
+        daysLeft: Int
     ) -> StreakRiskBanner {
         StreakRiskBanner(
             line: line(needed: needed, streakWeeks: streakWeeks, isSunday: isSunday),
             freezeLine: freezesHeld > 0 ? StreakRiskBanner.freezeLineText : nil,
-            homeWorkoutsLeft: max(0, HomeWorkoutRules.monthlyLimit - homeWorkoutsUsed)
+            homeWorkoutsLeft: max(0, HomeWorkoutRules.monthlyLimit - homeWorkoutsUsed),
+            needed: needed,
+            streakWeeks: streakWeeks,
+            isLastDay: isSunday,
+            holdsFreeze: freezesHeld > 0,
+            isReachable: needed <= daysLeft
         )
     }
 }

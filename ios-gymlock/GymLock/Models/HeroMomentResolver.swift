@@ -240,6 +240,36 @@ enum HeroMomentResolver {
         }
     }
 
+    // MARK: Streak at risk (FLOW, Flow 6)
+
+    /// The warning the hero card turns into at `now`, or nil to keep the usual card. Writes nothing,
+    /// so a once-ever moment is never spent behind the warning.
+    static func riskOnHome(store: AppStore, coordinator: GymSessionCoordinator, now: Date) -> StreakRiskBanner? {
+        guard let risk = coordinator.streakRiskBanner(now: now) else { return nil }
+        #if DEBUG
+        // The simulator's sample shows whatever today's card would be.
+        if StreakRiskPreview.shared.current(store: store) != nil { return risk }
+        #endif
+        guard risk.isReachable else { return nil }
+        let cal = displayCalendar()
+        let f = gather(store: store, coordinator: coordinator, now: now, cal: cal, rotation: .shared)
+        return yieldsToRisk(f, cal: cal) ? risk : nil
+    }
+
+    /// Whether today's card gives way to the warning. Anything happening now keeps the card: a
+    /// session, the gym, a counted day, the last two hours before a ring, the night. So does a day the
+    /// user already skipped or moved, whose card says what that means for the week.
+    static func yieldsToRisk(_ f: HeroDayFacts, cal: Calendar) -> Bool {
+        switch f.todayKind {
+        case .skipped?, .rescheduled?, .easySkip?, .dayOff?: return false
+        default: break
+        }
+        switch functional(f, cal: cal) {
+        case nil, .setup?, .stilltime?: return true
+        default: return false
+        }
+    }
+
     // MARK: Ambient (spec §2.2)
 
     static func ambient(_ f: HeroDayFacts, cal: Calendar, ledger: HeroAmbientLedger) -> (moment: MatrixMoment, lapse: String?) {

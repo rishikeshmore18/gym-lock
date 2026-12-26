@@ -885,7 +885,10 @@ nonisolated extension RW {
                 while i < Double(C.tabL.count) {
                     defer { i += 1 }
                     if C.tabL[Int(i)] <= x {
-                        return C.y0 + (i - 1.0 + (C.tabL[Int(i - 1.0)] - x) / (JS.or(C.tabL[Int(i - 1.0)] - C.tabL[Int(i)], 1.0))) * 3.0
+                        let prev: Double = C.tabL[Int(i - 1.0)]
+                        let span: Double = JS.or(prev - C.tabL[Int(i)], 1.0)
+                        let step: Double = i - 1.0 + (prev - x) / span
+                        return C.y0 + step * 3.0
                     }
                 }
             }
@@ -896,7 +899,10 @@ nonisolated extension RW {
             while i < Double(C.tabR.count) {
                 defer { i += 1 }
                 if C.tabR[Int(i)] >= x {
-                    return C.y0 + (i - 1.0 + (x - C.tabR[Int(i - 1.0)]) / (JS.or(C.tabR[Int(i)] - C.tabR[Int(i - 1.0)], 1.0))) * 3.0
+                    let prev: Double = C.tabR[Int(i - 1.0)]
+                    let span: Double = JS.or(C.tabR[Int(i)] - prev, 1.0)
+                    let step: Double = i - 1.0 + (x - prev) / span
+                    return C.y0 + step * 3.0
                 }
             }
         }
