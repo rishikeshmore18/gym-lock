@@ -63,8 +63,8 @@ GymLock/Services/FamilyControlsShieldService.swift [390] FamilyControlsShieldSer
 GymLock/Services/GymArrivalMonitor.swift [529] GymArrivalMonitor,Availability,Phase,ManualCheck,+GymArrivalMonitor — Watches for the user actually arriving at their gym.
 GymLock/Services/GymPhotoReference.swift [107] GymPhotoReference — The user's own gym, remembered as image fingerprints (Rishi, 2026-12-01).
 GymLock/Services/GymSearchService.swift [151] GymSearchService,GymSearchResult — Finds the user's gym on the map so they never type a coordinate.
-GymLock/Services/GymSessionCoordinator+Debug.swift [1796] +GymSessionCoordinator,DebugStep,DebugDay0 — Jumps the morning to any state without waiting for a real 6:30 AM, a real
-GymLock/Services/GymSessionCoordinator.swift [2674] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
+GymLock/Services/GymSessionCoordinator+Debug.swift [1864] +GymSessionCoordinator,DebugStep,DebugDay0 — Jumps the morning to any state without waiting for a real 6:30 AM, a real
+GymLock/Services/GymSessionCoordinator.swift [2677] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
 GymLock/Services/GymVisitTracker.swift [242] GymVisitTracker,Key — Follows every gym visit from arrival until it is settled (FLOW, Flow 3).
 GymLock/Services/HealthWorkoutObserver.swift [320] HealthWorkoutObserver,Availability,+HKWorkoutActivityType — Notices workouts that Apple Health already recorded.
 GymLock/Services/MissionCameraModel.swift [172] MissionCameraModel,Availability,+MissionCameraModel — The camera behind the photo missions.
@@ -229,7 +229,8 @@ GymLock/Views/Morning/DebugSimulator/DaySimulatorDials.swift [169] SimDialShell,
 GymLock/Views/Morning/DebugSimulator/DaySimulatorLibraryView.swift [133] DaySimulatorLibraryView — All 91 scenarios in their 15 original sections, each exactly once. One tap
 GymLock/Views/Morning/DebugSimulator/DaySimulatorModel.swift [167] SimRunner,SimRunDisposition,DaySimulatorModel — What the simulator needs from the app to run a scenario. Real runs pass
 GymLock/Views/Morning/DebugSimulator/DaySimulatorResultView.swift [135] DaySimulatorResultView — What one run did, read-only. There is no automatic verdict: the scenarios
-GymLock/Views/Morning/DebugSimulator/DebugScenarioCatalog.swift [884] SimStage,SimDayRule,SimTimeReading,SimJourney,SimJourneyReading,SimGymTime… — Every simulator scenario is still one `GymSessionCoordinator.DebugStep`.
+GymLock/Views/Morning/DebugSimulator/DebugScenarioCatalog.swift [916] SimStage,SimDayRule,SimTimeReading,SimJourney,SimJourneyReading,SimGymTime… — Every simulator scenario is still one `GymSessionCoordinator.DebugStep`.
+GymLock/Views/Morning/DebugSimulator/StreakRiskPreview.swift [94] StreakRiskPreview,Sample — Shows the real streak-at-risk banner on Home on any day of the week, for the Day Flow
 GymLock/Views/Morning/DepartedView.swift [151] DepartedView — The moment the user actually leaves.
 GymLock/Views/Morning/GymPickerView.swift [261] GymPickerView — Choosing the gym — the one extra thing the user ever configures.
 GymLock/Views/Morning/GymWindowView.swift [203] GymWindowView — The live window: how long is left to be standing in the gym.
@@ -400,7 +401,7 @@ GymLockTests/AlarmScreenStyleTests.swift [97] AlarmScreenStyleTests — The alar
 GymLockTests/AlarmSoundTests.swift [234] AlarmSoundTests — The sound rules: which file each player gets, and what rings when the
 GymLockTests/BadgeEngineTests.swift [222] BadgeEngineTests — The badges, pinned: every unlock is derived from the ledger and
 GymLockTests/DayDialTests.swift [1035] DayDialTests — The Day Dial's maths.
-GymLockTests/DebugScenarioLibraryTests.swift [289] DebugScenarioLibraryTests,Recorder — Parity between the Day Flow Simulator and every `DebugStep`. If a new step
+GymLockTests/DebugScenarioLibraryTests.swift [308] DebugScenarioLibraryTests,Recorder — Parity between the Day Flow Simulator and every `DebugStep`. If a new step
 GymLockTests/FrameAvailabilityTests.swift [194] FrameAvailabilityTests — Locked versus not-today, for every frame.
 GymLockTests/FreezeAndRiskTests.swift [509] FreezeAndRiskTests — `docs/FLOW.md`, "Everything to Change" items 21 and 22: freezes on a
 GymLockTests/GymLockTests.swift [18] GymLockTests — GymLockTests

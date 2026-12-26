@@ -68,7 +68,7 @@ struct DebugScenarioLibraryTests {
         let listed = SimStep.sections.flatMap { SimCatalog.steps(inSection: $0) }
         #expect(listed.count == SimStep.allCases.count)
         #expect(Set(listed) == Set(SimStep.allCases))
-        #expect(SimStep.allCases.count == 91)
+        #expect(SimStep.allCases.count == 108)
     }
 
     @Test func fifteenOriginalSectionsAllNonEmpty() {
@@ -86,15 +86,34 @@ struct DebugScenarioLibraryTests {
         #expect(Set(byStage) == Set(SimStep.allCases))
     }
 
-    @Test func calendarEntryHoldsTheSevenCases() {
+    @Test func calendarEntryHoldsItsElevenCases() {
         let steps = SimCatalog.steps(inSection: SimCatalog.calendarSection)
         #expect(steps == SimCatalog.calendarSteps)
-        #expect(steps.count == 7)
+        #expect(steps.count == 11)
         #expect(SimCatalog.sectionTitle(SimCatalog.calendarSection) == "Calendar, Streaks & Freezes")
         #expect(Set(steps) == [
             .jumpTwoMonthsAfterJoining, .jumpToJuly1, .newYearFreezesExpire,
             .planFreezeThisWeek, .atRiskThursday, .atRiskSunday, .atRiskHomeWorkoutsUsedUp,
+            .homeBannerAtRisk, .homeBannerLastDay, .homeBannerNoHomeWorkouts, .homeBannerHide,
         ])
+    }
+
+    @Test func bannerPreviewsRunTheRealRuleOnAnyDay() {
+        for offset in 0..<7 {
+            let now = calendar.date(byAdding: .day, value: offset, to: monday) ?? monday
+            let two = StreakRiskPreview.Sample.twoNeeded.banner(now: now, calendar: calendar)
+            #expect(two?.line == "2 workouts keep your 6-week streak.")
+            #expect(two?.freezeLine == StreakRiskBanner.freezeLineText)
+            #expect(two?.homeWorkoutLabel == "home workout · 2 left this month")
+
+            let last = StreakRiskPreview.Sample.lastDay.banner(now: now, calendar: calendar)
+            #expect(last?.line == "last day. 1 workout keeps your 6-week streak.")
+            #expect(last?.freezeLine == nil)
+
+            let used = StreakRiskPreview.Sample.homeWorkoutsUsedUp.banner(now: now, calendar: calendar)
+            #expect(used != nil)
+            #expect(used?.showsHomeWorkout == false)
+        }
     }
 
     @Test func metadataIsCompleteAndKeepsOriginalLabels() {
