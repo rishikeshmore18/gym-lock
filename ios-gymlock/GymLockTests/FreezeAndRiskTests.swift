@@ -564,6 +564,25 @@ struct FreezeAndRiskTests {
         #expect(!yields(facts { $0.todayKind = .rescheduled }))
     }
 
+    @Test func theGroundFollowsTheRealWeek() {
+        #expect(banner(workouts([0]), at: date(2026, 9, 24, 9))?.goal == 3)
+        #expect(RiskWeek(goal: 3, needed: 3, streakWeeks: 1).cut == 430)
+        #expect(RiskWeek(goal: 3, needed: 2, streakWeeks: 6).cut == 620)
+        #expect(RiskWeek(goal: 5, needed: 1, streakWeeks: 6).cut == 886)
+        for weeks in [1, 6, 127] {
+            let layers = RiskHorizonPainter.paint(pixelWidth: 400, week: RiskWeek(goal: 5, needed: 5, streakWeeks: weeks))
+            #expect(layers?.hills.count == min(6, weeks))
+        }
+    }
+
+    @Test func bothScenesComeUpAndNeverThreeInARow() {
+        var random = SystemRandomNumberGenerator()
+        var seen: [RiskScene] = []
+        for _ in 0..<200 { seen.append(RiskScenePicker.next(after: seen, using: &random)) }
+        #expect(Set(seen) == Set(RiskScene.allCases))
+        for i in 2..<seen.count { #expect(Set(seen[(i - 2)...i]).count == 2) }
+    }
+
     @Test func theDotTableIsTheSameEverywhere() {
         // Fixed table, no device input: the counts pin the picture.
         #expect(RiskToneField.sign.count > 700)

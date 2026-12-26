@@ -54,7 +54,7 @@ struct DynamicHeroCard: View {
             .overlay {
                 TimelineView(.everyMinute) { tl in
                     if let risk = HeroMomentResolver.riskOnHome(store: store, coordinator: coordinator, now: tl.date) {
-                        StreakRiskCard(risk: risk, style: style, dayKey: Self.dayKey(tl.date), isVisible: canBeSeen)
+                        StreakRiskCard(risk: risk, style: style, scene: riskScene, dayKey: Self.dayKey(tl.date), isVisible: canBeSeen)
                             .id(riskID)
                             .transition(.opacity)
                     } else {
@@ -78,11 +78,19 @@ struct DynamicHeroCard: View {
     /// Not behind a morning screen that Home sits under, nor behind the frame folding into the card.
     private var canBeSeen: Bool { isVisible && !coordinator.isSessionLive && HomeLanding.shared.snapshot == nil }
 
+    private var riskScene: RiskScene {
+        #if DEBUG
+        // The simulator takes turns, so two runs show both scenes.
+        if let scene = StreakRiskPreview.shared.scene(store: store) { return scene }
+        #endif
+        return RiskScenePicker.shared.scene
+    }
+
     private var riskID: String {
         #if DEBUG
-        return "\(style.rawValue)-\(StreakRiskPreview.shared.runs)"
+        return "\(style.rawValue)-\(riskScene.rawValue)-\(StreakRiskPreview.shared.runs)"
         #else
-        return style.rawValue
+        return "\(style.rawValue)-\(riskScene.rawValue)"
         #endif
     }
 

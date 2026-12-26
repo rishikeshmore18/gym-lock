@@ -90,6 +90,12 @@ final class StreakRiskPreview {
         return banner
     }
 
+    /// Peak, horizon, peak, ... one per run. Nil when no preview is on.
+    func scene(store: AppStore) -> RiskScene? {
+        guard current(store: store) != nil else { return nil }
+        return runs % 2 == 1 ? .peak : .horizon
+    }
+
     private static func reschedules(in plan: MorningPlan) -> Set<UUID> {
         Set(plan.oneOffAlarms.filter { $0.kind == .reschedule }.map(\.id))
     }
