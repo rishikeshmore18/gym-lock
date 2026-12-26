@@ -14,6 +14,8 @@ import SwiftUI
 struct GymPickerView: View {
     let onPicked: (GymLocation) -> Void
     var onSkip: (() -> Void)?
+    /// What the header button says. "Skip" in setup, "Close" from Profile, "End" mid-session.
+    var skipTitle = "Skip"
 
     @Environment(AppStore.self) private var store
     @Environment(GymSessionCoordinator.self) private var coordinator
@@ -26,7 +28,7 @@ struct GymPickerView: View {
 
     var body: some View {
         MorningScreen(
-            trailingTitle: onSkip == nil ? nil : "Skip",
+            trailingTitle: onSkip == nil ? nil : skipTitle,
             trailingAction: onSkip
         ) {
             VStack(alignment: .leading, spacing: 20) {

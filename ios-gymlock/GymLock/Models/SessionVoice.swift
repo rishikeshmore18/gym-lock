@@ -160,30 +160,6 @@ nonisolated struct SessionVoice: Hashable {
         }
     }
 
-    /// The small encouragement card at the foot of the window screen.
-    func windowFooterTitle(hasLeft: Bool) -> String {
-        hasLeft ? "you're moving" : "stay with it"
-    }
-
-    func windowFooterDetail(hasLeft: Bool) -> String {
-        if hasLeft { return "the hard part is behind you." }
-        switch daypart {
-        case .morning: return "the first hour decides the rest."
-        case .midday: return "the day does not get quieter later."
-        case .evening: return "tired is not the same as done."
-        }
-    }
-
-    // MARK: - Departure
-
-    var departureSupport: String {
-        switch daypart {
-        case .morning: "you beat the hardest part of the day."
-        case .midday: "you beat the part of the day that usually eats this."
-        case .evening: "you beat the couch."
-        }
-    }
-
     // MARK: - The window closing
 
     var plansChangedSupport: String {

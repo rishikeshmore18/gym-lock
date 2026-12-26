@@ -41,57 +41,6 @@ struct MorningHeader: View {
     }
 }
 
-// MARK: - Hero
-
-/// A symbol inside a white disc, ringed by faint concentric haloes.
-///
-/// The haloes are what keep a single icon from looking marooned on a large warm
-/// canvas. They are drawn at very low opacity and, when `isPulsing`, breathe
-/// outward slowly — never fast enough to read as an animation demanding
-/// attention.
-struct HaloedGlyph: View {
-    let systemName: String
-    var size: CGFloat = 108
-    var tint: Color = Theme.accent
-    var isPulsing = false
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isExpanded = false
-
-    var body: some View {
-        ZStack {
-            ForEach(0..<4, id: \.self) { ring in
-                let scale = 1.0 + Double(ring) * 0.42
-
-                Circle()
-                    .strokeBorder(tint.opacity(0.16 - Double(ring) * 0.033), lineWidth: 1)
-                    .frame(width: size * scale, height: size * scale)
-                    .scaleEffect(isExpanded ? 1.05 : 1)
-                    .opacity(isExpanded ? 0.7 : 1)
-            }
-
-            Circle()
-                .fill(Theme.surface)
-                .frame(width: size, height: size)
-                .shadow(color: tint.opacity(0.14), radius: 22, y: 6)
-
-            Image(systemName: systemName)
-                .font(.system(size: size * 0.36, weight: .semibold))
-                .foregroundStyle(tint)
-        }
-        .frame(width: size * 2.3, height: size * 2.3)
-        .onChange(of: isPulsing && !reduceMotion, initial: true) { _, active in
-            guard active else {
-                withAnimation(.easeOut(duration: 0.4)) { isExpanded = false }
-                return
-            }
-            withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
-                isExpanded = true
-            }
-        }
-    }
-}
-
 /// The four-point spark used as a quiet divider between a headline and its
 /// actions.
 struct SparkMark: View {

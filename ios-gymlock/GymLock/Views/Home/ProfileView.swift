@@ -11,8 +11,8 @@ struct ProfileView: View {
     @Environment(GymSessionCoordinator.self) private var coordinator
 
     /// Changes whenever a notification tap sends the app to a tab. Home 2 and
-    /// the alarm settings cover would otherwise sit on top of the destination
-    /// (and the Progress spotlight), so both close at once, without animation.
+    /// the covers here would otherwise sit on top of the destination
+    /// (and the Progress spotlight), so they close at once, without animation.
     var tabRequestCount: Int = 0
 
     /// The classic home, presented rather than pushed: it owns its own
@@ -21,6 +21,7 @@ struct ProfileView: View {
     @State private var isShowingClassicHome = false
     @State private var isShowingAlarmSettings = false
     @State private var isShowingPreferences = false
+    @State private var isShowingGym = false
     @State private var alarmAuth: AlarmAuthorization = .notDetermined
 
     /// The alarm screen grows out of this row and returns to it.
@@ -52,6 +53,19 @@ struct ProfileView: View {
             PreferencesView()
                 .navigationTransition(.zoom(sourceID: "preferences", in: alarmTransition))
         }
+        .fullScreenCover(isPresented: $isShowingGym) {
+            GymPickerView(
+                onPicked: { gym in
+                    store.primaryGym = gym
+                    coordinator.armArrivalIfPossible()
+                    coordinator.arrival.requestAlways()
+                    isShowingGym = false
+                },
+                onSkip: { isShowingGym = false },
+                skipTitle: "Close"
+            )
+            .navigationTransition(.zoom(sourceID: "gym-location", in: alarmTransition))
+        }
         .fullScreenCover(isPresented: $isShowingAlarmSettings, onDismiss: {
             // The interesting state is exactly what may have changed while the
             // cover was up.
@@ -64,13 +78,14 @@ struct ProfileView: View {
             alarmAuth = await coordinator.alarmAuthorization()
         }
         .onChange(of: tabRequestCount) { _, _ in
-            guard isShowingClassicHome || isShowingAlarmSettings || isShowingPreferences else { return }
+            guard isShowingClassicHome || isShowingAlarmSettings || isShowingPreferences || isShowingGym else { return }
             var instant = Transaction()
             instant.disablesAnimations = true
             withTransaction(instant) {
                 isShowingClassicHome = false
                 isShowingAlarmSettings = false
                 isShowingPreferences = false
+                isShowingGym = false
             }
         }
     }
@@ -119,6 +134,24 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .matchedTransitionSource(id: "alarm-settings", in: alarmTransition)
+
+            Rectangle()
+                .fill(Theme.border)
+                .frame(height: 1)
+                .padding(.horizontal, 18)
+
+            Button {
+                Haptics.tap()
+                isShowingGym = true
+            } label: {
+                row(
+                    symbol: "mappin.and.ellipse",
+                    title: "Gym location",
+                    detail: store.primaryGym?.name ?? "add your gym. apps unlock when you get there."
+                )
+            }
+            .buttonStyle(.plain)
+            .matchedTransitionSource(id: "gym-location", in: alarmTransition)
 
             Rectangle()
                 .fill(Theme.border)
@@ -195,6 +228,8 @@ struct ProfileView: View {
                 Text(detail)
                     .font(.system(size: 13.5, weight: .medium))
                     .foregroundStyle(detailColor)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
             }
 
             Spacer(minLength: 0)
