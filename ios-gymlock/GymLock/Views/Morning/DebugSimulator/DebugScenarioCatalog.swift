@@ -338,7 +338,7 @@ enum SimCatalog {
     static func scenario(for step: SimStep) -> SimScenario {
         let st: Set<SimCondition> = [.screenTime]
         let hl: Set<SimCondition> = [.health]
-        let bannerNote = "The card uses sample numbers. Its buttons are real: a reschedule sets a real alarm, and they follow the real time of day."
+        let bannerNote = "The card uses sample numbers. Its buttons are real: a reschedule sets a real alarm, and they follow the real time of day. Run it twice to see both scenes: the simulator takes turns, the app picks at random."
         let shieldForced = "Screen Time is approved by the scenario itself."
         let notDeparted = SimJourneyReading(state: .notDeparted, verified: false, note: "Still at home.")
 

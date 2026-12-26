@@ -50,6 +50,8 @@ struct StreakRiskBanner: Hashable {
     var homeWorkoutsLeft: Int
     /// Workouts still needed this week.
     var needed: Int
+    /// The week's own goal; the card's ground shows how much of it is done.
+    var goal: Int
     /// The streak that ends, in weeks.
     var streakWeeks: Int
     /// Sunday: whatever is needed has to happen today.
@@ -251,6 +253,7 @@ enum StreakRisk {
         else { return nil }
         return make(
             needed: needed,
+            goal: weeklyGoal,
             streakWeeks: streakWeeks,
             isSunday: calendar.component(.weekday, from: now) == Weekday.sunday.rawValue,
             freezesHeld: freezesHeld,
@@ -298,6 +301,7 @@ enum StreakRisk {
                ) {
                 let banner = make(
                     needed: needed,
+                    goal: weeklyGoal,
                     streakWeeks: streakWeeks,
                     isSunday: calendar.component(.weekday, from: fire) == Weekday.sunday.rawValue,
                     freezesHeld: freezesHeld,
@@ -314,6 +318,7 @@ enum StreakRisk {
 
     private static func make(
         needed: Int,
+        goal: Int,
         streakWeeks: Int,
         isSunday: Bool,
         freezesHeld: Int,
@@ -325,6 +330,7 @@ enum StreakRisk {
             freezeLine: freezesHeld > 0 ? StreakRiskBanner.freezeLineText : nil,
             homeWorkoutsLeft: max(0, HomeWorkoutRules.monthlyLimit - homeWorkoutsUsed),
             needed: needed,
+            goal: goal,
             streakWeeks: streakWeeks,
             isLastDay: isSunday,
             holdsFreeze: freezesHeld > 0,

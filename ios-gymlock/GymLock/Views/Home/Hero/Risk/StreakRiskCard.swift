@@ -2,13 +2,15 @@ import SwiftUI
 
 /// The hero card while the streak is at risk (FLOW, Flow 6; look approved by Rishi, 2026-12-26).
 ///
-/// One number, one noun, one loss, and the caution art of the chosen card style. It takes the hero
+/// One number, one noun, one loss, and one of the two approved scenes (`RiskScene`, drawn at random)
+/// in the chosen card style. It takes the hero
 /// card's exact place and proportion; everything, type included, is sized from the card's width, so
 /// every iPhone and iPad shows the same composition. The two ways out sit under it in
 /// `StreakRiskActionRow`.
 struct StreakRiskCard: View {
     let risk: StreakRiskBanner
     let style: HeroCardStyle
+    let scene: RiskScene
     /// The display day "yyyy-MM-dd", for the once-a-day haptic.
     let dayKey: String
     /// Home is the visible tab and nothing covers it.
@@ -22,6 +24,7 @@ struct StreakRiskCard: View {
     @State private var clock = RiskClock()
     @State private var peak: RiskPeakLayers?
     @State private var tone: RiskToneLayers?
+    @State private var horizon: RiskHorizonLayers?
     /// The art has loaded, or could not and the card runs without it.
     @State private var isReady = false
     @State private var onScreen = true
@@ -42,16 +45,18 @@ struct StreakRiskCard: View {
                 TimelineView(.animation(minimumInterval: HeroMotion.minimumInterval, paused: isPaused || reduceMotion)) { tl in
                     let T = reduceMotion ? nil : clock.advance(to: tl.date, running: !isPaused, buzz: mayBuzz, cues: cues)
                     Canvas { g, _ in
-                        switch style {
-                        case .ridge: RiskPeakArt.draw(g, k: k, T: T, layers: peak)
-                        case .matrix: RiskToneArt.draw(g, k: k, T: T, layers: tone)
+                        switch (style, scene) {
+                        case (.ridge, .peak): RiskPeakArt.draw(g, k: k, T: T, layers: peak)
+                        case (.ridge, .horizon): RiskHorizonArt.draw(g, k: k, T: T, week: week, layers: horizon)
+                        case (.matrix, .peak): RiskToneArt.draw(g, k: k, T: T, layers: tone)
+                        case (.matrix, .horizon): RiskGroundArt.draw(g, k: k, T: T, week: week)
                         }
                     }
                 }
                 words(k)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .task(id: "\(style.rawValue)-\(pixels)") { await load(pixels) }
+            .task(id: ArtKey(pixels: pixels, week: week)) { await load(pixels) }
         }
         .background(style == .ridge ? MatrixLook.ridgeDark.card.color : MatrixLook.night.card.color)
         .clipShape(.rect(cornerRadius: 24, style: .continuous))
@@ -61,6 +66,10 @@ struct StreakRiskCard: View {
         }
         .shadow(color: .black.opacity(0.16), radius: 12, y: 8)
         .onScrollVisibilityChange(threshold: 0.5) { onScreen = $0 }
+        // Next time they come back it may be the other scene; changed here, where nobody sees it.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { RiskScenePicker.shared.draw() }
+        }
         .onChange(of: gateKey, initial: true) { _, _ in openGateIfDue() }
         .onDisappear {
             quiet?.cancel()
@@ -68,13 +77,29 @@ struct StreakRiskCard: View {
             Task {
                 await RiskPeakCache.shared.clear()
                 await RiskToneCache.shared.clear()
+                await RiskHorizonCache.shared.clear()
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(risk.notificationBody)
     }
 
-    private var cues: [HapticCue] { style == .ridge ? RiskPeakArt.cues : RiskToneArt.cues }
+    private var week: RiskWeek { RiskWeek(goal: risk.goal, needed: risk.needed, streakWeeks: risk.streakWeeks) }
+
+    /// Repainted when the card's size or the week itself changes. Style and scene are the card's identity.
+    private struct ArtKey: Hashable {
+        var pixels: Int
+        var week: RiskWeek
+    }
+
+    private var cues: [HapticCue] {
+        switch (style, scene) {
+        case (.ridge, .peak): RiskPeakArt.cues
+        case (.ridge, .horizon): RiskHorizonArt.cues
+        case (.matrix, .peak): RiskToneArt.cues
+        case (.matrix, .horizon): RiskGroundArt.cues
+        }
+    }
 
     // MARK: Words
 
@@ -122,9 +147,11 @@ struct StreakRiskCard: View {
         guard pixels > 1 else { return }
         // Safe mode after a launch crash skips painted bitmaps, as the Ridge card does.
         if !CrashSentinel.heroSafeMode {
-            switch style {
-            case .ridge: peak = await RiskPeakCache.shared.layers(pixelWidth: pixels)
-            case .matrix: tone = await RiskToneCache.shared.layers(pixelWidth: pixels)
+            switch (style, scene) {
+            case (.ridge, .peak): peak = await RiskPeakCache.shared.layers(pixelWidth: pixels)
+            case (.ridge, .horizon): horizon = await RiskHorizonCache.shared.layers(pixelWidth: pixels, week: week)
+            case (.matrix, .peak): tone = await RiskToneCache.shared.layers(pixelWidth: pixels)
+            case (.matrix, .horizon): break // all dots, nothing to paint ahead
             }
         }
         guard !Task.isCancelled else { return }

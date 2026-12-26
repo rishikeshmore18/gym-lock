@@ -37,9 +37,9 @@ nonisolated enum RiskMath {
         let u = f * f * (3 - 2 * f)
         return lerp(hash(i), hash(i + 1), u)
     }
-    static func fbm(_ x: Double) -> Double {
+    static func fbm(_ x: Double, octaves: Int = 5) -> Double {
         var sum = 0.0, amp = 0.5, freq = 1.0
-        for i in 0..<5 {
+        for i in 0..<octaves {
             let v = noise(x * freq + Double(i) * 17.3)
             sum += (v - 0.5) * amp
             amp *= 0.5
@@ -75,7 +75,7 @@ nonisolated enum RiskPeakPainter {
     static let halfWidth = 238.0
 
     static func paint(pixelWidth: Int) -> RiskPeakLayers? {
-        guard let storm = storm(),
+        guard let storm = storm(x: apexX, y: 170, radius: 520, strength: 1.5),
               let rock = layer(pixelWidth, paintRock),
               let lit = layer(pixelWidth, paintLit)
         else { return nil }
@@ -83,7 +83,7 @@ nonisolated enum RiskPeakPainter {
     }
 
     /// A bitmap in card space, origin top left.
-    private static func layer(_ pixelWidth: Int, _ draw: (CGContext) -> Void) -> CGImage? {
+    static func layer(_ pixelWidth: Int, _ draw: (CGContext) -> Void) -> CGImage? {
         let scale = Double(pixelWidth) / RiskMath.cardWidth
         let height = Int((RiskMath.cardHeight * scale).rounded(.up))
         guard let g = C2D.makeBitmap(pixelWidth, height) else { return nil }
@@ -92,11 +92,11 @@ nonisolated enum RiskPeakPainter {
         return g.makeImage()
     }
 
-    private static func gray(_ r: Double, _ g: Double, _ b: Double, _ a: Double) -> CGColor {
+    static func gray(_ r: Double, _ g: Double, _ b: Double, _ a: Double) -> CGColor {
         CGColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: a)
     }
 
-    private static func gradient(_ stops: [(Double, CGColor)]) -> CGGradient? {
+    static func gradient(_ stops: [(Double, CGColor)]) -> CGGradient? {
         CGGradient(
             colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
             colors: stops.map(\.1) as CFArray,
@@ -104,7 +104,7 @@ nonisolated enum RiskPeakPainter {
         )
     }
 
-    private static let extend: CGGradientDrawingOptions = [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+    static let extend: CGGradientDrawingOptions = [.drawsBeforeStartLocation, .drawsAfterEndLocation]
 
     /// The mountain's edge on one side (-1 left, 1 right), t from the apex (0) to the foot (1).
     private static func edge(_ side: Double, _ t: Double) -> CGPoint {
@@ -195,8 +195,8 @@ nonisolated enum RiskPeakPainter {
         dissolveFoot(g)
     }
 
-    /// Storm cloud, lit from behind the summit. 300 x 122 is plenty: it is soft, and drawn enlarged.
-    private static func storm() -> CGImage? {
+    /// Storm cloud, lit from (x, y). 300 x 122 is plenty: it is soft, and drawn enlarged.
+    static func storm(x lightX: Double, y lightY: Double, radius: Double, strength: Double) -> CGImage? {
         let w = 300, h = 122
         var px = [UInt8](repeating: 0, count: w * h * 4)
         for y in 0..<h {
@@ -209,9 +209,9 @@ nonisolated enum RiskPeakPainter {
                     amp *= 0.5
                     z *= 2.1
                 }
-                let dx = (fx * 4 - apexX) / 1.15, dy = fy * 4 - 170
-                let light = max(0, 1 - (dx * dx + dy * dy).squareRoot() / 520)
-                let v = RiskMath.clamp((f - 0.30) * 2.1) * light * light * 1.5
+                let dx = (fx * 4 - lightX) / 1.15, dy = fy * 4 - lightY
+                let light = max(0, 1 - (dx * dx + dy * dy).squareRoot() / radius)
+                let v = RiskMath.clamp((f - 0.30) * 2.1) * light * light * strength
                 let a = RiskMath.clamp(v) * RiskMath.smooth(330, 620, fx * 4)
                 let i = (y * w + x) * 4
                 px[i] = UInt8(215 * a)
@@ -257,7 +257,7 @@ enum RiskPeakArt {
     private static let coral = Theme.accent
 
     /// Sheet lightning: two quick swells, then more than six seconds of dark.
-    private static func flash(_ T: Double) -> Double {
+    static func flash(_ T: Double) -> Double {
         guard T >= 1.7 else { return 0 }
         let u = (T - 1.7).truncatingRemainder(dividingBy: 6.5)
         let first = (u - 0.12) / 0.07, second = (u - 0.42) / 0.16
@@ -346,13 +346,15 @@ enum RiskPeakArt {
         g.fill(Path(rect), with: .radialGradient(gradient, center: c, startRadius: r0, endRadius: r1))
     }
 
-    private static func mist(_ g: GraphicsContext, x: Double, y: Double, rx: Double, ry: Double) {
-        let fog = Color(red: 70 / 255, green: 70 / 255, blue: 75 / 255)
+    static func mist(
+        _ g: GraphicsContext, x: Double, y: Double, rx: Double, ry: Double,
+        fog: Color = Color(red: 70 / 255, green: 70 / 255, blue: 75 / 255), strength: Double = 0.5
+    ) {
         var layer = g
         layer.translateBy(x: x, y: y)
         layer.scaleBy(x: rx, y: ry)
         glow(layer, at: .zero, from: 0, to: 1, in: CGRect(x: -1, y: -1, width: 2, height: 2), [
-            (0, fog.opacity(0.5)), (0.55, fog.opacity(0.31)), (1, fog.opacity(0)),
+            (0, fog.opacity(strength)), (0.55, fog.opacity(strength * 0.62)), (1, fog.opacity(0)),
         ])
     }
 }
