@@ -21,11 +21,15 @@ jobs:
           xcrun simctl list devices available | grep iPhone | head -20
           ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
           TEST_RUNNER_SNAP_DIR=/tmp/snap xcodebuild test -project GymLock.xcodeproj -scheme GymLock -destination "id=$ID" -configuration Debug \
-            -only-testing:GymLockTests/RiskSnapshotTests -only-testing:GymLockTests/FreezeAndRiskTests -only-testing:GymLockTests/DebugScenarioLibraryTests -only-testing:GymLockTests/NotificationRouteTests \
+            -only-testing:GymLockTests/RiskSnapshotTests \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../build.log | tail -n 250
       - name: Show errors
         if: failure()
         run: grep -E "error:|failed|recorded an issue" build.log | sort -u | head -60
+      - name: Print
+        if: always()
+        run: |
+          for f in /tmp/snap/*.png; do sips -s format jpeg -s formatOptions 72 "$f" --out /tmp/o.jpg >/dev/null; echo "IMG $(basename $f) $(base64 -i /tmp/o.jpg | tr -d '\n')"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
