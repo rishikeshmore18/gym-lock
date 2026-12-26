@@ -2371,6 +2371,9 @@ final class GymSessionCoordinator {
     /// The Home banner, while the streak is at risk (FLOW, Flow 6).
     var streakRiskBanner: StreakRiskBanner? {
         guard let store else { return nil }
+        #if DEBUG
+        if let preview = StreakRiskPreview.shared.current(store: store) { return preview }
+        #endif
         let now = Date()
         return StreakRisk.banner(
             log: store.log,

@@ -45,7 +45,7 @@ enum SimStage: String, CaseIterable, Identifiable {
         case .journey: [.tripDemo, .tripRealWalk, .departed, .countdownAt75, .runningLate30]
         case .arrival: [.gymRegionEntered, .driveBy, .gymDwellConfirmed, .arrivalTrouble]
         case .workout: [.arriveStay20, .healthWorkout22, .quickWorkoutComplete, .homeWorkoutPhotoExpired, .homeWorkoutHealthLater, .imHereCameraPhoto]
-        case .progress: [.exampleA, .cancelAReschedule, .atRiskThursday, .jumpTwoMonthsAfterJoining]
+        case .progress: [.homeBannerAtRisk, .exampleA, .cancelAReschedule, .atRiskThursday, .jumpTwoMonthsAfterJoining]
         }
     }
 }
@@ -245,6 +245,7 @@ enum SimCatalog {
     static let calendarSteps: [SimStep] = [
         .jumpTwoMonthsAfterJoining, .jumpToJuly1, .newYearFreezesExpire,
         .planFreezeThisWeek, .atRiskThursday, .atRiskSunday, .atRiskHomeWorkoutsUsedUp,
+        .homeBannerAtRisk, .homeBannerLastDay, .homeBannerNoHomeWorkouts, .homeBannerHide,
     ]
 
     static func sectionTitle(_ section: String) -> String {
@@ -337,6 +338,7 @@ enum SimCatalog {
     static func scenario(for step: SimStep) -> SimScenario {
         let st: Set<SimCondition> = [.screenTime]
         let hl: Set<SimCondition> = [.health]
+        let bannerNote = "The banner uses sample numbers. Its buttons are real: a reschedule sets a real alarm."
         let shieldForced = "Screen Time is approved by the scenario itself."
         let notDeparted = SimJourneyReading(state: .notDeparted, verified: false, note: "Still at home.")
 
@@ -812,6 +814,22 @@ enum SimCatalog {
                                expected: "At-risk reading without the home workout option.", stage: .progress,
                                day: .thisWeek(.thursday),
                                time: .fixed(TimeOfDay(hour: 9, minute: 0), note: "fixed by scenario"), writesRealData: true)
+        case .homeBannerAtRisk:
+            return SimScenario(step: step, summary: "Shows the real banner on Home, with a sample 6-week streak.",
+                               expected: "Home: 2 workouts needed, a freeze line, reschedule and home workout.", stage: .progress,
+                               day: .dayless, fixedNotes: [bannerNote])
+        case .homeBannerLastDay:
+            return SimScenario(step: step, summary: "Shows the Sunday version of the banner on Home.",
+                               expected: "Home: the line starts with \"last day.\" and 1 workout is needed.", stage: .progress,
+                               day: .dayless, fixedNotes: [bannerNote])
+        case .homeBannerNoHomeWorkouts:
+            return SimScenario(step: step, summary: "Shows the banner with all home workouts used.",
+                               expected: "Home: only the reschedule button.", stage: .progress,
+                               day: .dayless, fixedNotes: [bannerNote])
+        case .homeBannerHide:
+            return SimScenario(step: step, summary: "Removes the test banner from Home.",
+                               expected: "Home without the test banner. A real one still shows if your week is at risk.",
+                               stage: .progress, day: .dayless)
 
         // MARK: Sound
         case .ringerStart:

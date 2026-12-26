@@ -139,6 +139,11 @@ extension GymSessionCoordinator {
         case atRiskThursday
         case atRiskSunday
         case atRiskHomeWorkoutsUsedUp
+        // The banner itself, on Home, on any day. A sample week in memory; no real data changes.
+        case homeBannerAtRisk
+        case homeBannerLastDay
+        case homeBannerNoHomeWorkouts
+        case homeBannerHide
 
         // Sound: the ringer and the fallback chain.
         case ringerStart
@@ -200,7 +205,8 @@ extension GymSessionCoordinator {
                  .cancelAReschedule, .skipOnSunday:
                 "skips"
             case .jumpTwoMonthsAfterJoining, .jumpToJuly1, .newYearFreezesExpire,
-                 .planFreezeThisWeek, .atRiskThursday, .atRiskSunday, .atRiskHomeWorkoutsUsedUp:
+                 .planFreezeThisWeek, .atRiskThursday, .atRiskSunday, .atRiskHomeWorkoutsUsedUp,
+                 .homeBannerAtRisk, .homeBannerLastDay, .homeBannerNoHomeWorkouts, .homeBannerHide:
                 "freezes and at risk"
             case .ringerStart, .ringerEscalated, .ringerStop,
                  .ringerCeiling, .customSongMissing, .customSongProtected:
@@ -308,6 +314,10 @@ extension GymSessionCoordinator {
             case .atRiskThursday: "at risk on Thursday"
             case .atRiskSunday: "at risk on Sunday"
             case .atRiskHomeWorkoutsUsedUp: "at risk, home workouts used up"
+            case .homeBannerAtRisk: "see the at-risk banner on Home"
+            case .homeBannerLastDay: "see the banner: last day (Sunday)"
+            case .homeBannerNoHomeWorkouts: "see the banner: no home workouts left"
+            case .homeBannerHide: "hide the test banner"
             case .ringerStart: "ringer: start"
             case .ringerEscalated: "ringer: jump to full volume"
             case .ringerStop: "ringer: stop"
@@ -363,7 +373,30 @@ extension GymSessionCoordinator {
         TripSimulation.shared.configure(gpsCase)
     }
 
+    /// Puts the at-risk banner on Home, or takes it off. True when `step` was one of those.
+    private func debugRunBannerPreview(_ step: DebugStep) -> Bool {
+        let sample: StreakRiskPreview.Sample?
+        switch step {
+        case .homeBannerAtRisk: sample = .twoNeeded
+        case .homeBannerLastDay: sample = .lastDay
+        case .homeBannerNoHomeWorkouts: sample = .homeWorkoutsUsedUp
+        case .homeBannerHide: sample = nil
+        default: return false
+        }
+        // Ends any session (the banner's buttons need none running) and asks for the Home tab.
+        endArrivalOnHome()
+        if let sample, let store = debugStore {
+            StreakRiskPreview.shared.show(sample, store: store)
+        }
+        return true
+    }
+
     func simulate(_ step: DebugStep) {
+        // Every test starts without a banner preview. The preview changes no settings, so it runs
+        // before the settings backup below.
+        StreakRiskPreview.shared.clear()
+        if debugRunBannerPreview(step) { return }
+
         // A test may move the alarm, the sleep schedule and the gym days to make "now" the right
         // moment. Keep a copy of the user's own settings first; they come back when the test
         // morning ends (debugRestorePlanIfNeeded, from endSession).
@@ -1300,6 +1333,9 @@ extension GymSessionCoordinator {
 
         case .atRiskHomeWorkoutsUsedUp:
             debugReportAtRisk(counted: [0], simulatedDay: 3, homeWorkoutsUsed: HomeWorkoutRules.monthlyLimit)
+
+        case .homeBannerAtRisk, .homeBannerLastDay, .homeBannerNoHomeWorkouts, .homeBannerHide:
+            break // Handled by debugRunBannerPreview, above.
 
         // MARK: Sound
 
