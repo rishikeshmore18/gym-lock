@@ -8,27 +8,28 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Xcode version
         run: xcodebuild -version
-      - name: Build GymLock (no signing)
+      - name: Test
         working-directory: ios-gymlock
         run: |
           set -o pipefail
-          xcodebuild build \
-            -project GymLock.xcodeproj \
-            -scheme GymLock \
-            -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            2>&1 | tee ../build.log | tail -n 200
+          mkdir -p /tmp/snap; chmod 777 /tmp/snap
+          xcrun simctl list devices available | grep iPhone | head -20
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          TEST_RUNNER_SNAP_DIR=/tmp/snap xcodebuild test -project GymLock.xcodeproj -scheme GymLock -destination "id=$ID" -configuration Debug \
+            -only-testing:GymLockTests/RiskSnapshotTests -only-testing:GymLockTests/FreezeAndRiskTests -only-testing:GymLockTests/DebugScenarioLibraryTests -only-testing:GymLockTests/NotificationRouteTests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../build.log | tail -n 250
       - name: Show errors
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -50
+        run: grep -E "error:|failed|recorded an issue" build.log | sort -u | head -60
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: build-log
-          path: build.log
+          name: snap
+          path: |
+            /tmp/snap
+            build.log
