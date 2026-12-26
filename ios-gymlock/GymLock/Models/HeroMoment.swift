@@ -277,6 +277,14 @@ final class HeroRotationStore {
         persistAmbient()
     }
 
+    #if DEBUG
+    /// The simulator replays the warning's haptic on every run.
+    func forgetRiskHaptics() {
+        ambient.hapticsPlayed.removeAll { $0.contains("|risk-") }
+        persistAmbient()
+    }
+    #endif
+
     // MARK: Month target
 
     func monthTarget(monthKey: String) -> Int? {

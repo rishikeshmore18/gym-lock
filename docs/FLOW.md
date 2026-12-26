@@ -622,6 +622,7 @@ Approved by Rishi for the Home hero card (Ridge and Matrix styles), its done flo
 4. **Long celebrations.** Done-flow and celebration durations may exceed 300 ms.
 5. **Week position.** First / middle / last session of the week, and the 5 or 7 taps of the finish, come from real sessions counted against the weekly goal (3 to 7), never from the weekday.
 6. The mission screens (Missions).
+7. **Streak at risk on Home (Rishi, 2026-12-26).** The Flow 6 banner is no longer a separate card. The hero card itself turns into the warning, with the same two buttons right below it. Its words are "2 workouts or lose 6 weeks" ("or lose a freeze" while one is held; "1 workout today" on Sunday). The notification and VoiceOver keep Flow 6's full sentence. A live card stays: a session, the gym, a counted day, the last 2 hours before a ring, the night, and a day already skipped or moved. The card is not shown when the week needs more workouts than it has days left. When no time is left today the button says "reschedule" (another free day), and a way out that can't be used is left out.
 
 ## Appendix A — Where This Lives in the Code
 

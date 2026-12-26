@@ -2368,13 +2368,15 @@ final class GymSessionCoordinator {
         return visits.openVisit(now: now, calendar: .current) != nil
     }
 
-    /// The Home banner, while the streak is at risk (FLOW, Flow 6).
-    var streakRiskBanner: StreakRiskBanner? {
+    /// The Home warning, while the streak is at risk (FLOW, Flow 6). Whether
+    /// the hero card gives way to it is `HeroMomentResolver.riskOnHome`.
+    var streakRiskBanner: StreakRiskBanner? { streakRiskBanner(now: Date()) }
+
+    func streakRiskBanner(now: Date) -> StreakRiskBanner? {
         guard let store else { return nil }
         #if DEBUG
         if let preview = StreakRiskPreview.shared.current(store: store) { return preview }
         #endif
-        let now = Date()
         return StreakRisk.banner(
             log: store.log,
             plan: store.plan,
@@ -2388,6 +2390,13 @@ final class GymSessionCoordinator {
             now: now,
             calendar: .current
         )
+    }
+
+    /// The ways out that can really be used at `now`, by the same planner the
+    /// reschedule picker uses.
+    func streakRiskActions(for risk: StreakRiskBanner, now: Date) -> StreakRiskActions {
+        let choices = store.map { ReschedulePlanner.choices(plan: $0.plan, day: now, now: now, calendar: .current) } ?? []
+        return StreakRiskActions(risk: risk, choices: choices)
     }
 
     /// "reschedule for today": the skip screen for today, straight on the

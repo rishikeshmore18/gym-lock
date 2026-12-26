@@ -2,7 +2,7 @@
 import Foundation
 import Observation
 
-/// Shows the real streak-at-risk banner on Home on any day of the week, for the Day Flow
+/// Shows the real streak-at-risk card on Home on any day of the week, for the Day Flow
 /// Simulator.
 ///
 /// The real rule (`StreakRisk.banner`) runs on a sample week held in memory. Nothing is written
@@ -61,6 +61,8 @@ final class StreakRiskPreview {
     }
 
     private var banner: StreakRiskBanner?
+    /// Counts the runs, so the card starts over (and taps again) each time a test is run.
+    private(set) var runs = 0
     /// The user's real records when the preview started. A change means they made a choice.
     private var startLog = MomentumLog.empty
     private var startReschedules: Set<UUID> = []
@@ -71,6 +73,8 @@ final class StreakRiskPreview {
         startLog = store.log
         startReschedules = Self.reschedules(in: store.plan)
         banner = sample.banner()
+        runs += 1
+        HeroRotationStore.shared.forgetRiskHaptics()
     }
 
     func clear() {

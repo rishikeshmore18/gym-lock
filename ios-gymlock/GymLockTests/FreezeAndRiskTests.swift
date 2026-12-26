@@ -497,6 +497,82 @@ struct FreezeAndRiskTests {
         }
     }
 
+    // MARK: - The warning card on Home
+
+    @Test func theCardSaysHowManyAndWhatIsLost() {
+        let thursday = date(2026, 9, 24, 9)
+        let two = banner(workouts([0]), at: thursday)
+        #expect(two?.needed == 2)
+        #expect(two?.cardNoun == "workouts")
+        #expect(two?.cardLoss == "6 weeks")
+        // A held freeze is what the week costs; the streak itself survives.
+        #expect(banner(workouts([0]), at: thursday, freezes: 1)?.cardLoss == "a freeze")
+        #expect(banner(workouts([0]), at: thursday, streak: 1)?.cardLoss == "1 week")
+
+        let sunday = banner(workouts([0, 2]), at: date(2026, 9, 27, 9))
+        #expect(sunday?.needed == 1)
+        #expect(sunday?.cardNoun == "workout today")
+    }
+
+    @Test func theCardNeverAsksForMoreThanTheDaysLeft() {
+        // Two needed: Saturday and Sunday still do it, Sunday alone does not.
+        #expect(banner(workouts([0]), at: date(2026, 9, 26, 9))?.isReachable == true)
+        #expect(banner(workouts([0]), at: date(2026, 9, 27, 9))?.isReachable == false)
+        // Saturday already counted, so only Sunday is left for the two of a 4-day goal.
+        let four = plan(days: [.monday, .tuesday, .thursday, .friday])
+        #expect(banner(workouts([0, 5]), plan: four, at: date(2026, 9, 26, 20), goal: 4)?.isReachable == false)
+        #expect(StreakRisk.daysLeft(log: workouts([0]), at: date(2026, 9, 21, 9), calendar: calendar) == 6)
+        #expect(StreakRisk.daysLeft(log: workouts([]), at: date(2026, 9, 21, 9), calendar: calendar) == 7)
+        #expect(StreakRisk.daysLeft(log: workouts([]), at: date(2026, 9, 27, 23, 59), calendar: calendar) == 1)
+    }
+
+    @Test func onlyWaysOutThatWorkAreOffered() throws {
+        let risk = try #require(banner(workouts([0]), at: date(2026, 9, 24, 9)))
+        let today = ReschedulePlanner.Choice(day: date(2026, 9, 24), label: "later today", isLaterToday: true)
+        let saturday = ReschedulePlanner.Choice(day: date(2026, 9, 26), label: "Sat", isLaterToday: false)
+        #expect(StreakRiskActions(risk: risk, choices: [today, saturday]).rescheduleLabel == StreakRiskBanner.rescheduleLabel)
+        // Too late today, another day is free: it must not promise today.
+        #expect(StreakRiskActions(risk: risk, choices: [saturday]).rescheduleLabel == "reschedule")
+        #expect(StreakRiskActions(risk: risk, choices: []).rescheduleLabel == nil)
+        #expect(!StreakRiskActions(risk: risk, choices: []).isEmpty)
+
+        let used = [date(2026, 9, 2, 18), date(2026, 9, 9, 18), date(2026, 9, 16, 18)]
+        let capped = try #require(banner(workouts([0], homeOn: used), at: date(2026, 9, 24, 9)))
+        #expect(StreakRiskActions(risk: capped, choices: []).isEmpty)
+    }
+
+    @Test func liveMomentsKeepTheirCard() {
+        func facts(_ change: (inout HeroDayFacts) -> Void = { _ in }) -> HeroDayFacts {
+            var f = HeroDayFacts(now: date(2026, 9, 24, 14), displayDay: date(2026, 9, 24), dayKey: "2026-09-24", weekday: 3, hour: 14)
+            f.countedDays = [date(2026, 9, 21)]
+            change(&f)
+            return f
+        }
+        func yields(_ f: HeroDayFacts) -> Bool { HeroMomentResolver.yieldsToRisk(f, cal: calendar) }
+
+        #expect(yields(facts()))
+        #expect(yields(facts { $0.setupDone = [false, true, true] }))
+        #expect(!yields(facts { $0.sessionState = .alarmFired }))
+        #expect(!yields(facts { $0.sessionState = .departed }))
+        #expect(!yields(facts { $0.visitArrivedAt = $0.now }))
+        #expect(!yields(facts { $0.todayCounts = true }))
+        #expect(!yields(facts { $0.windDownActive = true }))
+        #expect(!yields(facts { $0.nextRing = $0.now.addingTimeInterval(3600) }))
+        #expect(yields(facts { $0.nextRing = $0.now.addingTimeInterval(5 * 3600) }))
+        // A day they already skipped or moved keeps the card that says so.
+        #expect(!yields(facts { $0.todayKind = .skipped }))
+        #expect(!yields(facts { $0.todayKind = .rescheduled }))
+    }
+
+    @Test func theDotTableIsTheSameEverywhere() {
+        // Fixed table, no device input: the counts pin the picture.
+        #expect(RiskToneField.sign.count > 700)
+        #expect(RiskToneField.sign.allSatisfy { $0.r <= 4.06 && $0.x < 996 && $0.y < 484 })
+        #expect(RiskToneField.sign.count + RiskToneField.field.count < 3600)
+        #expect(RiskPeakPainter.paint(pixelWidth: 400) != nil)
+        #expect(RiskToneLayers.paint(pixelWidth: 400) != nil)
+    }
+
     @Test func noNewCopyUsesAnEmDash() {
         let lines = [
             FreezeCalendar.earnedLine, FreezeCalendar.secondEarnedLine,

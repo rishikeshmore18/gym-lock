@@ -6,9 +6,14 @@ import SwiftUI
 /// default, Matrix in Profile > Preferences > Card style), and owns the card's side of the done flow:
 /// it reports its frame so the flow can collapse into it, holds the pre-verified state until the
 /// collapse is 70% home, and replays today's flow when the verified card is tapped.
+///
+/// While the streak is at risk the card turns into the warning and the two ways out appear under it
+/// (FLOW, Flow 6). Both ask `HeroMomentResolver.riskOnHome` on the same minute, so they always agree.
 struct DynamicHeroCard: View {
     let store: AppStore
     let coordinator: GymSessionCoordinator
+    /// Home is the tab on screen and the launch cover is gone.
+    var isVisible = true
 
     @AppStorage(HeroCardStyle.storageKey) private var styleRaw = HeroCardStyle.ridge.rawValue
     @State private var rowWidth: CGFloat = 0
@@ -22,26 +27,68 @@ struct DynamicHeroCard: View {
         // proportion needs, and `.fit` then shrank the width too, leaving it narrower than the row.
         let w = min(rowWidth, HeroMetrics.maxWidth)
         let h = w / MatrixCardGeometry.aspect
+        VStack(spacing: 0) {
+            card(width: w, height: h)
+            TimelineView(.everyMinute) { tl in
+                if let risk = HeroMomentResolver.riskOnHome(store: store, coordinator: coordinator, now: tl.date) {
+                    let actions = coordinator.streakRiskActions(for: risk, now: tl.date)
+                    if !actions.isEmpty {
+                        StreakRiskActionRow(
+                            actions: actions,
+                            onReschedule: { coordinator.rescheduleForTodayFromBanner() },
+                            onHomeWorkout: { coordinator.homeWorkoutFromBanner() }
+                        )
+                        .frame(maxWidth: HeroMetrics.maxWidth)
+                        .padding(.top, 10)
+                    }
+                }
+            }
+        }
+    }
+
+    private func card(width w: CGFloat, height h: CGFloat) -> some View {
         Color.clear
             .frame(maxWidth: .infinity)
             .frame(height: h)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
             .overlay {
                 TimelineView(.everyMinute) { tl in
-                    let resolved = resolve(tl.date)
-                    DynamicHeroFace(
-                        state: resolved.state,
-                        style: style,
-                        isHeldBeforeFlow: resolved.held,
-                        canReplay: !resolved.held && Self.verifiedMoments.contains(resolved.state.moment) && queue.canReplay(now: tl.date),
-                        onReplay: { queue.replay(store: store, coordinator: coordinator, style: style) }
-                    )
+                    if let risk = HeroMomentResolver.riskOnHome(store: store, coordinator: coordinator, now: tl.date) {
+                        StreakRiskCard(risk: risk, style: style, dayKey: Self.dayKey(tl.date), isVisible: canBeSeen)
+                            .id(riskID)
+                            .transition(.opacity)
+                    } else {
+                        let resolved = resolve(tl.date)
+                        DynamicHeroFace(
+                            state: resolved.state,
+                            style: style,
+                            isHeldBeforeFlow: resolved.held,
+                            canReplay: !resolved.held && Self.verifiedMoments.contains(resolved.state.moment) && queue.canReplay(now: tl.date),
+                            onReplay: { queue.replay(store: store, coordinator: coordinator, style: style) }
+                        )
+                    }
                 }
                 .frame(width: w, height: h)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                     queue.cardFrame = frame
                 }
             }
+    }
+
+    /// Not behind a morning screen that Home sits under, nor behind the frame folding into the card.
+    private var canBeSeen: Bool { isVisible && !coordinator.isSessionLive && HomeLanding.shared.snapshot == nil }
+
+    private var riskID: String {
+        #if DEBUG
+        return "\(style.rawValue)-\(StreakRiskPreview.shared.runs)"
+        #else
+        return style.rawValue
+        #endif
+    }
+
+    private static func dayKey(_ now: Date) -> String {
+        let cal = HeroMomentResolver.displayCalendar()
+        return ThemeRotation.key(ThemeRotation.displayDay(now, cal), cal)
     }
 
     static let verifiedMoments: Set<MatrixMoment> = [.verified, .halfway, .automatic]

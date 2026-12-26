@@ -11,7 +11,8 @@
 //
 //  Design:
 //    - HeroHapticPlayer: owns one generator per kind, prepares them ahead, rate-limits, and maps
-//      light / medium / heavy -> UIImpactFeedbackGenerator, success -> UINotificationFeedbackGenerator.
+//      light / medium / heavy -> UIImpactFeedbackGenerator, success and warning (the streak-at-risk
+//      card only) -> UINotificationFeedbackGenerator.
 //    - HeroHapticScheduler: a cue list on one timeline. `tick(T)` is called once per drawn frame.
 //      It fires cues crossed since the last tick, prepares cues coming within `lookahead`, never
 //      replays stale cues (after a pause, a warm-up or a jump forward), and collapses several cues
@@ -30,7 +31,7 @@ import CoreHaptics
 // MARK: - Cue types (shared with MatrixScene.swift and the Ridge port)
 
 public nonisolated enum HapticKind: String, Sendable, CaseIterable {
-    case light, medium, heavy, success
+    case light, medium, heavy, success, warning
 
     /// Order used when several cues land in one frame: the strongest wins.
     var rank: Int {
@@ -38,7 +39,7 @@ public nonisolated enum HapticKind: String, Sendable, CaseIterable {
         case .light: return 0
         case .medium: return 1
         case .heavy: return 2
-        case .success: return 3
+        case .success, .warning: return 3
         }
     }
 }
@@ -102,7 +103,7 @@ public final class HeroHapticPlayer {
         case .light: light.prepare()
         case .medium: medium.prepare()
         case .heavy: heavy.prepare()
-        case .success: notify.prepare()
+        case .success, .warning: notify.prepare()
         }
     }
 
@@ -111,8 +112,8 @@ public final class HeroHapticPlayer {
     public func play(_ kind: HapticKind, source: ObjectIdentifier? = nil, now: CFTimeInterval = CACurrentMediaTime()) {
         guard isOpen, supportsHaptics else { return }
         let otherSource = source == nil || source != lastSource
-        if lastFire >= 0, now - lastFire < (otherSource ? minInterval : 0.03), kind.rank <= lastRank, kind != .success { return }
-        let strong = kind == .heavy || kind == .success
+        if lastFire >= 0, now - lastFire < (otherSource ? minInterval : 0.03), kind.rank <= lastRank, kind != .success, kind != .warning { return }
+        let strong = kind.rank >= HapticKind.heavy.rank
         if strong, lastStrongFire >= 0, now - lastStrongFire < strongInterval, source == nil || source != lastStrongSource { return }
         lastFire = now
         lastRank = kind.rank
@@ -126,6 +127,7 @@ public final class HeroHapticPlayer {
         case .medium: medium.impactOccurred()
         case .heavy: heavy.impactOccurred()
         case .success: notify.notificationOccurred(.success)
+        case .warning: notify.notificationOccurred(.warning)
         }
     }
 }
