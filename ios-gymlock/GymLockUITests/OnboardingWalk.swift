@@ -82,7 +82,7 @@ final class OnboardingWalk: XCTestCase {
             if !acted {
                 if app.buttons["Finish setup"].exists { break }
                 if app.staticTexts["Health Access"].exists || app.navigationBars["Health Access"].exists || app.otherElements["Health Access"].exists {
-                    if app.buttons["Don’t Allow"].exists { app.buttons["Don’t Allow"].tap() } else { at(0.5, app.frame.height < 700 ? 0.875 : 0.91).tap() }
+                    if app.buttons["OK"].exists { app.buttons["OK"].tap() } else if app.buttons["Don’t Allow"].exists { app.buttons["Don’t Allow"].tap() } else { at(0.5, app.frame.height < 700 ? 0.875 : 0.91).tap() }
                     wait(1.5); shot("health"); continue
                 }
                 if app.buttons["Continue"].isHittable { app.buttons["Continue"].tap() }
@@ -102,7 +102,7 @@ final class OnboardingWalk: XCTestCase {
             if !acted {
                 if app.buttons["Finish setup"].exists { break }
                 if app.staticTexts["Health Access"].exists || app.navigationBars["Health Access"].exists || app.otherElements["Health Access"].exists {
-                    if app.buttons["Don’t Allow"].exists { app.buttons["Don’t Allow"].tap() } else { at(0.5, app.frame.height < 700 ? 0.875 : 0.91).tap() }
+                    if app.buttons["OK"].exists { app.buttons["OK"].tap() } else if app.buttons["Don’t Allow"].exists { app.buttons["Don’t Allow"].tap() } else { at(0.5, app.frame.height < 700 ? 0.875 : 0.91).tap() }
                     wait(1.5); shot("health"); continue
                 }
                 if app.buttons["Continue"].isHittable { app.buttons["Continue"].tap() }
