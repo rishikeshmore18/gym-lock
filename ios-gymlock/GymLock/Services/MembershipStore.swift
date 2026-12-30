@@ -27,9 +27,36 @@ final class MembershipStore {
     private(set) var yearly: Product?
     private(set) var offer: Product?
     private(set) var isBusy = false
-    private(set) var isEntitled = false
+    /// They have a plan. Starts as it was when the app last looked, so someone
+    /// who pays never sees the locked Home while the App Store answers.
+    private(set) var isEntitled: Bool
+    /// The App Store has answered at least once on this phone.
+    private(set) var isKnown: Bool
+    /// They went to Home without a plan, so iPhone was never asked for
+    /// anything. The setup page comes once they have one.
+    var needsSetup: Bool { didSet { defaults.set(needsSetup, forKey: Key.needsSetup) } }
+
+    /// Home can be seen but not used: every touch opens the price page.
+    var isLocked: Bool { !isEntitled && (isKnown || needsSetup) }
+    /// The app may ring, lock and remind.
+    var isOpen: Bool { !isLocked && !needsSetup }
 
     @ObservationIgnored private var updates: Task<Void, Never>?
+    @ObservationIgnored private let defaults: UserDefaults
+
+    private enum Key {
+        static let last = "gymlock.membership.last"
+        static let needsSetup = "gymlock.membership.needsSetup"
+        static let testPass = "gymlock.membership.testPass"
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let last = defaults.object(forKey: Key.last) as? Bool
+        isEntitled = last ?? false
+        isKnown = last != nil
+        needsSetup = defaults.bool(forKey: Key.needsSetup)
+    }
 
     /// Listens for purchases finished outside this screen: Ask to Buy, a
     /// renewal, a purchase on another device.
@@ -67,7 +94,7 @@ final class MembershipStore {
             switch try await product.purchase() {
             case let .success(.verified(transaction)):
                 await transaction.finish()
-                isEntitled = true
+                settle(true)
                 return .bought
             case .success(.unverified):
                 return .failed
@@ -100,7 +127,27 @@ final class MembershipStore {
             guard case let .verified(transaction) = result, transaction.revocationDate == nil else { continue }
             if Self.allIDs.contains(transaction.productID) { found = true }
         }
-        isEntitled = found
+        // Nobody loses a year they paid for because one list came back empty:
+        // their last purchase is asked for its own end date too.
+        if !found, isEntitled { found = await hasTimeLeft() }
+        settle(found || hasTestPass)
+    }
+
+    private func hasTimeLeft() async -> Bool {
+        for id in Self.allIDs {
+            guard case let .verified(transaction)? = await Transaction.latest(for: id),
+                  transaction.revocationDate == nil, !transaction.isUpgraded,
+                  let end = transaction.expirationDate, end > Date()
+            else { continue }
+            return true
+        }
+        return false
+    }
+
+    private func settle(_ found: Bool) {
+        defaults.set(found, forKey: Key.last)
+        if isEntitled != found { isEntitled = found }
+        if !isKnown { isKnown = true }
     }
 
     // MARK: Price text
@@ -124,6 +171,22 @@ final class MembershipStore {
         return Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") != nil
         #endif
     }()
+
+    private var hasTestPass: Bool { Self.isTestBuild && defaults.bool(forKey: Key.testPass) }
+
+    /// Counts as paid from here on, in a test build only.
+    func unlockForTesting() {
+        guard Self.isTestBuild else { return }
+        defaults.set(true, forKey: Key.testPass)
+        settle(true)
+    }
+
+    /// The app starts over. A real purchase is found again by itself.
+    func startOver() {
+        defaults.removeObject(forKey: Key.testPass)
+        needsSetup = false
+        Task { await refreshEntitlement() }
+    }
 }
 
 /// The lower price is shown once in a lifetime, not once per install, so the

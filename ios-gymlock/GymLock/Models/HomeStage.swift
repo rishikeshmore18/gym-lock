@@ -395,12 +395,12 @@ enum HomeCardDeriver {
                 // would promise a lock the shield cannot apply — which is how
                 // the hero ended up announcing a commitment while the
                 // Protection card still said "choose apps in setup".
-                isDone: store.hasConfiguredBlockedApps && coordinator.shield.selectionCount > 0
+                isDone: store.hasConfiguredBlockedApps && coordinator.shield.selectionCount > 0 && !coordinator.isPaused
             ),
             ChecklistItem(
                 id: "alarm",
                 label: "Alarm ready",
-                isDone: store.plan.hasBeenReviewed && !store.plan.enabledSlots.isEmpty
+                isDone: store.plan.hasBeenReviewed && !store.plan.enabledSlots.isEmpty && !coordinator.isPaused
             ),
             ChecklistItem(
                 id: "gym",

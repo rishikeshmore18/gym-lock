@@ -57,6 +57,8 @@ struct GymLockApp: App {
         }
     }
 
+    private var membership: MembershipStore { .shared }
+
     private var app: some View {
             ContentView()
                 .environment(store)
@@ -65,12 +67,21 @@ struct GymLockApp: App {
                 .environment(photos)
                 .task {
                     coordinator.attach(photos: photos)
+                    // What was known last time decides before anything can
+                    // ring or lock; the App Store's answer follows.
+                    coordinator.setMembership(isOpen: membership.isOpen)
                     coordinator.attach(to: store)
+                    membership.start()
                     guard !coordinator.isSettingUp else { return }
                     await coordinator.syncAlarms()
                 }
+                .onChange(of: membership.isOpen) { _, isOpen in
+                    coordinator.setMembership(isOpen: isOpen)
+                }
                 .onChange(of: scenePhase) { _, phase in
                     guard phase == .active else { return }
+                    // A plan that ended while the app was away.
+                    Task { await membership.refreshEntitlement() }
 
                     // Everything that has to recover from time passing while the
                     // app was not running happens here: the shield failsafe, the

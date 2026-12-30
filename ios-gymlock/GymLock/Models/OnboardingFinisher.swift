@@ -70,3 +70,22 @@ enum OnboardingFinisher {
         }
     }
 }
+
+extension OnboardingAnswers {
+    /// The plan they already have, read back for the pages over Home.
+    init(plan store: AppStore) {
+        self.init()
+        let rhythm = store.plan.rhythm
+        name = store.userName
+        days = store.schedule.trainingDays
+        bed = rhythm.bedtime.minutesFromMidnight
+        wake = rhythm.wakeTime.minutesFromMidnight
+        gym = rhythm.gymByTime.minutesFromMidnight
+        session = rhythm.gymSessionMinutes
+        reason = store.profile.reasonToGo ?? ""
+        why = store.profile.why
+        life = store.profile.life
+        hasPlacedGym = true
+        hasTriedLock = true
+    }
+}

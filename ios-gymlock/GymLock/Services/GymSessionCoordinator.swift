@@ -190,6 +190,54 @@ final class GymSessionCoordinator {
     /// it, so none of its alarms, locks, screens or notices may happen yet.
     var isSettingUp: Bool { store?.stage == .onboarding }
 
+    /// False while they have no plan, or have one and are not set up yet.
+    private(set) var isMembershipOpen = true
+
+    /// Nothing rings, locks or reminds without a plan. A morning that is
+    /// already running is finished first, so nobody is left in the middle of
+    /// one with locked apps.
+    var isPaused: Bool { !isMembershipOpen && !(isSessionLive && session?.isMakeUpOffer != true) }
+
+    func setMembership(isOpen: Bool) {
+        guard isOpen != isMembershipOpen else { return }
+        isMembershipOpen = isOpen
+        guard store != nil, !isSettingUp else { return }
+        if isOpen { resumePlan() } else { pausePlan() }
+    }
+
+    /// Gives every app back and takes every alarm and notice away. The plan
+    /// itself stays exactly as they made it.
+    func pausePlan() {
+        guard isPaused else { return }
+        AlarmHandoff.clear(defaults: defaults)
+        ringer.stop()
+        arrival.disarm()
+        windDown.stop(shield: shield)
+        if shield.isShielded { shield.release() }
+        shield.stopNightActivities()
+        streakNoticeTask?.cancel()
+        freezeNoticeSignature = nil
+        lastPausedUntil = nil
+        Task { [alarms, notifier] in
+            await alarms.cancelAll()
+            await notifier.cancelWindDownStart()
+            await notifier.cancelStreakAtRisk()
+            await notifier.replaceFreezeNotices([])
+            await notifier.cancelSessionNotifications()
+            // They subscribed while this ran.
+            if !isPaused { await syncAlarms() }
+        }
+    }
+
+    /// The plan counts again from now. The days without it are not missed days.
+    private func resumePlan() {
+        beginPlan()
+        armArrivalIfPossible()
+        reconcileWindDown()
+        store?.refreshStreak()
+        Task { await syncAlarms() }
+    }
+
     func attach(to store: AppStore) {
         self.store = store
 
@@ -211,6 +259,10 @@ final class GymSessionCoordinator {
         observeHandoffNotifications()
 
         guard !isSettingUp else { return }
+        guard !isPaused else {
+            pausePlan()
+            return
+        }
         // A cold launch from an alarm tap has no scene-phase change to wait
         // for: the app is already active by the time this runs.
         resumeSessionIfDue()
@@ -282,7 +334,7 @@ final class GymSessionCoordinator {
     /// the gym only counts when the app saw them come in.
     @discardableResult
     func recordUnscheduledVisit(fromStateCheck: Bool, at arrivedAt: Date = Date()) -> GymVisit? {
-        guard let store else { return nil }
+        guard let store, !isPaused else { return nil }
         if let current = session, current.state.isLive, current.isMakeUpOffer != true { return nil }
         guard visits.openVisit(now: arrivedAt, calendar: .current) == nil else { return nil }
 
@@ -447,7 +499,7 @@ final class GymSessionCoordinator {
         // "5 more min" and puts the phone down could come back to a screen
         // still promising an alarm that already passed.
         resolveElapsedSnooze()
-        guard !isSettingUp else { return }
+        guard !isSettingUp, !isPaused else { return }
         // Door three: the user ignored the alarm and simply opened the app.
         resumeSessionIfDue()
         // Door four, in effect: the evening lock catches up with the clock.
@@ -470,6 +522,10 @@ final class GymSessionCoordinator {
     /// begun.
     func resumeSessionIfDue(at now: Date = Date()) {
         guard let store else { return }
+        guard !isPaused else {
+            AlarmHandoff.clear(defaults: defaults)
+            return
+        }
 
         // A week frozen ahead of time: nothing rings or locks until Monday
         // (FLOW, Flow 5). A stray note from an alarm that rang before the
@@ -600,6 +656,10 @@ final class GymSessionCoordinator {
         // Nothing may lock on it, and its notification would ask for
         // permission before anyone said what it is for.
         guard let store, store.stage != .onboarding else { return }
+        guard !isPaused else {
+            windDown.stop(shield: shield)
+            return
+        }
         // A bedtime changed yesterday takes over once last night is done.
         store.applyDuePendingBedtime(now: now)
         shield.syncNightActivities(plan: store.plan, now: now)
@@ -789,6 +849,10 @@ final class GymSessionCoordinator {
     /// and re-running this on every launch converges rather than accumulating.
     func syncAlarms() async {
         guard let store else { return }
+        guard !isPaused else {
+            await alarms.cancelAll()
+            return
+        }
         let plan = store.plan
         let profile = store.profile
 
@@ -841,6 +905,8 @@ final class GymSessionCoordinator {
         ).save()
 
         await alarms.replaceAll(with: requests)
+        // The plan ended while the alarms were being set.
+        if isPaused { await alarms.cancelAll() }
     }
 
     private static func alarmTitle(for kind: AlarmKind) -> String {
@@ -901,7 +967,7 @@ final class GymSessionCoordinator {
     /// termination and reboot, and that persistence is exactly what lets arrival
     /// be noticed without the user opening anything.
     func armArrivalIfPossible() {
-        guard let gym = store?.primaryGym else { return }
+        guard !isPaused, let gym = store?.primaryGym else { return }
         arrival.refreshAvailability()
         guard arrival.canDetectArrival else { return }
         arrival.arm(for: gym)
@@ -1223,7 +1289,7 @@ final class GymSessionCoordinator {
     /// Called when an alarm fires, or when the user opens the app during a
     /// window that has already begun.
     func beginSession(for slot: AlarmSlot?, at date: Date = Date(), startsRinger: Bool = true) {
-        guard let store else { return }
+        guard let store, !isPaused else { return }
 
         let calendar = Calendar.current
         let day = calendar.startOfDay(for: date)
@@ -1665,7 +1731,7 @@ final class GymSessionCoordinator {
     /// after" open the skip screen for their day; the workout-done line lands
     /// on Progress. None of them ever starts a session.
     func openPendingSkipScreenIfNeeded() {
-        guard let store, let entry = store.pendingNotificationRoute else { return }
+        guard !isPaused, let store, let entry = store.pendingNotificationRoute else { return }
         switch entry.route {
         case let .workoutDone(day):
             _ = store.takePendingNotificationRoute()
@@ -1711,7 +1777,7 @@ final class GymSessionCoordinator {
     /// first such gym day this week.
     @discardableResult
     func offerMissedGymDayIfNeeded(now: Date = Date()) -> Date? {
-        guard let store, !isSessionLive,
+        guard let store, !isSessionLive, !isPaused,
               store.stage == .home, store.plan.hasBeenReviewed
         else { return nil }
         // Nothing rang on a frozen week, and nothing was meant to.
@@ -2327,7 +2393,7 @@ final class GymSessionCoordinator {
     /// The app can't run at 10:00 to check, so the next at-risk notice is
     /// predicted now and withdrawn the moment the week is safe.
     func streakDidRefresh(now: Date = Date()) {
-        guard let store else { return }
+        guard let store, !isPaused else { return }
 
         // Only once alarms have been pushed at least once; the launch sync
         // does the first push.
@@ -2503,6 +2569,8 @@ final class GymSessionCoordinator {
         // The geofence stays armed for the next morning; only the per-session
         // callbacks are torn down.
         armArrivalIfPossible()
+        // The plan ended during this morning. Now it stops.
+        if !isMembershipOpen { pausePlan() }
 
         guard !keepingReminders else { return }
         Task { [notifier] in await notifier.cancelSessionNotifications() }

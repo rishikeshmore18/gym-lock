@@ -489,6 +489,7 @@ final class AppStore {
         refreshStreak()
         OnboardingDraft.clear(defaults)
         stage = .onboarding
+        if defaults === UserDefaults.standard { MembershipStore.shared.startOver() }
     }
 
     #if DEBUG

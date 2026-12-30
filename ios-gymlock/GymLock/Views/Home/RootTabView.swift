@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// The top-level navigation shell.
@@ -12,6 +13,7 @@ struct RootTabView: View {
     @Environment(GymSessionCoordinator.self) private var coordinator
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
 
     @State private var selection: RootTab = .home
     @State private var intro = StreakIntroController()
@@ -27,6 +29,7 @@ struct RootTabView: View {
     @State private var tabRequestCount = 0
     /// The done flow or a standalone rank-up, waiting out its delay (spec §4.1).
     @State private var celebrationTask: Task<Void, Never>?
+    @State private var ratingTask: Task<Void, Never>?
     /// A notification tap is bringing the flow up: 300 ms, then the spotlight after the collapse.
     @State private var isFlowFromNotification = false
     @AppStorage(HeroCardStyle.storageKey) private var cardStyleRaw = HeroCardStyle.ridge.rawValue
@@ -253,7 +256,11 @@ struct RootTabView: View {
             && !isAskingForWakeTime
             && !spotlight.isActive
             && !intro.isMounted
+            && !isLocked
     }
+
+    /// No plan: Home is there to look at, and asks and celebrates nothing.
+    private var isLocked: Bool { MembershipStore.shared.isLocked }
 
     /// Anything over the hero: the flow, a rank-up, a sheet, the setup, the streak card.
     private var isHeroCovered: Bool {
@@ -314,6 +321,30 @@ struct RootTabView: View {
         } else {
             intro.resume(streak: store.streak, reduceMotion: reduceMotion, isHomeVisible: isHomeVisible)
         }
+        askForRatingIfDue()
+    }
+
+    /// Apple's rating pop-up, once the celebration is over and Home is calm.
+    /// If something else is on screen it waits a little, then for the next
+    /// workout. It never comes over a celebration.
+    private func askForRatingIfDue() {
+        let ask = RatingAsk()
+        func isDue() -> Bool {
+            ask.isDue(workoutDays: store.log.outcomes.filter(\.counts).map { $0.countingDay(calendar: .current) })
+        }
+        guard isDue() else { return }
+        ratingTask?.cancel()
+        ratingTask = Task { @MainActor in
+            for _ in 0..<15 {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
+                guard isCelebrationGateOpen, !queue.isCelebrating, !queue.hasPendingFlow, queue.standalone == nil else { continue }
+                guard isDue() else { return }
+                ask.markAsked()
+                requestReview()
+                return
+            }
+        }
     }
 
     /// Home is on screen and not behind the launch cover.
@@ -337,7 +368,7 @@ struct RootTabView: View {
     /// The setup flow, or the two questions for existing users. Held until the
     /// launch cover lifts, so nothing slides up over the logo.
     private func presentLaunchPrompts() {
-        guard !launchCover.isHoldingApp else { return }
+        guard !launchCover.isHoldingApp, !isLocked else { return }
         guard !store.plan.hasBeenReviewed else {
             askForWakeTimeIfNeeded()
             askToAddGymDayIfNeeded()
@@ -351,7 +382,7 @@ struct RootTabView: View {
     /// Existing users with 1 or 2 gym days are asked on every open until
     /// they have 3. Never on top of the setup flow or a live morning.
     private func askToAddGymDayIfNeeded() {
-        guard store.shouldAskToAddGymDay, !isRunningSetup, !coordinator.isSessionLive,
+        guard !isLocked, store.shouldAskToAddGymDay, !isRunningSetup, !coordinator.isSessionLive,
               !isAskingForWakeTime, !launchCover.isHoldingApp
         else { return }
         isAskingToAddGymDay = true
@@ -361,7 +392,7 @@ struct RootTabView: View {
     /// "when do you wake up?" on every open until they answer. Asked before
     /// the add-a-day sheet, so only one sheet is ever up.
     private func askForWakeTimeIfNeeded() {
-        guard store.shouldAskForWakeTime, !isRunningSetup, !coordinator.isSessionLive,
+        guard !isLocked, store.shouldAskForWakeTime, !isRunningSetup, !coordinator.isSessionLive,
               !isAskingToAddGymDay, !launchCover.isHoldingApp
         else { return }
         isAskingForWakeTime = true

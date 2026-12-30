@@ -539,9 +539,10 @@ enum HeroMomentResolver {
         }
 
         // Setup, lock, night
+        // Without a membership nothing rings or locks, so neither is ready.
         f.setupDone = [
-            store.hasConfiguredBlockedApps && coordinator.shield.selectionCount > 0,
-            plan.hasBeenReviewed && !plan.enabledSlots.isEmpty,
+            store.hasConfiguredBlockedApps && coordinator.shield.selectionCount > 0 && !coordinator.isPaused,
+            plan.hasBeenReviewed && !plan.enabledSlots.isEmpty && !coordinator.isPaused,
             store.isAutomaticArrivalReady,
         ]
         f.isPreArmed = store.streak.isLiveWeekPreArmed
