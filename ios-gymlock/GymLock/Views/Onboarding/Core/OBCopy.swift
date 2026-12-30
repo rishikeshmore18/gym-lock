@@ -135,7 +135,10 @@ extension OnboardingAnswers {
     var barrierText: String { barrier?.title(life: life) ?? "" }
 
     /// "7:15 AM", in the user's own clock style.
-    static func clock(_ minutes: Int) -> String { time(minutes).displayString }
+    static func clock(_ minutes: Int) -> String {
+        // iOS puts a very thin space before AM, which closes up in bold type.
+        time(minutes).displayString.replacingOccurrences(of: "\u{202F}", with: "\u{00A0}")
+    }
 
     /// "7:15" and "AM", so the second part can be smaller. A 24-hour clock has
     /// no second part.

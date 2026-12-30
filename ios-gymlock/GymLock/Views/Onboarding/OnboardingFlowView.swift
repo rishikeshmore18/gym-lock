@@ -32,12 +32,14 @@ struct OnboardingFlowView: View {
             )
             new.onFinish = {
                 OnboardingFinisher.apply(new.answers, to: store)
+                store.stage = .home
+                // From here on the real bedtime counts, so the locks and the
+                // alarms start on it.
                 coordinator.armArrivalIfPossible()
                 coordinator.reconcileWindDown()
                 Task { await coordinator.syncAlarms() }
                 OBFeedback.shutdown()
                 OBStoneScene.shared.release()
-                store.stage = .home
             }
             flow = new
         }
