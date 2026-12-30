@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [walk, walk-pad]
+        part: [walk, walk-se]
         os: [macos-26]
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
           D=$(xcrun simctl create walker "$T" "$RT")
           xcrun simctl boot $D || true; xcrun simctl bootstatus $D -b >/dev/null
           sleep 60
-          timeout 2000 xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project GymLock.xcodeproj -scheme GymLock -destination "id=$D" -derivedDataPath /tmp/dd -only-testing:GymLockTests/OnboardingTests -only-testing:GymLockTests/SleepScheduleTests -only-testing:GymLockTests/SleepRulesTests -only-testing:GymLockUITests/OnboardingWalk 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
+          timeout 2000 xcodebuild test-without-building -project GymLock.xcodeproj -scheme GymLock -destination "id=$D" -derivedDataPath /tmp/dd -only-testing:GymLockTests/OnboardingTests -only-testing:GymLockTests/SleepScheduleTests -only-testing:GymLockTests/SleepRulesTests -only-testing:GymLockUITests/OnboardingWalk/testSetup 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
           cp /tmp/walk/*.jpg ../shots/ || true; grep -E "error:|✘|failed" ../test.log | sort -u | head -40 > ../shots/test-errors.txt; cp ~/Library/Logs/DiagnosticReports/GymLock*.ips ../shots/ || true
       - name: Pictures
         if: matrix.part == 'pictures'

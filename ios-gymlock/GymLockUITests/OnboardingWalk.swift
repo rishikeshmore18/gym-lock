@@ -91,4 +91,28 @@ final class OnboardingWalk: XCTestCase {
         }
         wait(1); press("Finish setup"); wait(1); shot("done"); wait(5); shot("home")
     }
+
+    func testSetup() {
+        try? FileManager.default.createDirectory(atPath: "/tmp/walk", withIntermediateDirectories: true)
+        app.launchEnvironment = ["OB_PAGE": "setup"]
+        app.launch(); wait(6); shot("setup")
+        for _ in 0..<16 {
+            var acted = false
+            for t in ["Allow While Using App", "Change to Always Allow", "Always Allow", "Allow", "OK", "Turn On All", "Don’t Allow"] where board.buttons[t].exists { board.buttons[t].tap(); acted = true; break }
+            if !acted {
+                if app.buttons["Finish setup"].exists { break }
+                if app.staticTexts["Health Access"].exists || app.navigationBars["Health Access"].exists || app.otherElements["Health Access"].exists {
+                    if app.buttons["Don’t Allow"].exists { app.buttons["Don’t Allow"].tap() } else { at(0.5, app.frame.height < 700 ? 0.875 : 0.91).tap() }
+                    wait(1.5); shot("health"); continue
+                }
+                if app.buttons["Continue"].isHittable { app.buttons["Continue"].tap() }
+            }
+            wait(1.3); shot("setup-step")
+        }
+        wait(1); press("Finish setup"); wait(1); shot("done"); wait(5); shot("home")
+        wait(4); shot("home-later")
+        app.launchEnvironment = [:]
+        app.terminate(); wait(2); app.launch(); wait(8); shot("home-again")
+        XCTAssertFalse(app.buttons["Finish setup"].exists)
+    }
 }
