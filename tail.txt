@@ -1,0 +1,30 @@
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /tmp/dd/Build/Intermediates.noindex/GymLock.build/Debug-iphonesimulator/GymLock.build/GymLock.app.xcent --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app
+
+ValidateEmbeddedBinary /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldAction.appex (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldAction.appex -signing-cert - -info-plist-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist
+
+ValidateEmbeddedBinary /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldConfig.appex (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldConfig.appex -signing-cert - -info-plist-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist
+
+ValidateEmbeddedBinary /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockNightMonitor.appex (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockNightMonitor.appex -signing-cert - -info-plist-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist
+
+RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app
+
+Validate /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-validationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /usr/bin/touch -c /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app
+
+** TEST BUILD SUCCEEDED **
+
