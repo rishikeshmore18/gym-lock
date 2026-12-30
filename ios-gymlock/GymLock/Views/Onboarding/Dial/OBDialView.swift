@@ -241,22 +241,22 @@ nonisolated private struct OBDialPainter {
             guard point.y > 0, point.y < size.height + 40 else { continue }
             context.draw(text, at: point, anchor: .center)
         }
-        var context = context
-        context.opacity *= Double(numbers)
+        var middle = context
+        middle.opacity *= Double(numbers)
         let inner = 0.152 * z
         var turn = radians(0)
-        icon(context, .moon, CGPoint(x: center.x + inner * cos(turn), y: center.y + inner * sin(turn)), 0.056 * z, tint((255, 255, 255), (36, 43, 69)))
+        icon(middle, .moon, CGPoint(x: center.x + inner * cos(turn), y: center.y + inner * sin(turn)), 0.056 * z, tint((255, 255, 255), (36, 43, 69)))
         turn = radians(720)
         let sun = CGPoint(x: center.x + inner * cos(turn), y: center.y + inner * sin(turn))
         let radius = 0.016 * z
-        context.fill(circle(sun, radius), with: .color(Self.gold))
+        middle.fill(circle(sun, radius), with: .color(Self.gold))
         var rays = Path()
         for ray in 0..<8 {
             let a = CGFloat(ray) * .pi / 4
             rays.move(to: CGPoint(x: sun.x + cos(a) * radius * 1.6, y: sun.y + sin(a) * radius * 1.6))
             rays.addLine(to: CGPoint(x: sun.x + cos(a) * radius * 2.05, y: sun.y + sin(a) * radius * 2.05))
         }
-        context.stroke(rays, with: .color(Self.gold), style: StrokeStyle(lineWidth: 0.007 * z, lineCap: .round))
+        middle.stroke(rays, with: .color(Self.gold), style: StrokeStyle(lineWidth: 0.007 * z, lineCap: .round))
     }
 
     private enum Mark { case bed, alarm, gym, moon }

@@ -162,7 +162,7 @@ final class OBFlow {
         self.flyer = isCalm ? nil : flyer
         save()
 
-        old?.leave(direction, foot: footHeight)
+        old?.leave(direction, foot: footHeight, isCovered: !isSameTone)
         if !isSameTone {
             layer.opening = direction > 0 ? 0 : 1
             OBSound.open.play()
