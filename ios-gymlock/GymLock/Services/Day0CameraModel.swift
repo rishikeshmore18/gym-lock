@@ -39,6 +39,7 @@ final class Day0CameraModel: NSObject {
     private let photoOutput = AVCapturePhotoOutput()
     private let movieOutput = AVCaptureMovieFileOutput()
     private var isConfigured = false
+    private var cameraDevice: AVCaptureDevice?
     private var countdown: Task<Void, Never>?
     /// Left before the session came up: it must not stay running.
     private var isStopped = false
@@ -123,6 +124,7 @@ final class Day0CameraModel: NSObject {
                 throw CaptureSetupError.cannotAddInput
             }
             session.addInput(videoInput)
+            cameraDevice = camera
 
             // Audio is optional: a silent Day 0 clip is far better than none.
             if let microphone = AVCaptureDevice.default(for: .audio),
@@ -181,6 +183,12 @@ final class Day0CameraModel: NSObject {
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("day0-\(UUID().uuidString).mov")
+
+        // Without this the clip is saved the way the sensor lies, on its side.
+        if let device = cameraDevice, let connection = movieOutput.connection(with: .video) {
+            let angle = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil).videoRotationAngleForHorizonLevelCapture
+            if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+        }
 
         movieOutput.maxRecordedDuration = CMTime(
             seconds: maximumDuration,

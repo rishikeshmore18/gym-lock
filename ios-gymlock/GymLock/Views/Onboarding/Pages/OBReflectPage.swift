@@ -4,7 +4,7 @@ import SwiftUI
 /// ticks the third week.
 struct OBReflectPage: View {
     /// The reason as a headline; the words flying in are set the same way.
-    static let reasonStyle = OBTextStyle(size: 4, maxLines: 3, minimumSize: 2.4)
+    static let reasonStyle = OBTextStyle(size: 3.7, maxLines: 3, minimumSize: 2.4)
 
     @Environment(OBFlow.self) private var flow
     @Environment(OBLayer.self) private var layer
