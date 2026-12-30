@@ -142,7 +142,7 @@ struct MembershipTests {
         let flow = OBFlow(overHome: .price, system: OBSystem(store: store, coordinator: coordinator, defaults: defaults), shop: shop)
         #expect(flow.answers.name == "Alex")
         #expect(flow.answers.days == Set(Weekday.allCases))
-        #expect(flow.answers.gymTime == store.plan.rhythm.gymTime)
+        #expect(flow.answers.gymTime == store.plan.rhythm.gymByTime)
         #expect(flow.back == nil)
 
         flow.answers.hasPaid = true
