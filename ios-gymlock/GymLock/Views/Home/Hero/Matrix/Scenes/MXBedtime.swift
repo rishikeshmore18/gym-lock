@@ -235,7 +235,10 @@ extension MX {
             let bx: Double = 16.0
             let by: Double = 14.0
             func isB(_ x: Double, _ y: Double) -> Bool {
-                let r: String = BOLT[Int(y - by)]
+                // The battery is taller than the bolt: rows above and below have none.
+                let row = Int(y - by)
+                guard BOLT.indices.contains(row) else { return false }
+                let r: String = BOLT[row]
                 return (((!(!(!r.isEmpty)) && x - bx >= 0.0) && x - bx < Double(r.utf16.count)) && JS.at(r, x - bx) == "#")
             }
             let sw: Double = (c.T > 2.8 ? (JSMath.rem((c.T - 2.8), 4.5)) / 1.5 : -(1.0))
