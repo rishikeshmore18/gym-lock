@@ -80,7 +80,7 @@ extension OnboardingAnswers {
         days = store.schedule.trainingDays
         bed = rhythm.bedtime.minutesFromMidnight
         wake = rhythm.wakeTime.minutesFromMidnight
-        gym = rhythm.gymTime.minutesFromMidnight
+        gym = rhythm.gymByTime.minutesFromMidnight
         session = rhythm.gymSessionMinutes
         reason = store.profile.reasonToGo ?? ""
         why = store.profile.why
