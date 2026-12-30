@@ -8,12 +8,13 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
         part: [walk, pictures]
+        os: [macos-26, macos-26-intel]
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -21,7 +22,7 @@ jobs:
         run: |
           set -o pipefail
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
-          xcodebuild build-for-testing -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=arm64 2>&1 | tee ../build.log | tail -n 5
+          xcodebuild build-for-testing -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) 2>&1 | tee ../build.log | tail -n 5
       - name: Errors
         if: failure()
         run: grep -E "error:" build.log | sort -u | head -80
@@ -32,7 +33,7 @@ jobs:
         working-directory: ios-gymlock
         run: |
           mkdir -p ../shots /tmp/walk
-          timeout 1100 xcodebuild test-without-building -project GymLock.xcodeproj -scheme GymLock -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd -only-testing:GymLockTests/OnboardingTests -only-testing:GymLockTests/SleepScheduleTests -only-testing:GymLockTests/SleepRulesTests -only-testing:GymLockUITests/OnboardingWalk 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
+          timeout 2000 xcodebuild test-without-building -project GymLock.xcodeproj -scheme GymLock -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd -only-testing:GymLockTests/OnboardingTests -only-testing:GymLockTests/SleepScheduleTests -only-testing:GymLockTests/SleepRulesTests -only-testing:GymLockUITests/OnboardingWalk 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
           cp /tmp/walk/*.jpg ../shots/ || true; grep -E "error:|✘|failed" ../test.log | sort -u | head -40 > ../shots/test-errors.txt; cp ~/Library/Logs/DiagnosticReports/GymLock*.ips ../shots/ || true
       - name: Pictures
         if: matrix.part == 'pictures'
@@ -51,14 +52,14 @@ jobs:
               timeout 30 xcrun simctl io $D screenshot --type=jpeg "shots/$1-$N-$S.jpg" >/dev/null 2>&1 || true
             done
           }
-          timeout 1700 bash -c "$(declare -f run); APP='$APP' ID=$ID RT=$RT; run se 'iPhone SE (3rd generation)' 'solve:9 days:6 bed:7 sched:9 apps:9 demo:7 day:12 price:7 setup:6'; run pad 'iPad Pro 11-inch (M4)' 'days:6 demo:7 day:12'; run max 'iPhone 17 Pro Max' 'days:6 day:12 price:7 setup:6'" || true
+          timeout 2600 bash -c "$(declare -f run); APP='$APP' ID=$ID RT=$RT; run se 'iPhone SE (3rd generation)' 'solve:9 days:6 bed:7 sched:9 apps:9 demo:7 day:12 price:7 setup:6'; run pad 'iPad Pro 11-inch (M4)' 'days:6 demo:7 day:12'; run max 'iPhone 17 Pro Max' 'days:6 day:12 price:7 setup:6'" || true
       - name: Save results
         if: always()
         run: |
           mkdir -p /tmp/res/shots; tail -n 30 build.log > /tmp/res/tail.txt || true; grep -E "warning:.*" build.log | grep -E "Onboarding|Membership|Orientation|Day0Camera" | sort -u | head -60 > /tmp/res/warnings.txt || true
           cp shots/* /tmp/res/shots/ 2>/dev/null || true
           for f in /tmp/res/shots/*.jpg; do sips -Z 1000 "$f" >/dev/null 2>&1 || true; done
-          B=verify/results-${{ github.run_number }}-${{ matrix.part }}
+          B=verify/results-${{ github.run_number }}-${{ matrix.os }}-${{ matrix.part }}
           cd /tmp/res; git init -q -b $B; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add -A; git commit -qm "results of ${{ github.sha }}"
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
