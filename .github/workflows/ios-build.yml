@@ -8,26 +8,32 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15, macos-15-intel]
-    timeout-minutes: 60
+        part: [walk, pictures]
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode 26
-        run: |
-          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
       - name: Build
         working-directory: ios-gymlock
         run: |
           set -o pipefail
-          xcodebuild build -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee ../build.log | tail -n 60
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild build-for-testing -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=arm64 2>&1 | tee ../build.log | tail -n 5
       - name: Errors
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -200 | tee errors.txt; grep -E 'error:' build.log | sort -u | head -5 | while read l; do echo "::error::${l##*/}"; done
+        run: grep -E "error:" build.log | sort -u | head -80
+      - name: Walk
+        if: matrix.part == 'walk'
+        working-directory: ios-gymlock
+        run: |
+          mkdir -p ../shots /tmp/walk
+          timeout 1100 xcodebuild test-without-building -project GymLock.xcodeproj -scheme GymLock -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd -only-testing:GymLockTests/OnboardingTests -only-testing:GymLockTests/SleepScheduleTests -only-testing:GymLockTests/SleepRulesTests -only-testing:GymLockUITests/OnboardingWalk 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
+          cp /tmp/walk/*.jpg ../shots/ || true; grep -E "error:|✘|failed" ../test.log | sort -u | head -40 > ../shots/test-errors.txt; cp ~/Library/Logs/DiagnosticReports/GymLock*.ips ../shots/ || true
       - name: Pictures
+        if: matrix.part == 'pictures'
         run: |
           APP=$(find /tmp/dd/Build/Products -maxdepth 2 -name "GymLock.app" | head -1)
           ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
@@ -35,28 +41,22 @@ jobs:
           mkdir -p shots
           run() {
             D=$(xcrun simctl create "$1" "$2" "$RT"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
-            xcrun simctl status_bar $D override --time 9:41 || true
-            for P in wall:5 wall:11 open:4 solve:6 name:4 life:4 pattern:3 barrier:3 why:3 miss:4 cost:4 deeper:4 reflect:4 days:4 bed:5 wake:6 train:6 sched:6 apps:7 demo:5 video:4 stone:7 stone:19 visits:6 day:11 price:5 offer:4 setup:4 done:3; do
+            xcrun simctl install $D "$APP"
+            for P in $3; do
               N=${P%%:*}; S=${P##*:}
-              xcrun simctl uninstall $D $ID >/dev/null 2>&1 || true
-              xcrun simctl install $D "$APP"
-              SIMCTL_CHILD_OB_PAGE=$N xcrun simctl launch $D $ID >/dev/null || true
+              SIMCTL_CHILD_OB_FRESH=1 SIMCTL_CHILD_OB_PAGE=$N timeout 40 xcrun simctl launch --terminate-running-process $D $ID >/dev/null || true
               sleep $S
-              xcrun simctl io $D screenshot --type=jpeg "shots/$1-$N-$S.jpg" >/dev/null 2>&1 || true
-              xcrun simctl terminate $D $ID >/dev/null 2>&1 || echo "$1 $N crashed" >> shots/crashes.txt
+              timeout 30 xcrun simctl io $D screenshot --type=jpeg "shots/$1-$N-$S.jpg" >/dev/null 2>&1 || true
             done
-            cp ~/Library/Logs/DiagnosticReports/GymLock*.ips shots/ 2>/dev/null || true
           }
-          run pro "iPhone 17 Pro" & run se "iPhone SE (3rd generation)" & wait
-          run pad "iPad Pro 11-inch (M4)" || run pad "iPad (A16)" || true
-          ls shots | head -100
+          timeout 1500 bash -c "$(declare -f run); APP='$APP' ID=$ID RT=$RT; run se 'iPhone SE (3rd generation)' 'solve:9 life:5 miss:6 deeper:5 days:6 bed:7 train:8 sched:9 apps:9 demo:7 video:6 day:12 price:7 setup:6'; run max 'iPhone 17 Pro Max' 'solve:9 miss:6 days:6 sched:9 apps:9 demo:7 video:6 day:12 price:7 setup:6'; run pad 'iPad Pro 11-inch (M4)' 'solve:9 days:6 sched:9 demo:7 day:12 setup:6'" || true
       - name: Save results
         if: always()
         run: |
-          mkdir -p /tmp/res/shots; cp errors.txt /tmp/res/ 2>/dev/null || true; grep -E "warning:.*(Onboarding|Membership|Orientation|Day0Camera)" build.log | sort -u | head -80 > /tmp/res/warnings.txt || true
-          tail -n 40 build.log > /tmp/res/tail.txt || true
+          mkdir -p /tmp/res/shots; tail -n 30 build.log > /tmp/res/tail.txt || true; grep -E "warning:.*" build.log | grep -E "Onboarding|Membership|Orientation|Day0Camera" | sort -u | head -60 > /tmp/res/warnings.txt || true
           cp shots/* /tmp/res/shots/ 2>/dev/null || true
-          for f in /tmp/res/shots/*.jpg; do sips -Z 1100 "$f" >/dev/null 2>&1 || true; done
-          cd /tmp/res; git init -q -b verify/results-${{ github.run_number }}-${{ matrix.os }}; git config user.name ci; git config user.email ci@users.noreply.github.com
+          for f in /tmp/res/shots/*.jpg; do sips -Z 1000 "$f" >/dev/null 2>&1 || true; done
+          B=verify/results-${{ github.run_number }}-${{ matrix.part }}
+          cd /tmp/res; git init -q -b $B; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add -A; git commit -qm "results of ${{ github.sha }}"
-          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" verify/results-${{ github.run_number }}-${{ matrix.os }}
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B

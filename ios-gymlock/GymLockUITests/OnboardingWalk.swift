@@ -1,0 +1,90 @@
+import XCTest
+
+final class OnboardingWalk: XCTestCase {
+    let app = XCUIApplication()
+    let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    var n = 0
+    func shot(_ name: String) {
+        n += 1
+        let data = XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.6)
+        try? data?.write(to: URL(fileURLWithPath: String(format: "/tmp/walk/%03d-%@.jpg", n, name)))
+    }
+    func wait(_ s: Double) { Thread.sleep(forTimeInterval: s) }
+    func press(_ title: String, limit: Double = 20) {
+        let b = app.buttons[title]
+        XCTAssertTrue(b.waitForExistence(timeout: limit), "no \(title)")
+        shot("before-" + title.filter(\.isLetter))
+        let end = Date().addingTimeInterval(limit)
+        while Date() < end {
+            if b.exists, b.isHittable { b.tap() }
+            wait(0.8)
+            if !b.exists || !b.isHittable { break }
+        }
+        shot("after-" + title.filter(\.isLetter))
+    }
+    func at(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+
+    func testWalk() {
+        try? FileManager.default.createDirectory(atPath: "/tmp/walk", withIntermediateDirectories: true)
+        continueAfterFailure = false
+        app.launch()
+        wait(3); shot("chains")
+        for _ in 0..<5 { at(0.5, 0.45).tap(); wait(0.5) }
+        wait(1); shot("chains-broken"); wait(6); shot("wall-start"); wait(9); shot("wall-wait")
+        for i in 0..<4 { at(0.5, 0.4).tap(); wait(1.7); shot("wall-hit\(i)") }
+        for i in 0..<10 { wait(0.6); shot("wall-end\(i)") }
+        press("Let’s begin"); press("Make it mine")
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8)); wait(1)
+        if app.buttons["Continue"].exists { app.buttons["Continue"].tap() }
+        field.typeText("Sam"); shot("typed")
+        app.buttons["Next"].firstMatch.tap()
+        for i in 0..<9 { wait(0.3); shot("greet\(i)") }
+        for t in ["Studying", "I keep putting it off"] { let b = app.buttons[t]; XCTAssertTrue(b.waitForExistence(timeout: 8)); wait(0.8); b.tap(); wait(0.35); shot("fly"); wait(1); shot("q") }
+        wait(3)
+        at(0.8, 0.5).press(forDuration: 0.1, thenDragTo: at(0.5, 0.68)); shot("missed")
+        press("That’s about right"); wait(4); press("Take them back"); wait(1.5)
+        for t in ["I hit snooze", "Feel stronger"] { let b = app.buttons[t]; XCTAssertTrue(b.waitForExistence(timeout: 8)); wait(0.8); b.tap(); wait(1.4); shot("q") }
+        app.buttons["I’d stop feeling weak."].tap(); wait(0.5)
+        app.buttons["That’s it"].tap()
+        for i in 0..<9 { wait(0.35); shot("tell\(i)") }
+        press("Save my reason")
+        press("I’ll do it later"); wait(1)
+        for d in ["Monday", "Tuesday", "Thursday"] { app.buttons[d].tap(); wait(0.3) }
+        press("Save my days"); wait(1)
+        at(0.35, 0.75).press(forDuration: 0.05, thenDragTo: at(0.65, 0.72)); wait(0.8); shot("spun")
+        press("Set bedtime"); wait(2); press("Set wake-up"); wait(2)
+        at(0.35, 0.75).press(forDuration: 0.05, thenDragTo: at(0.6, 0.72)); wait(0.8); shot("spun-gym")
+        app.buttons["Set gym time"].tap(); for i in 0..<6 { wait(0.15); shot("flood\(i)") }
+        wait(6); press("Looks right"); wait(3)
+        press("Choose apps to lock"); wait(1.5); shot("picker")
+        for t in ["Photo feed", "Games"] { app.buttons[t].tap() }
+        app.buttons["Done"].tap(); wait(1.5); shot("picked")
+        press("See it work"); wait(2)
+        let map = app.buttons["Sleep until morning"]
+        XCTAssertTrue(map.waitForExistence(timeout: 8))
+        map.coordinate(withNormalizedOffset: CGVector(dx: 294.0/334, dy: 128.0/178)).tap()
+        for i in 0..<8 { wait(0.5); shot("night\(i)") }
+        wait(1)
+        app.buttons["Arrive at the gym"].coordinate(withNormalizedOffset: CGVector(dx: 286.0/334, dy: 42.0/178)).tap()
+        for i in 0..<8 { wait(0.45); shot("gym\(i)") }
+        wait(1); press("That’s my commitment"); wait(1); press("Not now")
+        for i in 0..<9 { wait(1); shot("stone\(i)") }
+        let hold = app.buttons["Hold to commit"]
+        XCTAssertTrue(hold.waitForExistence(timeout: 25)); wait(1); shot("stone-ready")
+        hold.press(forDuration: 1.7); shot("burst"); wait(1); shot("burst2"); wait(2.2); shot("rating")
+        for a in [app, board] { for t in ["Not Now", "Cancel"] where a.buttons[t].exists { a.buttons[t].tap() } }
+        wait(4); shot("visits"); press("Take me there"); press("I want this day", limit: 25)
+        wait(1); press("Continue (test build)", limit: 25); wait(2); shot("setup")
+        for _ in 0..<16 {
+            var acted = false
+            for t in ["Allow While Using App", "Change to Always Allow", "Always Allow", "Allow", "OK", "Turn On All", "Don’t Allow"] where board.buttons[t].exists { board.buttons[t].tap(); acted = true; break }
+            if !acted {
+                if app.buttons["Finish setup"].exists { break }
+                if app.buttons["Continue"].isHittable { app.buttons["Continue"].tap() }
+            }
+            wait(1.3); shot("setup-step")
+        }
+        wait(1); press("Finish setup"); wait(1); shot("done"); wait(5); shot("home")
+    }
+}
