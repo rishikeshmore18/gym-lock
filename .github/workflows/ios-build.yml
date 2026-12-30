@@ -41,7 +41,7 @@ jobs:
           D=$(xcrun simctl create walker "$T" "$RT")
           xcrun simctl boot $D || true; xcrun simctl bootstatus $D -b >/dev/null
           sleep 20
-          timeout 2000 xcodebuild test-without-building -project GymLock.xcodeproj -scheme GymLock -destination "id=$D" -derivedDataPath /tmp/dd -only-testing:GymLockTests -skip-testing:GymLockTests/MatrixParityTests 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
+          timeout 2000 xcodebuild test-without-building -project GymLock.xcodeproj -scheme GymLock -destination "id=$D" -derivedDataPath /tmp/dd -only-testing:GymLockTests/MatrixParityTests 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
           cp /tmp/walk/*.jpg ../shots/ || true; grep -E "error:|✘|failed" ../test.log | sort -u | head -40 > ../shots/test-errors.txt; cp ~/Library/Logs/DiagnosticReports/GymLock*.ips ../shots/ || true
       - name: Pictures
         if: matrix.part == 'pictures'
