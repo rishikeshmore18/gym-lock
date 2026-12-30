@@ -271,6 +271,11 @@ struct OnboardingProfile: Codable, Hashable {
     /// When they wake up, asked in onboarding. Nil on profiles saved before
     /// the question existed.
     var wakeTime: TimeOfDay? = nil
+    /// Why they go, in their own words. Nil on profiles saved before the
+    /// question existed, like the two below.
+    var reasonToGo: String? = nil
+    var why: OnboardingAnswers.Why? = nil
+    var life: OnboardingAnswers.Life? = nil
 
     /// Where the wake-time wheel starts, and what a missing answer means.
     static let defaultWakeTime = TimeOfDay(hour: 7, minute: 0)

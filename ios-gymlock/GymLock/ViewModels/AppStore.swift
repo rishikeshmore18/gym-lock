@@ -487,6 +487,7 @@ final class AppStore {
         lastDepartureMessageIndex = nil
         streakVault = .empty
         refreshStreak()
+        OnboardingDraft.clear(defaults)
         stage = .onboarding
     }
 

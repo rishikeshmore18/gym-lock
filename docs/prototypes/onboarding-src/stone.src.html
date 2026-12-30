@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!-- GymLock onboarding, the commitment page. Built by build-stone.py from the approved prototype.
+     Swift calls OBStone.start(config), OBStone.hold(0...1) and OBStone.burst(). The page answers with
+     webkit.messageHandlers.gymlock.postMessage({type: loaded | break | land | said | ready | fail}). -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:Cinzel;font-weight:900;src:url(data:font/woff2;base64,{{CINZEL}}) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--sat:54px;--sab:26px}
+html,body{height:100%;overflow:hidden;background:#121213;color:#fff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:none;touch-action:none}
+#L{position:absolute;inset:0;overflow:hidden}
+.glw,.gl3{position:absolute;inset:0;width:100%;height:100%;display:block}.gl3{touch-action:none}
+.body{position:absolute;left:0;right:0;top:calc(var(--sat) + 9.4rem);bottom:calc(8.5rem + var(--sab));margin:0 auto;max-width:41rem;padding:0 2.6rem;display:flex;flex-direction:column;pointer-events:none}
+.sp{flex:1}
+.fst4{position:relative;flex:none;height:6.4rem}.fsl{position:absolute;left:0;right:0;top:0;height:2rem}.fsl p{position:absolute;left:0;font-size:1.5rem;color:rgba(255,255,255,.6);white-space:nowrap}
+.p4h{position:absolute;left:0;right:0;bottom:0;height:3.9rem}.p4h h1{position:absolute;left:0;right:0;bottom:0;white-space:nowrap;font-size:2.95rem;line-height:1.07;letter-spacing:-.028em;font-weight:700}
+.p4{margin:1.5rem 0 1.3rem;flex:none}.p4r{position:relative;display:flex;align-items:center;height:4.2rem}.p4r u{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.14)}.p4r span{width:6.6rem;flex:none;font-size:1.6rem;color:rgba(255,255,255,.6)}.p4r b{font-size:1.8rem;font-weight:650;letter-spacing:-.015em;white-space:nowrap;font-variant-numeric:tabular-nums;transform-origin:0 50%;will-change:transform}
+.lw{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 1.6rem);margin:0 auto;max-width:41rem;padding:0 1.9rem;pointer-events:none}.ln{position:relative;height:max(5.7rem,48px)}.ln i{position:absolute;inset:0;background:rgba(255,255,255,.16)}.ln i+i{background:#fff}
+/* nothing shows before the first start() has put every part in its place */body{visibility:hidden}</style></head><body>
+<div id="L"><div class="glw" aria-hidden="true"></div><div class="body"><div class="sp"></div><div class="fst4"><div class="fsl"></div><div class="p4h" role="status"></div></div><div class="p4"><div class="p4r"><u></u><span></span><b></b></div><div class="p4r"><u></u><span></span><b></b></div><div class="p4r"><u></u><span></span><b></b></div></div></div><div class="lw"><div class="ln"><i></i><i></i></div></div></div>
+<script>window.STONE_TEX={{TEX}};</script>
+<script>{{STONE3D}}</script>
+<script>{{GL3}}</script>
+<script>
+(()=>{'use strict';
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+const post=(type,x={})=>{try{webkit.messageHandlers.gymlock.postMessage({type,...x})}catch{}};
+let C={calm:false},S={},calm=false,u=10;
+const uPx=()=>u/10;
+/* the springs of the prototype */
+const live=new Set();let ticking=0,last=0;
+const paint=el=>{const s=el._s;if(el.draw)return el.draw(s);if(s.x||s.y||s.s)el.style.transform=`translate(${s.x?s.x.p:0}px,${s.y?s.y.p:0}px) scale(${s.s?s.s.p:1})`;if(s.o)el.style.opacity=clamp(s.o.p,0,1)};
+const base=k=>/^(s|o)$/.test(k)?1:0;
+function set(el,v){el._s??={};el._tok=(el._tok||0)+1;for(const k in v)el._s[k]={p:v[k],v:0,t:v[k]};paint(el)}
+function sp(el,to,{r=.42,d=1,delay=0,v={},done}={}){el._s??={};const tok=el._tok=(el._tok||0)+1;const go=()=>{if(delay&&el._tok!==tok)return;if(calm){for(const k in to)if(!/^(o|p)$/.test(k))el._s[k]={p:to[k],v:0,t:to[k]};r=Math.min(r,.22);d=1}
+  for(const k in to){const c=el._s[k]??={p:base(k),v:0};c.t=to[k];c.k=(2*Math.PI/r)**2;c.c=4*Math.PI*d/r;if(v[k]!=null)c.v=v[k]}el._done=done;live.add(el);if(!ticking){ticking=1;last=performance.now();requestAnimationFrame(tick)}};delay?setTimeout(go,delay):go()}
+function tick(now){let dt=Math.min(.034,(now-last)/1000);last=now;for(const el of[...live]){let rest=true;const n=Math.ceil(dt/.004);for(const k in el._s){const c=el._s[k];if(c.k==null)continue;for(let i=0;i<n;i++){const h=dt/n;c.v+=(-c.k*(c.p-c.t)-c.c*c.v)*h;c.p+=c.v*h}const e=/^[xy]$/.test(k)?.1:.002;if(Math.abs(c.p-c.t)<e&&Math.abs(c.v)<e*20){c.p=c.t;c.v=0}else rest=false}paint(el);if(rest){live.delete(el);const f=el._done;el._done=null;f&&f()}}live.size?requestAnimationFrame(tick):ticking=0}
+const mkSay=(box,tag,fit)=>s=>{const o=[...box.children].at(-1);if(o&&!o._x){o._x=1;sp(o,{y:-12,o:0},{r:.3,done:()=>o.remove()})}if(!s)return;const h=document.createElement(tag);h.textContent=s;box.append(h);if(fit){const ov=h.scrollWidth/h.clientWidth;if(ov>1)h.style.fontSize=`${Math.max(1.6,(fit-.08)/ov)}rem`}set(h,{y:16,o:0});sp(h,{y:0,o:1},{r:.55,delay:o?110:0})};
+const offT=(e,L)=>{let y=0;while(e&&e!==L){y+=e.offsetTop;e=e.offsetParent}return y};
+{{WORDS}}
+const L=$('#L'),glw=$('.glw');let S3=null,run=0,end=0,ok=false,fin=false,held=0,cue=null,val=[];
+const kick=a=>{if(calm)return;const k={draw:s=>L.style.translate=`0 ${s.y.p}px`};k._s={y:{p:0,v:0,t:0}};sp(k,{y:0},{r:.26,d:.32,v:{y:420*a}})};
+const ln=$('.ln'),[tr,fi]=$$('i',ln),bar={_s:{p:{p:0,v:0,t:0},m:{p:0,v:0,t:0}},draw(s){const W=ln.clientWidth,H=ln.clientHeight,m=clamp(s.m.p,0,1),v=(H-u*.3)/2*(1-m),r=mix(u*.15,u*1.6,m);tr.style.clipPath=`inset(${v}px 0 ${v}px 0 round ${r}px)`;tr.style.opacity=1-m;fi.style.clipPath=`inset(${v}px ${(1-clamp(s.p.p,0,1))*W*(1-m)}px ${v}px 0 round ${r}px)`}};
+const say=mkSay($('.p4h'),'h1',2.95),lab=mkSay($('.fsl'),'p',0);
+/* loaded early, while the user is still two pages away */
+const warm=Promise.race([Promise.all([GL3.warm('stone'),document.fonts.load('900 40px Cinzel','ABC')]),new Promise((r,j)=>setTimeout(()=>j(new Error('slow')),9000))]);
+warm.then(()=>post('loaded'),()=>post('fail'));
+function fit(){document.documentElement.style.fontSize=u+'px';const s=document.documentElement.style;s.setProperty('--sat',C.top+'px');s.setProperty('--sab',C.bottom+'px')}
+const frame=()=>{const sat=C.top,top=sat+5.9*u,bot=offT($('.fst4'),L)-1*u,h=Math.min(57*u,(bot-top)/.6),cy=(top+bot)/2;S3.frame={x:L.clientWidth/2,y:cy+.087*h,h}};
+async function start(c){C=c;S={reason:c.reason};calm=!!c.calm;u=c.unit;const me=++run;/* the app may still be laying the view out: measure nothing before it has its size */while(!L.clientWidth||!L.clientHeight){await new Promise(r=>setTimeout(r,16));if(me!==run)return}end=0;ok=false;held=0;fin=!!c.finished;fit();
+  $('.p4h').replaceChildren();$('.fsl').replaceChildren();ln.style.visibility='';bar._s.p.p=0;bar._s.m.p=0;bar.draw(bar._s);
+  const rw=$$('.p4r'),sayB=$('.p4h');
+  val=rw.map((w,i)=>{const b=$('b',w),s=$('span',w),l=$('u',w);[b,s,l].forEach(e=>{e._tok=(e._tok||0)+1;live.delete(e);e.style.transform='';e.style.opacity=''});b.style.fontSize='';s.textContent=c.names[i];b.textContent=c.rows[i];const mx=w.clientWidth-s.offsetWidth,full=w.clientWidth;if(b.offsetWidth>mx)b.style.fontSize=`${1.8*mx/b.offsetWidth}rem`;const k=Math.min(1.62,full/b.offsetWidth);return{b,s,l,k,x:-s.offsetWidth,y:offT(sayB,L)+sayB.offsetHeight/2+.25*u-offT(b,L)-b.offsetHeight/2}});
+  const big=v=>sp(v.b,{o:1,y:v.y},{r:.6}),down=v=>{sp(v.b,{o:1,x:0,y:0,s:1},{r:.7});sp(v.s,{o:1,x:0},{r:.55,delay:200});sp(v.l,{o:1},{r:.6,delay:140})},rest=()=>val.forEach(v=>{set(v.b,{x:0,y:0,s:1,o:1});set(v.s,{o:1,x:0});set(v.l,{o:1})});
+  const on=()=>me===run,ready=()=>{if(!on()||ok)return;ok=true;post('ready');setTimeout(()=>{if(on())ln.style.visibility='hidden'},260)};
+  if(!fin){val.forEach(v=>{set(v.b,{o:0,x:v.x,y:v.y+22,s:v.k});set(v.s,{o:0,x:-6});set(v.l,{o:0})});say(c.building)}
+  document.body.style.visibility='visible';
+  try{[S3]=await warm}catch(e){if(!on())return;rest();say(c.ready);sp(bar,{m:1},{r:.55});post('fail');setTimeout(ready,500);return}
+  if(!on())return;S3.words(stoneWords);frame();glw.replaceChildren(GL3.init());S3.on=null;if(fin||calm)S3.finish();else S3.start();GL3.play(S3);
+  const loop=()=>{if(!on()||!S3)return;requestAnimationFrame(loop);if(!fin&&S3.t<900&&S3.t>=0&&cue)cue(S3.t);S3.holdT=end?1:ok?held:0};
+  if(fin||calm){fin=true;rest();say(c.ready);sp(bar,{m:1},{r:.55});loop();return setTimeout(ready,calm?200:60)}
+  /* one list of moments, read from the same clock as the stones */
+  const t0=S3.TJ-.25,gap=1.36,W=S3.END-.75,list=[[t0,()=>{say('');lab(c.labels[2]);setTimeout(()=>on()&&big(val[2]),150)}],[t0+gap,()=>{down(val[2]);lab(c.labels[1]);big(val[1])}],[t0+gap*2,()=>{down(val[1]);lab(c.labels[0]);big(val[0])}],[t0+gap*3,()=>{down(val[0]);lab('');setTimeout(()=>on()&&say(c.andReason),240)}],[W+1.75,()=>{say(c.ready);post('said');sp(bar,{m:1},{r:.55})}],[W+2.2,ready]];
+  let lh=0;S3.on=(k,b)=>{if(k==='break'){post('break');kick(.5)}else{const n=performance.now();if(n-lh>90){lh=n;post('land',{big:b>.03})}}};
+  cue=t=>{while(list.length&&t>=list[0][0])list.shift()[1]();const p=clamp(t/(W+1.6),0,1);bar._s.p.p=bar._s.p.t=p;if(list.length>1)bar.draw(bar._s);const c=clamp((t-W)/1.45,0,1),q=clamp((t-W+.35)/1.3,0,1);S3.U.carve.value=c*1.06+(c>=1?.2:0);S3.U.calm.value=q*q*(3-2*q)};loop()}
+/* drag to turn the stone and move the light */
+let dg=null;const near=e=>e.clientY/L.clientHeight<.62;
+L.addEventListener('pointerdown',e=>{if(!S3||end||!near(e))return;dg=[e.clientX,e.clientY];L.setPointerCapture(e.pointerId);post('touch')});
+L.addEventListener('pointermove',e=>{if(!dg||!S3)return;const w=L.clientWidth,f=x=>x/(1+Math.abs(x)*.5),x=f((e.clientX-dg[0])/w*2.4),y=f((dg[1]-e.clientY)/w*2.2);S3.tilt(x,y,.28);S3.light(-.75+x*1.2,.8+y*.5,.3)});
+const up=()=>{if(dg){dg=null;S3.tilt(0,0,.8);S3.light(-.75,.8,1)}};L.addEventListener('pointerup',up);L.addEventListener('pointercancel',up);
+/* the break: the stone goes, the words stay */
+function burst(){if(end)return;end=1;up();kick(1);S3&&S3.burst();val.forEach((v,i)=>[v.b,v.s,v.l].forEach(e=>sp(e,{o:0},{r:.3,delay:i*30})));say(C.stays)}
+function stop(){run++;cue=null;if(S3){S3.on=null;S3.live=0;GL3.stop(S3)}}
+function layout(c){Object.assign(C,c);u=C.unit;fit();if(S3){frame();S3.w=0}bar.draw(bar._s)}
+addEventListener('resize',()=>{if(C.unit&&S3&&L.clientWidth){frame();S3.w=0}});
+window.OBStone={start,burst,stop,layout,hold:v=>{held=clamp(v,0,1)}};
+})();
+</script></body></html>

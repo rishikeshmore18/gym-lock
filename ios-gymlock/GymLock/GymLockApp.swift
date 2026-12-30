@@ -6,10 +6,12 @@
 //
 
 import SwiftUI
+import UIKit
 import UserNotifications
 
 @main
 struct GymLockApp: App {
+    @UIApplicationDelegateAdaptor(OrientationDelegate.self) private var orientation
     /// First stored property, so the launch diagnostics are armed before any store is created.
     private let sentinel: Void = CrashSentinel.install()
     @State private var launchReport: String? = CrashSentinel.previousReport

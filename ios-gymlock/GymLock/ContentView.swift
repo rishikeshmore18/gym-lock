@@ -28,6 +28,12 @@ struct ContentView: View {
         )
     }
 
+    /// The app is light. Only the onboarding has dark pages, and there the
+    /// status bar and the keyboard follow the page.
+    private var scheme: ColorScheme {
+        store.stage == .onboarding && !launchCover.isHoldingApp && OBAppearance.shared.isDark ? .dark : .light
+    }
+
     var body: some View {
         ZStack {
             app
@@ -40,7 +46,11 @@ struct ContentView: View {
                     .zIndex(1)
             }
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(scheme)
+        .onChange(of: store.stage, initial: true) { _, stage in
+            // The onboarding is one tall scene. Everything after it turns.
+            OrientationDelegate.isPortraitOnly = stage == .onboarding
+        }
         // Driven entirely by the session state: the flow dismisses itself when
         // the coordinator ends the morning, and there is no separate
         // presentation flag able to disagree with it.

@@ -550,6 +550,15 @@ struct AlarmRulesTests {
         #expect(store.log.outcomes.count == before)
     }
 
+    @Test func aGymTimeFromBeforeSetupIsNotADayToMakeUp() {
+        let (coordinator, store, _) = makeCoordinator(rhythm: rhythm(wake: t(9), gym: nil))
+        store.stage = .home
+        let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
+        coordinator.beginPlan(now: noon)
+        #expect(coordinator.offerMissedGymDayIfNeeded(now: noon.addingTimeInterval(60)) == nil)
+        #expect(coordinator.route == nil)
+    }
+
     // MARK: - Old saved data
 
     @Test func anOldPlanWithASingleOverrideDecodesIntoTheList() throws {

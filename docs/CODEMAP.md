@@ -1,7 +1,9 @@
 # GymLock Codemap (read this first, ~1.5k tokens)
-Repo: rishikeshmore18/gym-lock. All Swift is under `ios-gymlock/GymLock/` (408 files, ~119k lines). Paths below are relative to that folder unless they start with `docs/` or a target name.
+Repo: rishikeshmore18/gym-lock. All Swift is under `ios-gymlock/GymLock/` (407 files, ~138k lines). Paths below are relative to that folder unless they start with `docs/` or a target name.
+
+`ios-gymlock/GymLock-Info.plist` holds the keys Xcode cannot make from build settings (background location, Instagram link). Everything else is still in the build settings.
 Docs: `docs/FLOW.md` (behaviour rules), `docs/UI-RULES.md` (design rules), `CLAUDE.md`, `rork.json`, `docs/hero-pack/` (Matrix/Ridge hero reference), `docs/intro-reference/` (intro images).
-Last mapped commit: fe74049 + home-workout-photo-step branch (2026-12-06).
+Last mapped commit: 24e010e + feature/new-onboarding branch (2026-12-30).
 
 ## How to find anything (cheapest order)
 1. Find the feature in the table below, then open only the named file(s).
@@ -13,7 +15,7 @@ Last mapped commit: fe74049 + home-workout-photo-step branch (2026-12-06).
 | Feature | Files |
 |---|---|
 | App entry, routing | GymLockApp, ContentView (routes onboarding / morning setup / home) |
-| Onboarding story (31 scenes) | Views/Onboarding/OnboardingFlowView + *Page files; Views/Onboarding/System/* (setup pages); Views/Onboarding/Intro/*; Models/OnboardingProfile |
+| Onboarding (chains to Home) | Views/Onboarding/OnboardingFlowView = the stage (pages, dial, one button, sheets); Views/Onboarding/Core/* (OBPage order + where the dial is + button waits, OBFlow the brain, OBFlow+Foot every button, OBMetrics one scale for every device, OBSprings, OBText headlines, OBFeedback haptics + sounds, OBSystem permissions, OBCopy answer words, OBDebug opens one page: env OB_PAGE); Views/Onboarding/Dial/* the one dial; Views/Onboarding/Pages/OB*Page one file per page; Views/Onboarding/Intro/* chains; Resources/Onboarding/ob_* (wall film, logo turn, sounds, ob_stone.html = commitment page in a web view); Models/OnboardingAnswers (draft, saved each step), OnboardingFinisher (answers to plan), OnboardingProfile; approved design docs/prototypes/onboarding.html, sources docs/prototypes/onboarding-src/; the old 31 scenes are in archive/old-onboarding/ |
 | Home tab (today card, calendar strip, streak) | Views/Home/TodayHomeView, CalendarStripView, StreakChip/StreakCard/StreakIntroController; Views/HomeView (older home) |
 | Tab bar and shell | Views/Home/RootTabView, RootTabBar (Liquid Glass bar), GlassSurface |
 | Hero card (Matrix / Ridge art) | Views/Home/Hero/DynamicHeroCard; Hero/Matrix/* (engine, board, 20 scenes MX*.swift in Matrix/Scenes); Hero/Ridge/* (canvas, runtime, Gen/RW*); card style chosen in Views/Home/PreferencesView; copy Models/HeroCopy; state Models/HeroMomentResolver (incl. skip / reschedule card words), HeroMoment, HomeStage; skip / reschedule / verified arrival fold into the card = Views/Home/Hero/HomeLanding (prototype docs/prototypes/skip-to-home.html); streak-at-risk warning card + its two buttons = Views/Home/Hero/Risk/* (StreakRiskCard host, RiskPeakArt + RiskToneArt = the peak in Ridge + Matrix, RiskHorizonArt = the horizon in both, RiskScene = the random pick), rule Models/StreakRisk, when it replaces the card HeroMomentResolver.riskOnHome (prototype docs/prototypes/streak-risk-card.html) |
@@ -36,10 +38,10 @@ Last mapped commit: fe74049 + home-workout-photo-step branch (2026-12-06).
 | "Plans changed" pause (30 s wait, then straight to the can't today screen; Ridge / Matrix printer by card style, Day 0 at the worst moment) | Views/Morning/PlansChangedView (host: clock, chrome, buttons); Views/Morning/PlansChanged/* (PauseFacts real data, PauseScript copy and timing, PauseHaptics, RidgePauseStage, MatrixPrinterPauseStage, Day0PauseStage); prototype docs/prototypes/plans-changed-pause.html |
 | Workout proof, "can't today" | Services/HealthWorkoutObserver, WorkoutVerification; home workout photo step (after "finish": 15 s Health check in the finish button, then the photo, 10-min window, on-device person check, counted lands on Home + done flow) = Views/Morning/HomeWorkout/PhotoStep/* (HomeWorkoutPhotoView host + camera, PhotoStepModel contract/timing/copy, RidgeFirstLightPhotoStage, MatrixSwarmPhotoStage), Services/PersonInPhotoCheck; prototype docs/prototypes/home-workout-photo-step.html; home workout (setup + count-up timer, 20 min minimum) = Views/Morning/HomeWorkout/* (HomeWorkoutView host + chrome + haptics, HomeWorkoutModel contract/clock/copy, HomeWorkoutRidge geometry, looks RidgeAscentLook, RidgeSunriseLook, MatrixSwarmLook, MatrixStackLook; prototype docs/prototypes/home-workout-variations.html); "can't today" screen = Views/Morning/CantTodayView (host, picks look like the pause) + Views/Morning/CantToday/* (CantTodayModel data, shared Drum/Hold/Nudger, MatrixPrinterCantTodayB, RidgeCantTodayB, Day0CantTodayB); prototype docs/prototypes/cant-today-variations.html |
 | Momentum and freezes | Models/MomentumLog, MomentumField, FreezeCalendar; Views/Home/Visuals/Momentum* |
-| App-wide state, subscription | ViewModels/AppStore, LaunchCover; Services/SubscriptionStore, CrashSentinel; Models/NotificationRoute |
+| App-wide state, subscription | ViewModels/AppStore, LaunchCover; Services/MembershipStore (yearly plan, one-time offer), CrashSentinel; Models/NotificationRoute |
 | Design tokens, haptics | Utilities/Theme, Haptics; reusable UI in Views/Components/* (GlassCircleButton, HoldToCommitButton, ValueWheel, VerticalPager, ...) |
 | Debug-only screens | Views/Morning/DebugSimulator/*, DebugMorningPanel, Home/Hero/HeroCardLabView (skip in design work) |
-| Tests | GymLockTests (39 files, named after what they test), GymLockUITests |
+| Tests | GymLockTests (41 files, named after what they test), GymLockUITests |
 
 ## Rules of thumb
 - Models are plain data and rules; Services touch the system (alarms, location, Screen Time); Views draw; ViewModels hold app state.

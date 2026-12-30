@@ -590,7 +590,10 @@ final class GymSessionCoordinator {
     /// wind-down window, because a user setting the window at 11:15 while
     /// standing inside it should see the lock go on without a relaunch.
     func reconcileWindDown(now: Date = Date()) {
-        guard let store else { return }
+        // During the onboarding there is no bedtime yet, only a default one.
+        // Nothing may lock on it, and its notification would ask for
+        // permission before anyone said what it is for.
+        guard let store, store.stage != .onboarding else { return }
         // A bedtime changed yesterday takes over once last night is done.
         store.applyDuePendingBedtime(now: now)
         shield.syncNightActivities(plan: store.plan, now: now)
@@ -1679,6 +1682,22 @@ final class GymSessionCoordinator {
         default:
             break
         }
+    }
+
+    /// Setup is done, so the plan counts from now. If today's gym time was
+    /// already over, no alarm was ever going to ring for it, so it is not a
+    /// day to make up.
+    func beginPlan(now: Date = Date()) {
+        guard let store else { return }
+        let calendar = Calendar.current
+        defaults.set(now, forKey: Key.missedCheckSince)
+        let time = store.plan.rhythm(at: now, calendar: calendar).lockAlarmTime
+        guard let ring = calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: now),
+              ring <= now
+        else { return }
+        var offered = Set(defaults.stringArray(forKey: Key.offeredMissedDays) ?? [])
+        offered.insert(SessionResume.dayKey(for: calendar.startOfDay(for: now), calendar: calendar))
+        defaults.set(Array(offered), forKey: Key.offeredMissedDays)
     }
 
     /// The phone was off and the alarm never rang (FLOW, Flow 1 edge cases):
