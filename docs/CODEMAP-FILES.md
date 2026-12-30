@@ -345,7 +345,7 @@ GymLock/Views/Onboarding/Pages/OBReflectPage.swift [157] OBReflectPage — Their
 GymLock/Views/Onboarding/Pages/OBSchedulePage.swift [651] OBSchedulePage,OBScheduleModel,Hold — Bedtime, wake-up and gym in minutes that never wrap, and the visit's length.
 GymLock/Views/Onboarding/Pages/OBSetupPage.swift [151] OBSetupPage — Switching it on: what iPhone will ask, and how far we are. The button is
 GymLock/Views/Onboarding/Pages/OBSolvePage.swift [201] OBSolvePage — How it works, in three tiles: the alarm rings, the apps lock, the gym
-GymLock/Views/Onboarding/Pages/OBStonePage.swift [337] OBStonePage,OBPopUpWatch,OBPlanText,OBStoneScene,Event,OBWeakHandler… — The commitment: the plan is said once, stones come together around it, the
+GymLock/Views/Onboarding/Pages/OBStonePage.swift [346] OBStonePage,OBPopUpWatch,OBPlanText,OBStoneScene,Event,OBWeakHandler… — The commitment: the plan is said once, stones come together around it, the
 GymLock/Views/Onboarding/Pages/OBVideoPage.swift [274] OBVideoPage,OBClipPlayer,OBClipView,Surface — The offer to leave a message for the day they want to skip.
 GymLock/Views/Onboarding/Pages/OBVisitsPage.swift [213] OBVisitsPage,Hold,OBVisitCount,OBVisitsHeadline — The paywall's first page: 66 visits around the logo, and the day the last
 GymLock/Views/Onboarding/Pages/OBWallPage.swift [524] OBChainsPage,OBWallPage,OBWallLine,OBShake,OBWallFilm,OBWallModel… — The first page: the app's own chains, broken by five taps. Exactly the

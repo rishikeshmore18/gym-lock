@@ -1,5 +1,7 @@
 # GymLock Codemap (read this first, ~1.5k tokens)
 Repo: rishikeshmore18/gym-lock. All Swift is under `ios-gymlock/GymLock/` (407 files, ~138k lines). Paths below are relative to that folder unless they start with `docs/` or a target name.
+
+`ios-gymlock/GymLock-Info.plist` holds the keys Xcode cannot make from build settings (background location, Instagram link). Everything else is still in the build settings.
 Docs: `docs/FLOW.md` (behaviour rules), `docs/UI-RULES.md` (design rules), `CLAUDE.md`, `rork.json`, `docs/hero-pack/` (Matrix/Ridge hero reference), `docs/intro-reference/` (intro images).
 Last mapped commit: 24e010e + feature/new-onboarding branch (2026-12-30).
 
