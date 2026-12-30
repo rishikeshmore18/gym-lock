@@ -213,9 +213,9 @@ final class OBFlow {
 
     var back: OBPage? {
         switch page {
-        case .chains, .wall, .open, .name where isPlayingText, .setup, .done, .offer: nil
+        case .chains, .wall, .open, .setup, .done, .offer: nil
         case .solve: .open
-        case .name: .solve
+        case .name: isPlayingText ? nil : .solve
         case .life: .name
         case .pattern: .life
         case .miss: .pattern
