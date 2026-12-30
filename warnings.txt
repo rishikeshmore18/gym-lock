@@ -1,0 +1,3 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Core/OBFlow.swift:216:43: warning: 'where' only applies to the second pattern match in this 'case'
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Dial/OBDialView.swift:231:28: warning: call to main actor-isolated static method 'ob' in a synchronous nonisolated context
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBWallPage.swift:154:41: warning: main actor-isolated property 'calm' can not be referenced from a Sendable closure
