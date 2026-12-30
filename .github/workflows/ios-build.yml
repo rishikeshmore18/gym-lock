@@ -9,11 +9,11 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        part: [walk]
+        part: [walk, pictures]
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -43,15 +43,15 @@ jobs:
           mkdir -p shots
           run() {
             D=$(xcrun simctl create "$1" "$2" "$RT"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
-            xcrun simctl install $D "$APP"
+            xcrun simctl install $D "$APP"; SIMCTL_CHILD_OB_PAGE=solve timeout 90 xcrun simctl launch $D $ID || true; sleep 25
             for P in $3; do
               N=${P%%:*}; S=${P##*:}
-              SIMCTL_CHILD_OB_FRESH=1 SIMCTL_CHILD_OB_PAGE=$N timeout 40 xcrun simctl launch --terminate-running-process $D $ID >/dev/null || true
+              SIMCTL_CHILD_OB_FRESH=1 SIMCTL_CHILD_OB_PAGE=$N timeout 60 xcrun simctl launch --terminate-running-process $D $ID >/dev/null || true
               sleep $S
               timeout 30 xcrun simctl io $D screenshot --type=jpeg "shots/$1-$N-$S.jpg" >/dev/null 2>&1 || true
             done
           }
-          timeout 1500 bash -c "$(declare -f run); APP='$APP' ID=$ID RT=$RT; run se 'iPhone SE (3rd generation)' 'solve:9 life:5 miss:6 deeper:5 days:6 bed:7 train:8 sched:9 apps:9 demo:7 video:6 day:12 price:7 setup:6'; run max 'iPhone 17 Pro Max' 'solve:9 miss:6 days:6 sched:9 apps:9 demo:7 video:6 day:12 price:7 setup:6'; run pad 'iPad Pro 11-inch (M4)' 'solve:9 days:6 sched:9 demo:7 day:12 setup:6'" || true
+          timeout 1700 bash -c "$(declare -f run); APP='$APP' ID=$ID RT=$RT; run se 'iPhone SE (3rd generation)' 'solve:9 days:6 bed:7 sched:9 apps:9 demo:7 day:12 price:7 setup:6'; run pad 'iPad Pro 11-inch (M4)' 'days:6 demo:7 day:12'; run max 'iPhone 17 Pro Max' 'days:6 day:12 price:7 setup:6'" || true
       - name: Save results
         if: always()
         run: |

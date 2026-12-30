@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class OnboardingWalk: XCTestCase {
     let app = XCUIApplication()
     let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
