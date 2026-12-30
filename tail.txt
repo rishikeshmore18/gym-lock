@@ -1,0 +1,30 @@
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'GymLockUITests' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/Frameworks
+
+CodeSign /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/PlugIns/GymLockUITests.xctest (in target 'GymLockUITests' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/PlugIns/GymLockUITests.xctest
+
+RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/PlugIns/GymLockUITests.xctest (in target 'GymLockUITests' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/PlugIns/GymLockUITests.xctest
+
+Touch /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/PlugIns/GymLockUITests.xctest (in target 'GymLockUITests' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /usr/bin/touch -c /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app/PlugIns/GymLockUITests.xctest
+
+CodeSign /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app (in target 'GymLockUITests' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app
+/tmp/dd/Build/Products/Debug-iphonesimulator/GymLockUITests-Runner.app: replacing existing signature
+
+** TEST BUILD SUCCEEDED **
+
