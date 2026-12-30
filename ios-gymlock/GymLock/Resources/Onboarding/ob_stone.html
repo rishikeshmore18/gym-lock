@@ -4456,7 +4456,7 @@ const warm=Promise.race([Promise.all([GL3.warm('stone'),document.fonts.load('900
 warm.then(()=>post('loaded'),()=>post('fail'));
 function fit(){document.documentElement.style.fontSize=u+'px';const s=document.documentElement.style;s.setProperty('--sat',C.top+'px');s.setProperty('--sab',C.bottom+'px')}
 const frame=()=>{const sat=C.top,top=sat+5.9*u,bot=offT($('.fst4'),L)-1*u,h=Math.min(57*u,(bot-top)/.6),cy=(top+bot)/2;S3.frame={x:L.clientWidth/2,y:cy+.087*h,h}};
-async function start(c){C=c;S={reason:c.reason};calm=!!c.calm;u=c.unit;const me=++run;end=0;ok=false;held=0;fin=!!c.finished;fit();
+async function start(c){C=c;S={reason:c.reason};calm=!!c.calm;u=c.unit;const me=++run;/* the app may still be laying the view out: measure nothing before it has its size */while(!L.clientWidth||!L.clientHeight){await new Promise(r=>setTimeout(r,16));if(me!==run)return}end=0;ok=false;held=0;fin=!!c.finished;fit();
   $('.p4h').replaceChildren();$('.fsl').replaceChildren();ln.style.visibility='';bar._s.p.p=0;bar._s.m.p=0;bar.draw(bar._s);
   const rw=$$('.p4r'),sayB=$('.p4h');
   val=rw.map((w,i)=>{const b=$('b',w),s=$('span',w),l=$('u',w);[b,s,l].forEach(e=>{e._tok=(e._tok||0)+1;live.delete(e);e.style.transform='';e.style.opacity=''});b.style.fontSize='';s.textContent=c.names[i];b.textContent=c.rows[i];const mx=w.clientWidth-s.offsetWidth,full=w.clientWidth;if(b.offsetWidth>mx)b.style.fontSize=`${1.8*mx/b.offsetWidth}rem`;const k=Math.min(1.62,full/b.offsetWidth);return{b,s,l,k,x:-s.offsetWidth,y:offT(sayB,L)+sayB.offsetHeight/2+.25*u-offT(b,L)-b.offsetHeight/2}});
@@ -4480,6 +4480,7 @@ const up=()=>{if(dg){dg=null;S3.tilt(0,0,.8);S3.light(-.75,.8,1)}};L.addEventLis
 function burst(){if(end)return;end=1;up();kick(1);S3&&S3.burst();val.forEach((v,i)=>[v.b,v.s,v.l].forEach(e=>sp(e,{o:0},{r:.3,delay:i*30})));say(C.stays)}
 function stop(){run++;cue=null;if(S3){S3.on=null;S3.live=0;GL3.stop(S3)}}
 function layout(c){Object.assign(C,c);u=C.unit;fit();if(S3){frame();S3.w=0}bar.draw(bar._s)}
+addEventListener('resize',()=>{if(C.unit&&S3&&L.clientWidth){frame();S3.w=0}});
 window.OBStone={start,burst,stop,layout,hold:v=>{held=clamp(v,0,1)}};
 })();
 </script></body></html>
