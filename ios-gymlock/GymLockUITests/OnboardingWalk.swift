@@ -17,9 +17,9 @@ final class OnboardingWalk: XCTestCase {
         shot("before-" + title.filter(\.isLetter))
         let end = Date().addingTimeInterval(limit)
         while Date() < end {
-            if b.exists, b.isHittable { b.tap() }
+            if b.exists, b.isEnabled { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
             wait(0.8)
-            if !b.exists || !b.isHittable { break }
+            if !b.exists { break }
         }
         shot("after-" + title.filter(\.isLetter))
     }

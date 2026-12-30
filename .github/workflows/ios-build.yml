@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [walk, walk-se]
+        part: [walk, walk-pad]
         os: [macos-26]
     steps:
       - uses: actions/checkout@v4
