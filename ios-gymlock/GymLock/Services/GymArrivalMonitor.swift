@@ -132,6 +132,12 @@ final class GymArrivalMonitor: NSObject {
 
     // MARK: - Monitoring
 
+    /// Whether this build may use location in the background (`GymLock-Info.plist`).
+    private static let hasLocationMode: Bool = {
+        let modes = Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String]
+        return modes?.contains("location") == true
+    }()
+
     /// Registers the long-lived geofence around the gym.
     ///
     /// Kept armed between sessions rather than started per morning: region
@@ -145,7 +151,9 @@ final class GymArrivalMonitor: NSObject {
 
         // The dwell check has to run in the background for a visit with no
         // alarm, which the location background mode allows with Always.
-        manager.allowsBackgroundLocationUpdates = canDetectInBackground
+        // iOS ends the app if this is switched on in a build whose Info.plist
+        // does not name that mode, so the build is asked first.
+        manager.allowsBackgroundLocationUpdates = canDetectInBackground && Self.hasLocationMode
 
         // Replace rather than add, so changing gym cannot leave the old fence
         // running and unlocking apps at a place the user no longer trains.

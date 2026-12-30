@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Only the keys Xcode cannot make from build settings: it drops
+	     INFOPLIST_KEY_UIBackgroundModes without a word. Everything else still
+	     comes from the build settings and is merged in. Keep this file outside
+	     the GymLock folder, or it is copied into the app twice. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>instagram-stories</string>
+	</array>
+</dict>
+</plist>
