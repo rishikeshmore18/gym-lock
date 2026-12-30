@@ -150,7 +150,7 @@ struct OBWallPage: View {
             Text("Tap to break the wall")
                 .font(.ob(m.r(1.65), 600))
                 .foregroundStyle(.white)
-                .keyframeAnimator(initialValue: CGFloat(1), trigger: wall.pulse) { content, scale in
+                .keyframeAnimator(initialValue: CGFloat(1), trigger: wall.pulse) { [calm] content, scale in
                     content.scaleEffect(calm ? 1 : scale)
                 } keyframes: { _ in
                     SpringKeyframe(1.12, duration: 0.18)

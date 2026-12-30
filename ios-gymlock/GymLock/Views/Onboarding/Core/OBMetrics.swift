@@ -91,7 +91,7 @@ nonisolated enum OBType {
 
 extension Font {
     /// SF at `size` points and a CSS style weight.
-    static func ob(_ size: CGFloat, _ css: CGFloat = 500) -> Font {
+    nonisolated static func ob(_ size: CGFloat, _ css: CGFloat = 500) -> Font {
         Font(OBType.uiFont(size, css) as CTFont)
     }
 }
