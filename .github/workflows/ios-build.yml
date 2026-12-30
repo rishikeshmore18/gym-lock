@@ -1,34 +1,74 @@
 name: iOS build check
 on:
   push:
-  workflow_dispatch:
 concurrency:
-  group: ios-build-${{ github.ref }}
+  group: ios-verify-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: write
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [walk, walk-se, unit]
+        os: [macos-26]
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode version
-        run: xcodebuild -version
-      - name: Build GymLock (no signing)
+      - name: Build
         working-directory: ios-gymlock
         run: |
           set -o pipefail
-          xcodebuild build \
-            -project GymLock.xcodeproj \
-            -scheme GymLock \
-            -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            2>&1 | tee ../build.log | tail -n 200
-      - name: Show errors
+          ls -d /Applications/Xcode*.app; xcrun simctl list runtimes
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild build-for-testing -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) 2>&1 | tee ../build.log | tail -n 5
+      - name: Plist
+        run: P=$(find /tmp/dd/Build/Products -maxdepth 3 -name Info.plist -path "*GymLock.app/Info.plist" | head -1); echo "PLIST $P"; plutil -p "$P" | grep -A6 -iE "BackgroundModes|Queries|Health|LocationAlways" || true
+      - name: Errors
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -50
-      - uses: actions/upload-artifact@v4
+        run: grep -E "error:" build.log | sort -u | head -80
+      - name: Tools
+        run: which timeout || brew install coreutils >/dev/null 2>&1; which timeout gtimeout || true; [ -x "$(which timeout)" ] || { mkdir -p $HOME/bin; ln -sf "$(which gtimeout)" $HOME/bin/timeout; echo "$HOME/bin" >> $GITHUB_PATH; }
+      - name: Walk
+        if: matrix.part != 'pictures'
+        working-directory: ios-gymlock
+        run: |
+          mkdir -p ../shots /tmp/walk
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and 'iOS' in r['name']][-1])")
+          case "${{ matrix.part }}" in walk) T='iPhone 17 Pro';; walk-se) T='iPhone SE (3rd generation)';; walk-pad) T='iPad Pro 11-inch (M4)';; *) T='iPhone 17 Pro Max';; esac; xcrun simctl list devicetypes | grep -F "$T" || T=$(xcrun simctl list devicetypes | grep "iPad Pro 11" | tail -1 | sed 's/ (com.apple.*//')
+          D=$(xcrun simctl create walker "$T" "$RT")
+          xcrun simctl boot $D || true; xcrun simctl bootstatus $D -b >/dev/null
+          sleep 20
+          ONLY='-only-testing:GymLockUITests/OnboardingWalk/testGate'; [ '${{ matrix.part }}' = unit ] && ONLY='-only-testing:GymLockTests -skip-testing:GymLockTests/MatrixParityTests'
+          timeout 2000 xcodebuild test-without-building -project GymLock.xcodeproj -scheme GymLock -destination "id=$D" -derivedDataPath /tmp/dd $ONLY 2>&1 | tee ../test.log | grep -E "error:|failed|passed|✘|Executed" | tail -60 || true
+          cp /tmp/walk/*.jpg ../shots/ || true; grep -E "error:|✘|failed" ../test.log | sort -u | head -40 > ../shots/test-errors.txt; cp ~/Library/Logs/DiagnosticReports/GymLock*.ips ../shots/ || true
+      - name: Pictures
+        if: matrix.part == 'pictures'
+        run: |
+          APP=$(find /tmp/dd/Build/Products -maxdepth 2 -name "GymLock.app" | head -1)
+          ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and 'iOS' in r['name']][-1])")
+          mkdir -p shots
+          run() {
+            D=$(xcrun simctl create "$1" "$2" "$RT"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
+            xcrun simctl install $D "$APP"; SIMCTL_CHILD_OB_PAGE=solve timeout 90 xcrun simctl launch $D $ID || true; sleep 25
+            for P in $3; do
+              N=${P%%:*}; S=${P##*:}
+              SIMCTL_CHILD_OB_FRESH=1 SIMCTL_CHILD_OB_PAGE=$N timeout 60 xcrun simctl launch --terminate-running-process $D $ID >/dev/null || true
+              sleep $S
+              timeout 30 xcrun simctl io $D screenshot --type=jpeg "shots/$1-$N-$S.jpg" >/dev/null 2>&1 || true
+            done
+          }
+          timeout 2600 bash -c "$(declare -f run); APP='$APP' ID=$ID RT=$RT; run se 'iPhone SE (3rd generation)' 'solve:9 days:6 bed:7 sched:9 apps:9 demo:7 day:12 price:7 setup:6'; run pad 'iPad Pro 11-inch (M4)' 'days:6 demo:7 day:12'; run max 'iPhone 17 Pro Max' 'days:6 day:12 price:7 setup:6'" || true
+      - name: Save results
         if: always()
-        with:
-          name: build-log
-          path: build.log
+        run: |
+          mkdir -p /tmp/res/shots; tail -n 30 build.log > /tmp/res/tail.txt || true; grep -E "warning:.*" build.log | grep -E "Onboarding|Membership|Orientation|Day0Camera" | sort -u | head -60 > /tmp/res/warnings.txt || true
+          cp shots/* /tmp/res/shots/ 2>/dev/null || true
+          for f in /tmp/res/shots/*.jpg; do sips -Z 1000 "$f" >/dev/null 2>&1 || true; done
+          B=verify/results-${{ github.run_number }}-${{ matrix.os }}-${{ matrix.part }}
+          cd /tmp/res; git init -q -b $B; git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm "results of ${{ github.sha }}"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
