@@ -70,7 +70,9 @@ struct MembershipTests {
         let coordinator = GymSessionCoordinator(
             defaults: defaults, alarms: alarms, shield: DemoShieldService(defaults: defaults)
         )
-        coordinator.bindStoreOnly(home(defaults))
+        let store = home(defaults)
+        coordinator.bindStoreOnly(store)
+        defer { withExtendedLifetime(store) {} }
         await coordinator.syncAlarms()
         #expect(await !alarms.scheduledSlotIDs().isEmpty)
 
@@ -89,7 +91,9 @@ struct MembershipTests {
         shield.setDemoSelection(count: 3)
         shield.apply(until: Date().addingTimeInterval(3600), sessionID: nil, owner: .windDown)
         let coordinator = GymSessionCoordinator(defaults: defaults, alarms: RecordingAlarmScheduler(), shield: shield)
-        coordinator.bindStoreOnly(home(defaults))
+        let store = home(defaults)
+        coordinator.bindStoreOnly(store)
+        defer { withExtendedLifetime(store) {} }
 
         coordinator.setMembership(isOpen: false)
         #expect(!shield.isShielded)
@@ -105,6 +109,7 @@ struct MembershipTests {
         )
         let store = home(defaults)
         coordinator.bindStoreOnly(store)
+        defer { withExtendedLifetime(store) {} }
         coordinator.setMembership(isOpen: false)
         coordinator.beginSession(for: store.plan.enabledSlots.first)
         #expect(!coordinator.isSessionLive)
@@ -117,6 +122,7 @@ struct MembershipTests {
         let coordinator = GymSessionCoordinator(defaults: defaults, alarms: RecordingAlarmScheduler(), shield: shield)
         let store = home(defaults)
         coordinator.bindStoreOnly(store)
+        defer { withExtendedLifetime(store) {} }
         coordinator.beginSession(for: store.plan.enabledSlots.first, startsRinger: false)
         #expect(coordinator.isSessionLive)
 

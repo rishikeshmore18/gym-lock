@@ -320,7 +320,7 @@ GymLock/Views/Onboarding/Core/OBSVGPath.swift [234]  — Reads the path strings 
 GymLock/Views/Onboarding/Core/OBSprings.swift [169] OBTicker,OBDriver — One number on a spring: where it is, how fast it moves, where it is going.
 GymLock/Views/Onboarding/Core/OBSystem.swift [236] OBSystem,Answer,Step,OBChosenApp — Everything the onboarding asks iPhone for, with the real answers.
 GymLock/Views/Onboarding/Core/OBText.swift [349] OBHeadline,OBSay,OBSayLine,OBParagraph,OBOptionalItem — Headlines set the way the design sets them: tight lines, balanced breaks,
-GymLock/Views/Onboarding/Dial/OBDial.swift [281] OBDial — The one object that lives through the whole onboarding.
+GymLock/Views/Onboarding/Dial/OBDial.swift [291] OBDial — The one object that lives through the whole onboarding.
 GymLock/Views/Onboarding/Dial/OBDialView.swift [374] OBDialView,Star,Mark — Draws the dial, one moment at a time, from the numbers in `OBDial`.
 GymLock/Views/Onboarding/Intro/GymLockIntroView.swift [179] GymLockIntroVariant,GymLockIntroView,GymLockIntroWebView,Coordinator,WeakScriptMessageHandler — GymLock
 GymLock/Views/Onboarding/Intro/IntroHaptics.swift [186] IntroHaptics — GymLock
@@ -427,7 +427,7 @@ GymLockTests/HallOfFameModelTests.swift [304] HallOfFameModelTests — Fixed cal
 GymLockTests/LaunchCoverTests.swift [108] LaunchCoverTests
 GymLockTests/MatrixParityTests.swift [32] MatrixParityTests — The Matrix port against the TypeScript golden values.
 GymLockTests/MatrixWakeParityTests.swift [12] MatrixWakeParityTests — The wake page's Matrix renderer against the web prototype's golden values
-GymLockTests/MembershipTests.swift [180] MembershipTests — Without a plan Home can be seen and nothing more: nothing rings, nothing
+GymLockTests/MembershipTests.swift [186] MembershipTests — Without a plan Home can be seen and nothing more: nothing rings, nothing
 GymLockTests/MomentumFieldTests.swift [188] MomentumFieldTests — The Momentum card counts what the streak counts (FLOW, item 19a): distinct
 GymLockTests/NotificationRouteTests.swift [235] NotificationRouteTests — `docs/FLOW.md`, item 12: only alarm notifications may start a session.
 GymLockTests/OnboardingTests.swift [141] OnboardingTests — What the new onboarding promises: the answers become the plan exactly as
