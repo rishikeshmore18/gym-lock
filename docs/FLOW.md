@@ -647,7 +647,7 @@ Paths are under `ios-gymlock/GymLock/`, as of commit `40b723c`. This map is for 
 | Progress photos | `Services/ProgressPhotoStore.swift`, `Views/Progress/ProgressPhotosCard.swift`, `Views/Progress/ProgressTabView.swift` |
 | Share stickers ("verified") | `Models/Share/Milestone.swift` |
 | Home banner and streak card | `Views/Home/TodayHomeView.swift`, `Views/Home/StreakCard.swift` |
-| Onboarding days-per-week picker | `Views/Onboarding/System/FrequencyPages.swift` |
+| Onboarding days-per-week picker | `Views/Onboarding/Pages/OBDaysPage.swift` |
 | Install date (used for freeze timing) | `Utilities/AppInstallDate.swift` |
 | Debug simulator (test any state without waiting for a real alarm) | `Services/GymSessionCoordinator+Debug.swift`, `Views/Morning/DebugMorningPanel.swift` |
 | Tests | `ios-gymlock/GymLockTests/` (for example `StreakEngineTests`, `SleepScheduleTests`, `SessionResumeTests`, `DayDialTests`) |
