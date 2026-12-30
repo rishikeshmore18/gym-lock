@@ -99,7 +99,7 @@ struct OBVideoPage: View {
     }
 
     private var frameLabel: String {
-        if message == nil { return "Video message, 20 seconds. \(flow.answers.reason)" }
+        if message == nil { return "Video message, up to 30 seconds. \(flow.answers.reason)" }
         return clip.isPlaying ? "Stop your message" : "Play your message"
     }
 
@@ -127,7 +127,7 @@ struct OBVideoPage: View {
     }
 
     private var length: some View {
-        Text("0:20")
+        Text("0:30")
             .font(.ob(m.r(1.5), 600))
             .monospacedDigit()
             .foregroundStyle(.white)

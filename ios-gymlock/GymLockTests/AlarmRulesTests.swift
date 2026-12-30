@@ -559,6 +559,15 @@ struct AlarmRulesTests {
         #expect(coordinator.route == nil)
     }
 
+    @Test func nothingRingsOrLocksBeforeSetupIsDone() {
+        let rang = Calendar.current.dateComponents([.hour, .minute], from: Date().addingTimeInterval(-300))
+        let (coordinator, store, _) = makeCoordinator(rhythm: rhythm(wake: t(rang.hour ?? 9, rang.minute ?? 0), gym: nil))
+        store.stage = .onboarding
+        #expect(coordinator.isSettingUp)
+        coordinator.applicationDidBecomeActive()
+        #expect(!coordinator.isSessionLive)
+    }
+
     // MARK: - Old saved data
 
     @Test func anOldPlanWithASingleOverrideDecodesIntoTheList() throws {

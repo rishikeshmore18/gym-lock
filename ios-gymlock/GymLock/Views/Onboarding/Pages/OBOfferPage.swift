@@ -109,12 +109,11 @@ struct OBOfferPage: View {
     }
 
     private var strike: some View {
-        GeometryReader { proxy in
-            tone.text
-                .frame(width: proxy.size.width + m.r(0.8), height: m.r(0.22))
-                .scaleEffect(x: isStruck ? 1 : 0, anchor: .leading)
-                .offset(x: -m.r(0.4), y: proxy.size.height * 0.52)
-        }
+        tone.text
+            .frame(height: m.r(0.22))
+            .padding(.horizontal, -m.r(0.4))
+            .scaleEffect(x: isStruck ? 1 : 0, anchor: .leading)
+            .offset(y: m.r(0.15))
         .accessibilityHidden(true)
     }
 

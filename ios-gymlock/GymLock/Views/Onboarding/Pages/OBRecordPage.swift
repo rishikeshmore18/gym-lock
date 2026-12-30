@@ -1,10 +1,9 @@
 import AVFoundation
-import Combine
 import Observation
 import SwiftUI
 import UIKit
 
-/// The camera, for the 20-second message.
+/// The camera, for the message to the day they want to skip.
 struct OBRecordPage: View {
     @Environment(OBFlow.self) private var flow
     @Environment(OBLayer.self) private var layer
@@ -13,7 +12,6 @@ struct OBRecordPage: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var take = OBRecordTake()
-    @State private var line = 0
     @State private var hasArrived = false
 
     private static let lines = ["Why did you start?", "What does skipping cost you?", "What do you need to hear?"]
@@ -22,16 +20,19 @@ struct OBRecordPage: View {
         ZStack {
             viewfinder
             shade
-            problem
-            if isUsable {
-                question
-                bottom
+            if let problem = take.problem {
+                trouble(problem)
+            } else {
+                TimelineView(.animation(paused: take.startedAt == nil)) { context in
+                    controls(elapsed(at: context.date))
+                }
             }
         }
         .frame(width: m.size.width, height: m.size.height)
         .foregroundStyle(.white)
         .opacity(hasArrived || layer.isStill ? 1 : 0)
         .animation(.easeOut(duration: 0.3), value: hasArrived)
+        .animation(.easeOut(duration: 0.3), value: take.problem)
         .onAppear {
             hasArrived = true
             take.open(flow)
@@ -43,48 +44,34 @@ struct OBRecordPage: View {
         .onChange(of: flow.signal) { _, signal in
             guard !layer.isLeaving else { return }
             if signal?.kind == .recordAgain {
-                line = 0
                 take.again()
             } else if signal?.kind == .keepVideo {
                 take.keep()
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase != .active else { return }
-            take.clip.pause()
-            if phase == .background { take.stop() }
-        }
-        // A call takes the camera away: what was said is kept.
-        .onReceive(NotificationCenter.default.publisher(for: AVCaptureSession.wasInterruptedNotification).receive(on: RunLoop.main)) { _ in
-            take.stop()
-        }
-        .task(id: take.startedAt) { await changeLines() }
-    }
-
-    private var isUsable: Bool {
-        switch take.camera.availability {
-        case .preparing, .ready: true
-        default: take.media != nil
+            switch phase {
+            case .active: take.comeBack()
+            case .background: take.goAway()
+            default: take.clip.pause()
+            }
         }
     }
 
-    private var isReview: Bool { take.media != nil }
-
-    /// The questions move on at 7 and 14 seconds.
-    private func changeLines() async {
-        guard take.startedAt != nil else { return }
-        line = 0
-        for next in 1...2 {
-            try? await Task.sleep(for: .seconds(7))
-            guard !Task.isCancelled, take.startedAt != nil else { return }
-            line = next
-        }
+    private func elapsed(at date: Date) -> Double {
+        if let start = take.startedAt { return min(OBRecordTake.longest, max(0, date.timeIntervalSince(start))) }
+        return take.isReview || take.phase == .saving ? take.duration : 0
     }
 
     // MARK: Picture
 
     private var viewfinder: some View {
         ZStack {
+            if let session = take.session {
+                OBCameraView(session: session) { take.pictureChanged($0) }
+                    .accessibilityHidden(true)
+            }
+            // A curtain, not a hidden camera: it lifts when a picture is there.
             LinearGradient(
                 stops: [
                     Gradient.Stop(color: Color(obHex: 0x4A4A4E), location: 0),
@@ -93,11 +80,9 @@ struct OBRecordPage: View {
                 startPoint: UnitPoint(x: 0.4, y: 0),
                 endPoint: UnitPoint(x: 0.6, y: 1)
             )
-            if take.camera.availability == .ready {
-                CameraPreview(session: take.camera.session)
-                    .accessibilityHidden(true)
-            }
-            if isReview {
+            .opacity(take.hasPicture ? 0 : 1)
+            .animation(.easeOut(duration: 0.4), value: take.hasPicture)
+            if take.isReview {
                 OBClipView(player: take.clip.player)
                     .contentShape(.rect)
                     .onTapGesture { take.replay() }
@@ -105,8 +90,11 @@ struct OBRecordPage: View {
                     .accessibilityLabel("Play your message")
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { take.replay() }
+                    .transition(.opacity)
             }
         }
+        .frame(width: m.size.width, height: m.size.height)
+        .clipped()
     }
 
     private var shade: some View {
@@ -123,34 +111,38 @@ struct OBRecordPage: View {
         .allowsHitTesting(false)
     }
 
-    /// No camera, or no permission: say so, and Back still works.
-    @ViewBuilder
-    private var problem: some View {
-        if !isUsable {
-            Text(problemText)
-                .font(.ob(m.r(1.65), 500))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, m.r(4))
+    /// Says what is wrong. The button below offers the way on.
+    private func trouble(_ problem: OBRecordTake.Problem) -> some View {
+        VStack(spacing: m.r(1.2)) {
+            Text(problem.title)
+                .font(.ob(m.r(2.4), 700))
+                .tracking(-0.02 * m.r(2.4))
+            Text(problem.detail)
+                .font(.ob(m.r(1.6), 450))
+                .opacity(0.72)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, m.r(4))
+        .frame(width: m.column)
+        .padding(.bottom, m.r(8))
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Words and controls
+
+    private func controls(_ seconds: Double) -> some View {
+        ZStack {
+            question(seconds)
+            clockAndButton(seconds)
+            hint(seconds)
         }
     }
 
-    private var problemText: String {
-        switch take.camera.availability {
-        case .permissionDenied: "Camera is off. You can add this later."
-        case .noCameraFound: "This device has no camera. You can add this later."
-        default: "The camera could not be opened. You can add this later."
-        }
-    }
-
-    // MARK: Words
-
-    private var shownLine: String {
-        isReview ? "This is the you who meant it." : Self.lines[min(line, Self.lines.count - 1)]
-    }
-
-    private var question: some View {
-        let text = shownLine
+    /// The questions move on at 10 and 20 seconds.
+    private func question(_ seconds: Double) -> some View {
+        let index = take.isReview ? 0 : min(Int(seconds / 10), Self.lines.count - 1)
+        let text = take.isReview ? "This is the you who meant it." : Self.lines[index]
         let swap: AnyTransition = calm ? .opacity : .asymmetric(
             insertion: AnyTransition.offset(y: m.px(16)).combined(with: .opacity).animation(.ob(0.4, delay: 0.08)),
             removal: AnyTransition.offset(y: m.px(-16)).combined(with: .opacity).animation(.ob(0.3))
@@ -171,49 +163,28 @@ struct OBRecordPage: View {
         .allowsHitTesting(false)
     }
 
-    // MARK: Controls
-
-    private var bottom: some View {
-        ZStack(alignment: .bottom) {
-            Color.clear.allowsHitTesting(false)
-            TimelineView(.animation(paused: take.startedAt == nil)) { context in
-                clockAndButton(elapsed(at: context.date))
-            }
-            Text("Only you can see this.")
-                .font(.ob(m.r(1.4), 400))
-                .opacity(isReview ? 0 : 0.8)
-                .animation(.ob(0.3), value: isReview)
-                .padding(.bottom, m.safeBottom + m.r(2.4))
-                .allowsHitTesting(false)
-        }
-    }
-
-    private func elapsed(at date: Date) -> Double {
-        if let start = take.startedAt { return min(OBRecordTake.length, max(0, date.timeIntervalSince(start))) }
-        return isReview ? take.duration : 0
-    }
-
     private func clockAndButton(_ seconds: Double) -> some View {
         let whole = Int(seconds)
         let clock = "0:\(whole < 10 ? "0" : "")\(whole)"
-        let resting = m.safeBottom + m.r(16.4)
         return ZStack(alignment: .bottom) {
             Color.clear.allowsHitTesting(false)
             Text(clock)
                 .font(.ob(m.r(2.2), 600))
                 .monospacedDigit()
-                .padding(.bottom, isReview ? flow.footHeight + m.px(16) : resting)
+                .padding(.bottom, take.isReview ? flow.footHeight + m.px(16) : m.safeBottom + m.r(16.4))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            recordButton(progress: take.startedAt == nil ? 0 : seconds / OBRecordTake.length, clock: clock)
+            recordButton(seconds, clock: clock)
                 .padding(.bottom, m.safeBottom + m.r(6.4))
         }
     }
 
-    private func recordButton(progress: Double, clock: String) -> some View {
+    private func recordButton(_ seconds: Double, clock: String) -> some View {
         let isRecording = take.startedAt != nil
+        let canStop = isRecording && seconds >= OBRecordTake.shortest
+        let isWaiting = !isRecording && !take.canRecord
+        let progress = isRecording ? seconds / OBRecordTake.longest : 0
         let z: CGFloat = isRecording ? 1 : 0
-        let side = m.r(9)
         let width = m.r(0.5)
         return Button {
             guard !layer.isLeaving else { return }
@@ -223,6 +194,13 @@ struct OBRecordPage: View {
                 Circle()
                     .stroke(Color.white.opacity(0.35), lineWidth: width)
                     .padding(m.r(0.3))
+                // Where stopping starts to be possible.
+                Capsule()
+                    .fill(Color.white)
+                    .frame(width: m.r(0.28), height: m.r(1.1))
+                    .offset(y: -m.r(4.2))
+                    .rotationEffect(.degrees(360 * OBRecordTake.shortest / OBRecordTake.longest))
+                    .opacity(isRecording && !canStop ? 1 : 0)
                 Circle()
                     .trim(from: 0, to: CGFloat(progress))
                     .stroke(Color.white, style: StrokeStyle(lineWidth: width, lineCap: .round))
@@ -232,132 +210,311 @@ struct OBRecordPage: View {
                 RoundedRectangle(cornerRadius: m.r(3.3 - z * 2.5), style: .circular)
                     .fill(OBTone.coral)
                     .frame(width: m.r(6.6 - z * 3.4), height: m.r(6.6 - z * 3.4))
+                    .opacity(isRecording && !canStop ? 0.45 : 1)
+                    .scaleEffect(canStop && !calm ? 1.08 : 1)
+                    .animation(.ob(0.35, 0.7, calm: calm), value: canStop)
                     .animation(.ob(isRecording ? 0.35 : 0.3, calm: calm), value: isRecording)
             }
-            .frame(width: side, height: side)
+            .frame(width: m.r(9), height: m.r(9))
+            .opacity(isWaiting ? 0.4 : 1)
+            .animation(.easeOut(duration: 0.25), value: isWaiting)
             .contentShape(.circle)
         }
         .buttonStyle(OBPressStyle())
-        .scaleEffect(isReview && !calm ? 0.6 : 1)
-        .opacity(isReview ? 0 : 1)
-        .animation(.ob(isReview ? 0.35 : 0.4, calm: calm), value: isReview)
-        .allowsHitTesting(!isReview)
-        .accessibilityHidden(isReview)
+        .scaleEffect(take.isReview && !calm ? 0.6 : 1)
+        .opacity(take.isReview ? 0 : 1)
+        .animation(.ob(take.isReview ? 0.35 : 0.4, calm: calm), value: take.isReview)
+        .allowsHitTesting(!take.isReview)
+        .accessibilityHidden(take.isReview)
         .accessibilityLabel(isRecording ? "Stop recording" : "Record")
         .accessibilityValue(clock)
+        .accessibilityHint(isRecording && !canStop ? "You can stop after 5 seconds" : "")
+        .onChange(of: canStop) { _, can in
+            if can { OBFeedback.select() }
+        }
+    }
+
+    private func hint(_ seconds: Double) -> some View {
+        let text: String = if take.startedAt != nil {
+            if seconds < OBRecordTake.shortest {
+                "You can stop after 5 seconds."
+            } else {
+                "Tap to stop."
+            }
+        } else if take.isSilent {
+            "Microphone is off. This will have no sound."
+        } else {
+            "Only you can see this."
+        }
+        return Text(text)
+            .font(.ob(m.r(1.4), 400))
+            .contentTransition(.opacity)
+            .animation(.easeOut(duration: 0.25), value: text)
+            .opacity(take.isReview ? 0 : 0.8)
+            .animation(.ob(0.3), value: take.isReview)
+            .scaleEffect(take.isTooEarly && !calm ? 1.06 : 1)
+            .animation(.ob(0.25, 0.6), value: take.isTooEarly)
+            .padding(.bottom, m.safeBottom + m.r(2.4))
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .allowsHitTesting(false)
     }
 }
 
 // MARK: - One take
 
 /// The camera and the clip that is not kept yet.
+///
+/// Nothing here waits for ever: opening, starting and saving each have a limit,
+/// and past it the page says so and offers a way on.
 @Observable
 @MainActor
-private final class OBRecordTake {
-    static let length: Double = 20
-    private static let shortest: Double = 2
+final class OBRecordTake {
+    static let longest: Double = 30
+    /// A message can be stopped from here on.
+    static let shortest: Double = 5
 
-    private(set) var camera = Day0CameraModel()
+    enum Phase: Equatable { case opening, ready, starting, recording, saving, review }
+
+    enum Problem: Equatable {
+        case denied, noCamera, noPicture, busy, failed
+
+        var title: String {
+            switch self {
+            case .denied: "Camera is off."
+            case .noCamera: "No camera here."
+            case .noPicture: "No picture yet."
+            case .busy: "The camera is busy."
+            case .failed: "The camera did not open."
+            }
+        }
+
+        var detail: String {
+            switch self {
+            case .denied: "Turn it on in Settings to leave yourself a message."
+            case .noCamera: "This device has no camera to record with."
+            case .noPicture: "The camera is on, but it sends no picture."
+            case .busy: "Another app or a call is using it."
+            case .failed: "Something stopped it. It often works the second time."
+            }
+        }
+    }
+
+    private(set) var phase: Phase = .opening
+    private(set) var problem: Problem?
+    private(set) var session: AVCaptureSession?
+    private(set) var hasPicture = false
+    private(set) var isSilent = false
+    /// The camera's own start, not the tap.
     private(set) var startedAt: Date?
-    /// Recorded, not yet kept.
-    private(set) var media: Day0Media?
     private(set) var duration: Double = 0
+    /// Pressed before a stop was possible: the hint answers.
+    private(set) var isTooEarly = false
     let clip = OBClipPlayer()
 
+    var isReview: Bool { phase == .review }
+    var canRecord: Bool { phase == .ready && hasPicture }
+
     @ObservationIgnored private weak var flow: OBFlow?
+    @ObservationIgnored private var camera: OBMessageCamera?
+    @ObservationIgnored private var media: Day0Media?
     @ObservationIgnored private var isGone = false
-    /// Set when the finger stopped it, so the length is the one it saw.
-    @ObservationIgnored private var stoppedAt: Date?
-    @ObservationIgnored private var wasIdleTimerOff = false
-    @ObservationIgnored private var playback: Task<Void, Never>?
+    @ObservationIgnored private var limit: Task<Void, Never>?
+    @ObservationIgnored private var hintTask: Task<Void, Never>?
+    @ObservationIgnored private var awake: Bool?
+
+    // MARK: Opening
 
     func open(_ flow: OBFlow) {
         guard self.flow == nil else { return }
         self.flow = flow
-        startCamera()
+        openCamera()
     }
 
-    private func startCamera() {
-        camera.maximumDuration = Self.length
-        camera.start(
-            onCaptured: { [weak self] media in
-                // Nobody is left to keep it.
-                guard let self, !isGone else {
-                    OBRecordTake.delete(media)
+    private func openCamera() {
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return fail(.denied) }
+        problem = nil
+        phase = .opening
+        flow?.recorder = .ready
+        let camera = self.camera ?? OBMessageCamera(send: { [weak self] event in
+            Task { @MainActor [weak self] in
+                guard let self else {
+                    if case let .ended(url?, _) = event { try? FileManager.default.removeItem(at: url) }
                     return
                 }
-                captured(media)
-            },
-            onFailure: { [weak self] _ in self?.failed() }
-        )
+                self.handle(event)
+            }
+        })
+        self.camera = camera
+        session = camera.session
+        camera.start()
+        allow(6) { $0.fail(.noPicture) }
     }
 
+    /// A picture is really on the screen, or it is gone.
+    func pictureChanged(_ new: Bool) {
+        guard !isGone, new != hasPicture else { return }
+        hasPicture = new
+        guard new else { return }
+        // It came late, after the page had given up on it.
+        if problem == .noPicture || problem == .busy {
+            problem = nil
+            phase = .opening
+            flow?.recorder = .ready
+        }
+        if phase == .opening { becomeReady() }
+    }
+
+    private func becomeReady() {
+        limit?.cancel()
+        phase = .ready
+    }
+
+    private func handle(_ event: OBMessageCamera.Event) {
+        // What is left of a page that is gone is thrown away.
+        guard !isGone else {
+            if case let .ended(url?, _) = event { try? FileManager.default.removeItem(at: url) }
+            return
+        }
+        switch event {
+        case let .running(hasSound):
+            isSilent = !hasSound
+            if problem == .busy || problem == .failed {
+                problem = nil
+                flow?.recorder = .ready
+                phase = .opening
+                if !hasPicture { allow(6) { $0.fail(.noPicture) } }
+            }
+            if phase == .opening, hasPicture { becomeReady() }
+        case .noCamera: fail(.noCamera)
+        case .failed: if phase != .review { fail(.failed) }
+        case .interrupted:
+            // A recording that was cut off arrives by itself, as far as it got.
+            if phase == .opening || phase == .ready { fail(.busy) }
+        case .began: began()
+        case let .ended(url, seconds): ended(url, seconds)
+        }
+    }
+
+    private func fail(_ new: Problem) {
+        limit?.cancel()
+        settle()
+        problem = new
+        flow?.recorder = new == .denied ? .denied : .problem
+        OBFeedback.boundary()
+        UIAccessibility.post(notification: .announcement, argument: "\(new.title) \(new.detail)")
+    }
+
+    // MARK: Recording
+
     func press() {
-        if startedAt == nil { record() } else { stop() }
+        switch phase {
+        case .ready where hasPicture: record()
+        case .recording: stopIfLongEnough()
+        default: OBFeedback.boundary()
+        }
     }
 
     private func record() {
-        guard media == nil, let flow else { return }
-        camera.startRecording()
-        guard camera.isRecording else { return }
-        stoppedAt = nil
-        startedAt = Date()
-        flow.recorder = .recording
-        wasIdleTimerOff = UIApplication.shared.isIdleTimerDisabled
-        UIApplication.shared.isIdleTimerDisabled = true
+        guard let camera else { return }
+        phase = .starting
+        flow?.recorder = .recording
+        OBFeedback.medium()
+        camera.record(upTo: Self.longest)
+        allow(3) { take in
+            take.camera?.finish()
+            take.settle()
+            take.phase = .ready
+            take.flow?.recorder = .ready
+            take.flow?.show("The camera did not start. Try again.")
+        }
     }
 
-    func stop() {
-        // A second tap tries again, in case the first came before the file opened.
-        guard startedAt != nil else { return }
-        stoppedAt = Date()
-        camera.stopRecording()
-    }
-
-    /// The recording is over, however it ended. Returns its length.
-    private func endRecording() -> Double {
-        guard let start = startedAt else { return 0 }
-        let seconds = min(Self.length, (stoppedAt ?? Date()).timeIntervalSince(start))
-        startedAt = nil
-        stoppedAt = nil
-        UIApplication.shared.isIdleTimerDisabled = wasIdleTimerOff
-        return seconds
-    }
-
-    private func captured(_ new: Day0Media) {
-        let seconds = endRecording()
-        guard seconds >= Self.shortest else {
-            Self.delete(new)
-            tooShort()
+    private func began() {
+        guard phase == .starting else {
+            // Too late: the page had already given up on it.
+            camera?.finish()
             return
         }
-        duration = seconds
+        phase = .recording
+        startedAt = Date()
+        awake = UIApplication.shared.isIdleTimerDisabled
+        UIApplication.shared.isIdleTimerDisabled = true
+        // iOS ends it at the longest length. This is only in case it does not.
+        allow(Self.longest + 1.5) { $0.stop() }
+    }
+
+    private func stopIfLongEnough() {
+        guard let startedAt else { return }
+        guard Date().timeIntervalSince(startedAt) >= Self.shortest else {
+            OBFeedback.boundary()
+            isTooEarly = true
+            hintTask?.cancel()
+            hintTask = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(350))
+                self?.isTooEarly = false
+            }
+            return
+        }
+        stop()
+    }
+
+    private func stop() {
+        guard phase == .recording, let startedAt else { return }
+        duration = min(Self.longest, Date().timeIntervalSince(startedAt))
+        phase = .saving
+        settle()
+        OBFeedback.medium()
+        camera?.finish()
+        allow(5) { take in
+            take.phase = .ready
+            take.flow?.recorder = .ready
+            take.flow?.show("That clip did not save. Try again.")
+        }
+    }
+
+    private func settle() {
+        startedAt = nil
+        if let awake { UIApplication.shared.isIdleTimerDisabled = awake }
+        awake = nil
+    }
+
+    private func ended(_ url: URL?, _ seconds: Double) {
+        let wasExpected = phase == .starting || phase == .recording || phase == .saving
+        limit?.cancel()
+        settle()
+        guard wasExpected else {
+            if let url { try? FileManager.default.removeItem(at: url) }
+            return
+        }
+        // A hair under five seconds was still a stop at five.
+        guard let url, seconds >= Self.shortest - 0.6 else {
+            if let url { try? FileManager.default.removeItem(at: url) }
+            phase = .ready
+            flow?.recorder = .ready
+            flow?.show(url == nil ? "That clip did not record. Try again." : "That was too short. Try again.")
+            return
+        }
+        guard let new = Self.store(url) else {
+            phase = .ready
+            flow?.recorder = .ready
+            flow?.show("That clip did not save. Is your iPhone full?")
+            return
+        }
         media = new
+        duration = min(Self.longest, seconds)
+        hasPicture = false
+        problem = nil
+        phase = .review
         flow?.recorder = .review
+        OBFeedback.success()
         // The camera lets go of the sound before the clip plays.
-        camera.stop()
-        playback = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled else { return }
-            self?.replay()
+        camera?.stop { [weak self] in
+            guard let self, isReview else { return }
+            replay()
         }
     }
 
-    private func failed() {
-        let wasShort = stoppedAt != nil
-        let seconds = endRecording()
-        flow?.recorder = .ready
-        if wasShort, seconds < Self.shortest {
-            tooShort()
-        } else {
-            flow?.show("That clip didn’t record. Try again.")
-        }
-    }
-
-    private func tooShort() {
-        flow?.recorder = .ready
-        flow?.show("Hold on, that was too short.")
-    }
+    // MARK: Afterwards
 
     func replay() {
         guard !isGone, let url = media?.fileURL else { return }
@@ -365,14 +522,11 @@ private final class OBRecordTake {
     }
 
     func again() {
-        playback?.cancel()
         clip.stop()
-        if let media { Self.delete(media) }
-        media = nil
+        discard()
         duration = 0
-        flow?.recorder = .ready
-        camera = Day0CameraModel()
-        startCamera()
+        hasPicture = false
+        openCamera()
     }
 
     func keep() {
@@ -380,30 +534,67 @@ private final class OBRecordTake {
         let store = flow.system.store
         let old = store.profile.day0Media
         store.profile.day0Media = new
-        if let old, old.kind == .video, old.fileName != new.fileName { Self.delete(old) }
+        if let old, old.kind == .video, old.fileName != new.fileName, let url = old.fileURL {
+            try? FileManager.default.removeItem(at: url)
+        }
         // Kept now, so leaving must not delete it.
         media = nil
-        playback?.cancel()
         clip.stop()
         OBFeedback.success()
         flow.go(.stone)
     }
 
+    /// The app went to the background: what was said is kept.
+    func goAway() {
+        clip.pause()
+        if phase == .recording { stop() }
+    }
+
+    func comeBack() {
+        guard !isGone, problem == .denied || problem == .busy else { return }
+        openCamera()
+    }
+
     func leave() {
         guard !isGone else { return }
         isGone = true
-        playback?.cancel()
+        limit?.cancel()
+        hintTask?.cancel()
+        settle()
         clip.stop()
-        if startedAt != nil {
-            camera.stopRecording()
-            _ = endRecording()
-        }
-        if let media { Self.delete(media) }
-        camera.stop()
+        discard()
+        camera?.stop()
     }
 
-    private static func delete(_ media: Day0Media) {
-        guard let url = media.fileURL else { return }
-        try? FileManager.default.removeItem(at: url)
+    private func discard() {
+        if let url = media?.fileURL { try? FileManager.default.removeItem(at: url) }
+        media = nil
+    }
+
+    /// Runs if nothing happens for this long.
+    private func allow(_ seconds: Double, _ late: @escaping (OBRecordTake) -> Void) {
+        limit?.cancel()
+        limit = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self, !isGone else { return }
+            late(self)
+        }
+    }
+
+    /// Into the app's own folder, and out of the iCloud backup: "Stored only
+    /// on this iPhone" has to be true.
+    private static func store(_ url: URL) -> Day0Media? {
+        let media = Day0Media(kind: .video, fileName: "day0-\(UUID().uuidString).mov", capturedAt: Date())
+        guard var home = media.fileURL else { return nil }
+        do {
+            try FileManager.default.moveItem(at: url, to: home)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? home.setResourceValues(values)
+            return media
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            return nil
+        }
     }
 }

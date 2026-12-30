@@ -66,6 +66,7 @@ struct GymLockApp: App {
                 .task {
                     coordinator.attach(photos: photos)
                     coordinator.attach(to: store)
+                    guard !coordinator.isSettingUp else { return }
                     await coordinator.syncAlarms()
                 }
                 .onChange(of: scenePhase) { _, phase in
@@ -81,6 +82,7 @@ struct GymLockApp: App {
                     // after a timezone change, a reinstall, or an edit made while
                     // suspended. `replaceAll` is idempotent, so this converges
                     // rather than accumulating duplicates.
+                    guard !coordinator.isSettingUp else { return }
                     Task { await coordinator.syncAlarms() }
                 }
     }

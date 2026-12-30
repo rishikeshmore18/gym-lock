@@ -58,11 +58,20 @@ extension OBFlow {
         case .video:
             let has = system.store.profile.day0Media?.kind == .video
             return OBFoot(
-                title: has ? "Record it again" : "Record a 20-second message",
+                title: has ? "Record it again" : "Record a 30-second message",
                 secondary: [.init(title: has ? "Keep my message" : "Not now") { self.go(.stone) }]
             ) { self.openCamera() }
 
         case .record:
+            if recorder == .problem || recorder == .denied {
+                let isDenied = recorder == .denied
+                return OBFoot(
+                    title: isDenied ? "Open Settings" : "Try again",
+                    secondary: [.init(title: "Go on without it") { self.go(.stone) }]
+                ) {
+                    if isDenied { self.openSettings() } else { self.send(.recordAgain) }
+                }
+            }
             guard recorder == .review else { return nil }
             return OBFoot(
                 title: "Use this video",
@@ -141,7 +150,7 @@ extension OBFlow {
             if await system.askForCamera() {
                 go(.record)
             } else {
-                show("Camera is off. You can add this later.")
+                show("Camera is off. Turn it on in Settings, or go on without it.")
             }
         }
     }
