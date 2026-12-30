@@ -69,4 +69,10 @@ final class WindDownController {
             shield.release()
         }
     }
+
+    /// The night lock is off altogether, and tonight's apps come back.
+    func stop(shield: any AppShielding) {
+        isActive = false
+        if shield.owner == .windDown { shield.release() }
+    }
 }

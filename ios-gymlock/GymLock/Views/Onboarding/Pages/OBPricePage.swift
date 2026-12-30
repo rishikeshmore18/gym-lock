@@ -124,7 +124,7 @@ struct OBPricePage: View {
 }
 
 /// What both price pages do once the plan is theirs: the lock opens, the ring
-/// empties, and setup begins.
+/// empties, and setup begins, or Home if that was done before.
 struct OBPaidUnlock: ViewModifier {
     /// The offer page has no logo to open.
     let showsLogo: Bool
@@ -161,6 +161,6 @@ struct OBPaidUnlock: ViewModifier {
         } else {
             OBFeedback.success()
         }
-        flow.go(.setup)
+        flow.goOnPaid()
     }
 }

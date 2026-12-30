@@ -111,8 +111,25 @@ final class OBFlow {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored var isCalm = false { didSet { dial.isCalm = isCalm } }
     @ObservationIgnored var onFinish: () -> Void = {}
+    /// They go on without a plan.
+    @ObservationIgnored var onLeave: () -> Void = {}
+    /// Opened over Home instead of from the first page: only the price and,
+    /// where it was never done, the setup.
+    @ObservationIgnored let isOverHome: Bool
+
+    /// The price page over Home, with the plan they already made.
+    init(overHome page: OBPage, system: OBSystem, shop: MembershipStore) {
+        isOverHome = true
+        defaults = .standard
+        self.system = system
+        self.shop = shop
+        self.page = page
+        answers = OnboardingAnswers(plan: system.store)
+        layers = [OBLayer(page: page, direction: 1, isSameTone: true)]
+    }
 
     init(system: OBSystem, shop: MembershipStore, defaults: UserDefaults = .standard) {
+        isOverHome = false
         self.system = system
         self.shop = shop
         self.defaults = defaults
@@ -239,7 +256,7 @@ final class OBFlow {
         case .stone: .video
         case .visits: .stone
         case .day: .visits
-        case .price: .day
+        case .price: isOverHome ? nil : .day
         }
     }
 
@@ -338,13 +355,27 @@ final class OBFlow {
     }
 
     private func save() {
+        guard !isOverHome else { return }
         OnboardingDraft(answers: answers, page: page.rawValue, offerEndsAt: offerEndsAt).save(defaults)
     }
 
     /// The last page is done: the answers become the real plan, and Home opens.
     func finish() {
-        OnboardingDraft.clear(defaults)
+        if !isOverHome { OnboardingDraft.clear(defaults) }
         onFinish()
+    }
+
+    /// The plan is theirs. Whoever is set up already goes straight on.
+    func goOnPaid() {
+        if isOverHome, !shop.needsSetup { finish() } else { go(.setup) }
+    }
+
+    /// No plan today: Home, where every touch brings the price page back.
+    func leaveWithoutPlan() {
+        guard page == .price || page == .offer else { return }
+        offerEndsAt = nil
+        if !isOverHome { OnboardingDraft.clear(defaults) }
+        onLeave()
     }
 }
 

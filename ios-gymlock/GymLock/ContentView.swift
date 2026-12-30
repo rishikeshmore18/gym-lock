@@ -104,6 +104,7 @@ struct ContentView: View {
                 // onboarding and for everyone who already has. The previous home
                 // is still here, unchanged, on its own tab.
                 RootTabView()
+                    .modifier(MembershipGate())
                     .transition(.opacity)
             }
         }

@@ -336,6 +336,14 @@ final class FamilyControlsShieldService: AppShielding {
         #endif
     }
 
+    func stopNightActivities() {
+        #if canImport(FamilyControls)
+        let center = DeviceActivityCenter()
+        let nights = center.activities.filter { GymLockScreenTime.isNightActivity($0.rawValue) }
+        if !nights.isEmpty { center.stopMonitoring(nights) }
+        #endif
+    }
+
     private func migrateLegacyStateIfNeeded() {
         let legacy = UserDefaults.standard
         if defaults.data(forKey: GymLockScreenTime.selectionKey) == nil,

@@ -1,6 +1,6 @@
 GymLock/Config.swift [31] Config — Virtual read-only view of public environment variables available to Swift code.
-GymLock/ContentView.swift [120] ContentView — Routes between the onboarding journey, the morning setup, and home.
-GymLock/GymLockApp.swift [90] GymLockApp — GymLock
+GymLock/ContentView.swift [121] ContentView — Routes between the onboarding journey, the morning setup, and home.
+GymLock/GymLockApp.swift [101] GymLockApp — GymLock
 GymLock/Models/ActivationMission.swift [238] MissionCapability,ActivationMissionType,VisionSubject,+ActivationMissionType,MissionVerificationStatus — What a mission needs from the device before it can honestly be offered.
 GymLock/Models/AlarmDialContext.swift [64] AlarmDialContext — Which half of the dial the Alarm screen is talking about.
 GymLock/Models/AlarmHaptic.swift [123] AlarmHaptic,Beat — The vibration that plays alongside the alarm track while it rings in the
@@ -22,7 +22,7 @@ GymLock/Models/MomentumLog.swift [266] SessionOutcomeKind,SessionOutcome,CodingK
 GymLock/Models/MorningPlan.swift [748] SessionDaypart,MorningRhythm,+MorningRhythm,CodingKeys,LegacyKeys,NightLockWindow… — Which part of the day a session sits in.
 GymLock/Models/NotificationRoute.swift [176] NotificationRoute,SessionKind,ID — What a notification the user touched actually is, and so what the tap may do.
 GymLock/Models/OnboardingAnswers.swift [130] OnboardingAnswers,Life,Pattern,Barrier,Why,OnboardingDraft — Everything a new user tells GymLock, and how far they got.
-GymLock/Models/OnboardingFinisher.swift [73] OnboardingFinisher — Turns the onboarding answers into the plan the app runs on.
+GymLock/Models/OnboardingFinisher.swift [92] OnboardingFinisher,+OnboardingAnswers — Turns the onboarding answers into the plan the app runs on.
 GymLock/Models/OnboardingProfile.swift [410] FailureWindow,FailureReason,DistractingApp,NightScrollingFrequency,AlarmSound,Day0Media… — When the user's plan usually falls apart.
 GymLock/Models/PendingProgressPhoto.swift [37]  — A photo waiting on the user's decision because its day is already taken.
 GymLock/Models/ProgressPeriod.swift [616] ProgressDayStatus,ProgressDay,ProgressTally,ProgressPeriodPresentation,+ProgressPeriodPresentation,ProgressWeekSummary… — What one day inside a displayed period turned out to be.
@@ -57,19 +57,19 @@ GymLock/Services/AlarmRinger.swift [322] AlarmRinger — The sound the user actu
 GymLock/Services/AlarmScheduling.swift [189] GymAlarmRequest,AlarmDeliveryCapability,AlarmAuthorization,AlarmScheduling,SnoozeRealertTemplate,AlarmSchedulerFactory… — A recurring gym alarm, described in terms GymLock cares about rather than in
 GymLock/Services/AlarmSoundPlayer.swift [100] AlarmSoundPlayer — Previews the bundled alarm tracks.
 GymLock/Services/AlarmTrackResolver.swift [141] AlarmTrackResolver,Resolution — Finds the audio file that should actually ring, and never returns nothing.
-GymLock/Services/AppShielding.swift [155] ShieldCapability,ShieldAuthorization,AppShielding,+AppShielding,ShieldPolicy,AppShieldingFactory — Which blocking backend is actually in play.
+GymLock/Services/AppShielding.swift [159] ShieldCapability,ShieldAuthorization,AppShielding,+AppShielding,ShieldPolicy,AppShieldingFactory — Which blocking backend is actually in play.
 GymLock/Services/CrashSentinel.swift [213]  — GymLock
 GymLock/Services/Day0CameraModel.swift [306] Day0CameraModel,Availability,CaptureSetupError,+Day0CameraModel — Drives the Day 0 capture session.
 GymLock/Services/DemoShieldService.swift [122] DemoShieldService — Shielding that runs the whole flow without blocking anything.
-GymLock/Services/FamilyControlsShieldService.swift [390] FamilyControlsShieldService — Real OS-level app blocking through Apple's Screen Time stack.
+GymLock/Services/FamilyControlsShieldService.swift [398] FamilyControlsShieldService — Real OS-level app blocking through Apple's Screen Time stack.
 GymLock/Services/GymArrivalMonitor.swift [537] GymArrivalMonitor,Availability,Phase,ManualCheck,+GymArrivalMonitor — Watches for the user actually arriving at their gym.
 GymLock/Services/GymPhotoReference.swift [107] GymPhotoReference — The user's own gym, remembered as image fingerprints (Rishi, 2026-12-01).
 GymLock/Services/GymSearchService.swift [151] GymSearchService,GymSearchResult — Finds the user's gym on the map so they never type a coordinate.
 GymLock/Services/GymSessionCoordinator+Debug.swift [1864] +GymSessionCoordinator,DebugStep,DebugDay0 — Jumps the morning to any state without waiting for a real 6:30 AM, a real
-GymLock/Services/GymSessionCoordinator.swift [2716] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
+GymLock/Services/GymSessionCoordinator.swift [2784] MorningRoute,CantTodayOrigin,GymSessionCoordinator,Key,GymPhotoCheck — Which screen the morning flow should be showing.
 GymLock/Services/GymVisitTracker.swift [242] GymVisitTracker,Key — Follows every gym visit from arrival until it is settled (FLOW, Flow 3).
 GymLock/Services/HealthWorkoutObserver.swift [320] HealthWorkoutObserver,Availability,+HKWorkoutActivityType — Notices workouts that Apple Health already recorded.
-GymLock/Services/MembershipStore.swift [164] MembershipStore,State,Outcome — The yearly plan, its one-time lower price, and whether the user has it.
+GymLock/Services/MembershipStore.swift [227] MembershipStore,State,Outcome,Key — The yearly plan, its one-time lower price, and whether the user has it.
 GymLock/Services/MissionCameraModel.swift [172] MissionCameraModel,Availability,+MissionCameraModel — The camera behind the photo missions.
 GymLock/Services/MissionVerification.swift [55] MissionVerificationResult,MissionVerificationProviding,MissionVerificationBackend — The result of looking at one mission photo.
 GymLock/Services/MorningNotifier.swift [315] MorningNotifier,ID — The only place morning notifications are sent from.
@@ -89,13 +89,13 @@ GymLock/Services/Share/StoryRenderer.swift [168] StoryRenderer,RenderError — T
 GymLock/Services/SongTrimService.swift [549] SongTrimService,Settle — Reads a track's shape and cuts the thirty seconds that will wake the user.
 GymLock/Services/SpeechMissionVerifier.swift [206] SpeechMissionVerifier,Availability — Listens for the mirror phrase being read out loud.
 GymLock/Services/VisionMissionVerifier.swift [100] VisionMissionVerifier — On-device mission verification using Apple's Vision framework.
-GymLock/Services/WindDownController.swift [73] WindDownController — Owns the wind-down lock: applies and releases a `.windDown` shield for the
+GymLock/Services/WindDownController.swift [79] WindDownController — Owns the wind-down lock: applies and releases a `.windDown` shield for the
 GymLock/Services/WorkoutVerification.swift [67] WorkoutVerificationOutcome,WorkoutVerificationProviding,UnverifiedWorkoutProvider,DebugWorkoutProvider,WorkoutVerificationFactory — What a workout check concluded.
 GymLock/Utilities/AppInstallDate.swift [39]  — The day GymLock was first installed on this iPhone.
 GymLock/Utilities/ComparableClamped.swift [10] +Comparable — Keeps a value inside a range, used to guard persisted values that a
 GymLock/Utilities/Haptics.swift [234] Haptics — Small wrapper around the feedback engines so views stay declarative.
 GymLock/Utilities/Theme.swift [137] Theme,+View,PrimaryCTAStyle — GymLock's warm, Airbnb-inspired design system.
-GymLock/ViewModels/AppStore.swift [602] AppStage,AppStore,Key — Where the user currently is in the app's lifecycle.
+GymLock/ViewModels/AppStore.swift [603] AppStage,AppStore,Key — Where the user currently is in the app's lifecycle.
 GymLock/ViewModels/BadgeStore.swift [135] BadgeStore,Record — The badges as the screens see them.
 GymLock/ViewModels/CalendarWindow.swift [89] CalendarWindow — The bounded set of days the calendar strip currently has in memory.
 GymLock/ViewModels/CelebrationQueue.swift [607] Kind,CelebrationQueue,FlowProgress,Persisted,Presentation — One celebration waiting for its turn (02-experience-spec §3.2).
@@ -152,7 +152,7 @@ GymLock/Views/Home/Hero/Matrix/MatrixScene.swift [387] MatrixWeekPos,MatrixDayDa
 GymLock/Views/Home/Hero/Matrix/MatrixStoryView.swift [1486] MatrixStoryScreen,MatrixMonthPos,MatrixStoryConfig,Screen,MatrixClimaxCopy,EndFacts… — GymLock · Matrix done flow (native port)
 GymLock/Views/Home/Hero/Matrix/Scenes/MXAtgym.swift [513] +MX,Atgym — GymLock · Matrix hero
 GymLock/Views/Home/Hero/Matrix/Scenes/MXAutomatic.swift [379] +MX,Automatic — GymLock · Matrix hero
-GymLock/Views/Home/Hero/Matrix/Scenes/MXBedtime.swift [449] +MX,Bedtime — GymLock · Matrix hero
+GymLock/Views/Home/Hero/Matrix/Scenes/MXBedtime.swift [452] +MX,Bedtime — GymLock · Matrix hero
 GymLock/Views/Home/Hero/Matrix/Scenes/MXComeback.swift [446] +MX,Comeback — GymLock · Matrix hero
 GymLock/Views/Home/Hero/Matrix/Scenes/MXCommute.swift [398] +MX,Commute — GymLock · Matrix hero
 GymLock/Views/Home/Hero/Matrix/Scenes/MXCountdown.swift [498] +MX,Countdown — GymLock · Matrix hero
@@ -189,7 +189,7 @@ GymLock/Views/Home/Hero/Risk/StreakRiskCard.swift [290] StreakRiskCard,ArtKey,Ri
 GymLock/Views/Home/PreferencesView.swift [559] PreferencesView,PreferencesHome,CardStyleSection,TimeToGymEditor,PresetGlassRow,PresetPressStyle… — Preferences, reached from Profile.
 GymLock/Views/Home/ProfileView.swift [256] ProfileView — The Profile tab.
 GymLock/Views/Home/RootTabBar.swift [572] RootTab,TabMotion,TabItemLabel,TabTrack,LiquidGlassBar,MaterialTabBar… — The four destinations of the main app.
-GymLock/Views/Home/RootTabView.swift [390] RootTabView — The top-level navigation shell.
+GymLock/Views/Home/RootTabView.swift [394] RootTabView — The top-level navigation shell.
 GymLock/Views/Home/StreakCard.swift [239] StreakCardMetrics,StreakCardContent — How big the expanded streak card and its contents are on this device.
 GymLock/Views/Home/StreakChip.swift [116] StreakChip,PressableChipStyle — The compact streak control that lives in the top-right of home.
 GymLock/Views/Home/StreakIntroController.swift [342] StreakPresentation,StreakIntroController,Timing — The states the streak can be in.
@@ -309,8 +309,8 @@ GymLock/Views/Onboarding/Core/OBControls.swift [172] OBPressStyle,OBLockView,OBS
 GymLock/Views/Onboarding/Core/OBCopy.swift [200] +OnboardingAnswers.Life,+OnboardingAnswers.Pattern,+OnboardingAnswers.Barrier,+OnboardingAnswers.Why,+OnboardingAnswers,+Weekday — The words of every answer, in one place.
 GymLock/Views/Onboarding/Core/OBDebug.swift [38] OBDebug — Opens the onboarding on one page with sample answers, for looking at a
 GymLock/Views/Onboarding/Core/OBFeedback.swift [228] OBFeedback,OBNotches,OBSound — Everything the onboarding makes you feel and hear, in one place.
-GymLock/Views/Onboarding/Core/OBFlow+Foot.swift [274] +OBFlow — The button of every page, in one place: what it says, when it may be
-GymLock/Views/Onboarding/Core/OBFlow.swift [433] OBFoot,Link,OBFlyer,OBSignal,Kind,OBFlow… — What the button at the bottom says and does on a page.
+GymLock/Views/Onboarding/Core/OBFlow+Foot.swift [285] +OBFlow — The button of every page, in one place: what it says, when it may be
+GymLock/Views/Onboarding/Core/OBFlow.swift [464] OBFoot,Link,OBFlyer,OBSignal,Kind,OBFlow… — What the button at the bottom says and does on a page.
 GymLock/Views/Onboarding/Core/OBIcons.swift [127] OBIconView — The onboarding's icons, taken stroke for stroke from the approved prototype.
 GymLock/Views/Onboarding/Core/OBLayer.swift [185] OBLayer,+EnvironmentValues,OBItem,OBLeave,+View,OBAnchor… — One page on the stage: which it is, how it came in, and whether it is on
 GymLock/Views/Onboarding/Core/OBMessageCamera.swift [276] Event,OBCameraView,Surface — The camera hardware for the message, on its own queue.
@@ -324,7 +324,8 @@ GymLock/Views/Onboarding/Dial/OBDial.swift [281] OBDial — The one object that 
 GymLock/Views/Onboarding/Dial/OBDialView.swift [374] OBDialView,Star,Mark — Draws the dial, one moment at a time, from the numbers in `OBDial`.
 GymLock/Views/Onboarding/Intro/GymLockIntroView.swift [179] GymLockIntroVariant,GymLockIntroView,GymLockIntroWebView,Coordinator,WeakScriptMessageHandler — GymLock
 GymLock/Views/Onboarding/Intro/IntroHaptics.swift [186] IntroHaptics — GymLock
-GymLock/Views/Onboarding/OnboardingFlowView.swift [700] OnboardingFlowView,OBAppearance,OBStage,OBLayerView,OBPageContent,OBFooter… — The onboarding, from the first chain to Home.
+GymLock/Views/Onboarding/MembershipGate.swift [108] MembershipGate,MembershipPage — Home without a plan: it can be seen, and every touch on it opens the price
+GymLock/Views/Onboarding/OnboardingFlowView.swift [713] OnboardingFlowView,OBAppearance,OBStage,OBLayerView,OBPageContent,OBFooter… — The onboarding, from the first chain to Home.
 GymLock/Views/Onboarding/Pages/OBAppsPage.swift [293] OBAppsPage,OBPickedApps,OBLockStory,OBStandInPicker — Which apps get locked.
 GymLock/Views/Onboarding/Pages/OBClockPage.swift [626] OBClockPage,OBSpinModel,Grip,OBTimeWheel,OBWheelPicker,Coordinator — Bedtime, wake-up and gym time: the day is a wheel and you spin it.
 GymLock/Views/Onboarding/Pages/OBCostPage.swift [208] OBCostPage,OBYearDots — What the missed days add up to: a year of dots, and the lost ones fall.
@@ -426,6 +427,7 @@ GymLockTests/HallOfFameModelTests.swift [304] HallOfFameModelTests — Fixed cal
 GymLockTests/LaunchCoverTests.swift [108] LaunchCoverTests
 GymLockTests/MatrixParityTests.swift [32] MatrixParityTests — The Matrix port against the TypeScript golden values.
 GymLockTests/MatrixWakeParityTests.swift [12] MatrixWakeParityTests — The wake page's Matrix renderer against the web prototype's golden values
+GymLockTests/MembershipTests.swift [180] MembershipTests — Without a plan Home can be seen and nothing more: nothing rings, nothing
 GymLockTests/MomentumFieldTests.swift [188] MomentumFieldTests — The Momentum card counts what the streak counts (FLOW, item 19a): distinct
 GymLockTests/NotificationRouteTests.swift [235] NotificationRouteTests — `docs/FLOW.md`, item 12: only alarm notifications may start a session.
 GymLockTests/OnboardingTests.swift [141] OnboardingTests — What the new onboarding promises: the answers become the plan exactly as

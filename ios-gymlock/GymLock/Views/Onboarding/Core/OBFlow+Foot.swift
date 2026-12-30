@@ -168,34 +168,45 @@ extension OBFlow {
         if shop.isEntitled {
             return OBFoot(title: "Continue") { self.send(.paid) }
         }
-        var links = links
-        links.insert(.init(title: "Restore") { self.restore() }, at: 0)
+        let notNow = OBFoot.Link(title: "Not now") { self.declinePrice() }
+        let restore = OBFoot.Link(title: "Restore") { self.restore() }
         guard let product = shop.yearly else {
-            // No price, no purchase: the App Store has not answered.
-            if MembershipStore.isTestBuild {
-                links.insert(.init(title: "Continue (test build)") { self.send(.paid) }, at: 0)
-            }
+            // No price, no purchase: the App Store has not answered. A test
+            // build has nothing to restore, but it can go on as if paid.
+            let second = MembershipStore.isTestBuild
+                ? OBFoot.Link(title: "Test unlock") {
+                    self.shop.unlockForTesting()
+                    self.send(.paid)
+                }
+                : restore
             let isLoading = shop.state == .loading || shop.state == .idle
             return OBFoot(
                 title: "Try again",
                 isBusy: isLoading,
-                note: isLoading ? "" : "The App Store did not answer. Check your connection.",
-                secondary: links
+                note: isLoading ? "" : "The App Store did not answer. Check your connection.\n" + Self.offWithoutPlan,
+                secondary: [notNow, second] + links
             ) { Task { await self.shop.load() } }
-        }
-        if shop.offer != nil, !OneTimeOffer.wasShown {
-            links.insert(.init(title: "Not now") {
-                OneTimeOffer.markShown()
-                self.offerEndsAt = Date().addingTimeInterval(OBFlow.offerLength)
-                self.go(.offer)
-            }, at: 0)
         }
         return OBFoot(
             title: "Choose annual plan",
             isBusy: shop.isBusy,
-            note: "Renews yearly at \(product.displayPrice) until you cancel in the App Store.",
-            secondary: links
+            note: "Renews yearly at \(product.displayPrice) until you cancel in the App Store.\n" + Self.offWithoutPlan,
+            secondary: [notNow, restore] + links
         ) { self.buy(product) }
+    }
+
+    /// Nobody may count on an alarm that will not ring.
+    private static let offWithoutPlan = "Alarms and app locks stay off until you subscribe."
+
+    /// The one-time price if it was never shown, then Home.
+    private func declinePrice() {
+        guard shop.yearly != nil, shop.offer != nil, !OneTimeOffer.wasShown else {
+            leaveWithoutPlan()
+            return
+        }
+        OneTimeOffer.markShown()
+        offerEndsAt = Date().addingTimeInterval(OBFlow.offerLength)
+        go(.offer)
     }
 
     static let offerLength: TimeInterval = 300
@@ -206,16 +217,16 @@ extension OBFlow {
             title: "Choose this offer",
             isBusy: shop.isBusy,
             note: "Renews yearly at \(product.displayPrice) until you cancel in the App Store.",
-            secondary: [OBFoot.Link(title: "No thanks") { self.endOffer() }] + links
+            secondary: [OBFoot.Link(title: "No thanks") { self.leaveWithoutPlan() }] + links
         ) { self.buy(product) }
     }
 
-    /// The lower price is gone: time is up, or they said no.
-    func endOffer(message: String? = nil) {
+    /// The lower price is gone: the time is up.
+    func endOffer(message: String) {
         guard page == .offer else { return }
         offerEndsAt = nil
         go(.price, direction: -1)
-        if let message { show(message) }
+        show(message)
     }
 
     private func buy(_ product: Product) {

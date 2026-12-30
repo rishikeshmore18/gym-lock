@@ -67,6 +67,9 @@ protocol AppShielding: AnyObject {
     /// Keeps the background bedtime schedules aligned with the current plan.
     func syncNightActivities(plan: MorningPlan, now: Date)
 
+    /// Ends every background bedtime schedule, so no night locks by itself.
+    func stopNightActivities()
+
     /// Applies the shield on behalf of the gym session.
     func apply(until deadline: Date, sessionID: UUID?)
 
@@ -103,6 +106,7 @@ extension AppShielding {
     }
 
     func syncNightActivities(plan: MorningPlan, now: Date) {}
+    func stopNightActivities() {}
 }
 
 // MARK: - Policy

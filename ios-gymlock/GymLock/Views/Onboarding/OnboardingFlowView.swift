@@ -32,6 +32,8 @@ struct OnboardingFlowView: View {
             )
             new.onFinish = {
                 OnboardingFinisher.apply(new.answers, to: store)
+                MembershipStore.shared.needsSetup = false
+                coordinator.setMembership(isOpen: MembershipStore.shared.isOpen)
                 store.stage = .home
                 // From here on the real bedtime counts, so the locks and the
                 // alarms start on it.
@@ -40,6 +42,18 @@ struct OnboardingFlowView: View {
                 coordinator.reconcileWindDown()
                 store.refreshStreak()
                 Task { await coordinator.syncAlarms() }
+                OBFeedback.shutdown()
+                OBStoneScene.shared.release()
+            }
+            new.onLeave = {
+                // Their plan is kept and shown, but nothing rings or locks,
+                // and iPhone is asked for nothing until they subscribe.
+                OnboardingFinisher.apply(new.answers, to: store)
+                MembershipStore.shared.needsSetup = true
+                coordinator.setMembership(isOpen: false)
+                store.stage = .home
+                coordinator.pausePlan()
+                store.refreshStreak()
                 OBFeedback.shutdown()
                 OBStoneScene.shared.release()
             }
@@ -59,7 +73,7 @@ final class OBAppearance {
 
 // MARK: - The stage
 
-private struct OBStage: View {
+struct OBStage: View {
     @Bindable var flow: OBFlow
 
     @Environment(\.accessibilityReduceMotion) private var calm
@@ -91,7 +105,6 @@ private struct OBStage: View {
             OBAppearance.shared.isDark = flow.page.tone.isDark
             OBFeedback.prepare()
             flow.dial.loadLogo()
-            MembershipStore.shared.start()
             Task { await flow.shop.load() }
             flow.begin()
         }

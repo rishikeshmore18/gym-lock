@@ -253,7 +253,11 @@ struct RootTabView: View {
             && !isAskingForWakeTime
             && !spotlight.isActive
             && !intro.isMounted
+            && !isLocked
     }
+
+    /// No plan: Home is there to look at, and asks and celebrates nothing.
+    private var isLocked: Bool { MembershipStore.shared.isLocked }
 
     /// Anything over the hero: the flow, a rank-up, a sheet, the setup, the streak card.
     private var isHeroCovered: Bool {
@@ -337,7 +341,7 @@ struct RootTabView: View {
     /// The setup flow, or the two questions for existing users. Held until the
     /// launch cover lifts, so nothing slides up over the logo.
     private func presentLaunchPrompts() {
-        guard !launchCover.isHoldingApp else { return }
+        guard !launchCover.isHoldingApp, !isLocked else { return }
         guard !store.plan.hasBeenReviewed else {
             askForWakeTimeIfNeeded()
             askToAddGymDayIfNeeded()
@@ -351,7 +355,7 @@ struct RootTabView: View {
     /// Existing users with 1 or 2 gym days are asked on every open until
     /// they have 3. Never on top of the setup flow or a live morning.
     private func askToAddGymDayIfNeeded() {
-        guard store.shouldAskToAddGymDay, !isRunningSetup, !coordinator.isSessionLive,
+        guard !isLocked, store.shouldAskToAddGymDay, !isRunningSetup, !coordinator.isSessionLive,
               !isAskingForWakeTime, !launchCover.isHoldingApp
         else { return }
         isAskingToAddGymDay = true
@@ -361,7 +365,7 @@ struct RootTabView: View {
     /// "when do you wake up?" on every open until they answer. Asked before
     /// the add-a-day sheet, so only one sheet is ever up.
     private func askForWakeTimeIfNeeded() {
-        guard store.shouldAskForWakeTime, !isRunningSetup, !coordinator.isSessionLive,
+        guard !isLocked, store.shouldAskForWakeTime, !isRunningSetup, !coordinator.isSessionLive,
               !isAskingToAddGymDay, !launchCover.isHoldingApp
         else { return }
         isAskingForWakeTime = true
