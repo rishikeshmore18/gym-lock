@@ -1,0 +1,40 @@
+2026-12-30 05:05:11.809 appintentsmetadataprocessor[6099:21548] Metadata root: /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Metadata.appintents
+
+CopySwiftLibs /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/GymLock.debug.dylib --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Frameworks --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/SystemExtensions --scan-folder /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.EwuTUa/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/dd/Build/Intermediates.noindex/GymLock.build/Debug-iphonesimulator/GymLock.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ValidateEmbeddedBinary /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldConfig.appex (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldConfig.appex -info-plist-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist
+
+ValidateEmbeddedBinary /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldAction.appex (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockShieldAction.appex -info-plist-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist
+
+ValidateEmbeddedBinary /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockNightMonitor.appex (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/PlugIns/GymLockNightMonitor.appex -info-plist-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist
+
+AppIntentsSSUTraining (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist --temp-dir-path /tmp/dd/Build/Intermediates.noindex/GymLock.build/Debug-iphonesimulator/GymLock.build/ssu --bundle-id app.rork.b0c3y2ngorbbs63iwva1i --product-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app --extracted-metadata-path /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Metadata.appintents --metadata-file-list /tmp/dd/Build/Intermediates.noindex/GymLock.build/Debug-iphonesimulator/GymLock.build/GymLock.DependencyMetadataFileList --source-file /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app/Info.plist --archive-ssu-assets
+2026-12-30 05:05:12.843 appintentsnltrainingprocessor[6105:21580] Parsing options for appintentsnltrainingprocessor
+2026-12-30 05:05:12.844 appintentsnltrainingprocessor[6105:21580] Starting AppIntents SSU YAML Generation
+2026-12-30 05:05:12.859 appintentsnltrainingprocessor[6105:21580] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-RegisterExecutionPolicyException /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app
+
+Validate /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-validationUtility /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    /usr/bin/touch -c /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.app
+
+** BUILD SUCCEEDED **
+
