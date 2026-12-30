@@ -1,0 +1,40 @@
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Models/WeeklyGoals.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Models/WindDownLock.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Models/WorkoutDayStatus.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Services/Share/ShareConfiguration.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Services/Share/ShareService.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Services/Share/StoryLayoutStore.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Services/Share/StoryRenderer.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+Copy /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /tmp/dd/Build/Intermediates.noindex/GymLock.build/Debug-iphonesimulator/GymLock.build/Objects-normal/x86_64/GymLock.swiftmodule (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/dd/Build/Intermediates.noindex/GymLock.build/Debug-iphonesimulator/GymLock.build/Objects-normal/x86_64/GymLock.swiftmodule /tmp/dd/Build/Products/Debug-iphonesimulator/GymLock.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 Compiling\ RidgeWakeStage.swift,\ RidgeWorld.swift,\ ActivationMissionView.swift,\ AlarmFiredView.swift,\ AlarmGlassCapsuleButtonStyle.swift,\ AlarmGlassCardButtonStyle.swift,\ AlarmGroupCard.swift,\ AlarmHapticsListView.swift,\ AlarmOptionRoute.swift,\ AlarmPageHeader.swift,\ AlarmRowButtonStyle.swift,\ AlarmScreenPickerView.swift,\ AlarmScreenPreviewCard.swift,\ AlarmSettingsView.swift,\ AlarmSlotEditor.swift,\ AlarmSoundListView.swift,\ AlarmSoundPickerSheet.swift,\ AlarmSubpage.swift,\ AudioFilePicker.swift,\ BlockedAppsSetupView.swift,\ CantTodayView.swift,\ CelestialRhythmView.swift,\ DayDial.swift,\ DebugMorningPanel.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/WakeIntro/Ridge/RidgeWakeStage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/WakeIntro/Ridge/RidgeWorld.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/ActivationMissionView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmFiredView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmGlassCapsuleButtonStyle.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmGlassCardButtonStyle.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmGroupCard.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmHapticsListView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmOptionRoute.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmPageHeader.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmRowButtonStyle.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmScreenPickerView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmScreenPreviewCard.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmSettingsView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmSlotEditor.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmSoundListView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmSoundPickerSheet.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmSubpage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AudioFilePicker.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/BlockedAppsSetupView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/CantTodayView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/CelestialRhythmView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DebugMorningPanel.swift (in target 'GymLock' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift (in target 'GymLock' from project 'GymLock')
+	Building project GymLock with scheme GymLock and configuration Debug
+(3 failures)

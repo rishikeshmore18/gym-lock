@@ -1,0 +1,5 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift:1079:58: error: ambiguous use of 'cos'
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift:1083:47: error: ambiguous use of 'cos'
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift:1283:73: error: ambiguous use of 'cos'
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift:1287:73: error: ambiguous use of 'cos'
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift:130:39: error: ambiguous use of 'cos'
