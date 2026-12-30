@@ -49,9 +49,13 @@ struct OBReflectPage: View {
 
     private var paper: some View {
         let height = m.size.height * 0.56
+        // On a wide screen the sheet is drawn a little smaller and fades later,
+        // so the ticked weeks stay in view as they do on a phone.
+        let isWide = m.size.width > height * 1.1
+        let drawn = isWide ? max(height, m.size.width * 0.86) : m.size.width
         let ticks: [Double] = [first.value, second.value, third.value]
-        return Canvas { context, size in
-            Self.draw(&context, width: size.width, ticks: ticks)
+        return Canvas { context, _ in
+            Self.draw(&context, width: drawn, ticks: ticks)
         }
         .frame(width: m.size.width, height: height)
         .overlay(alignment: .bottom) {
@@ -63,7 +67,7 @@ struct OBReflectPage: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: height * 0.62 + 2)
+            .frame(height: height * (isWide ? 0.42 : 0.62) + 2)
             .offset(y: 2)
         }
         .opacity(isPaperIn ? 1 : 0)

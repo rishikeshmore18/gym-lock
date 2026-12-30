@@ -145,7 +145,7 @@ struct OBDeeperPage: View {
             Text(starter)
                 .font(.ob(m.r(1.5), 500))
                 .foregroundStyle(tone.text)
-                .multilineTextAlignment(.leading)
+                .fixedSize()
                 .padding(.horizontal, m.r(1.5))
                 .padding(.vertical, m.r(1.15))
                 .frame(minHeight: 44)

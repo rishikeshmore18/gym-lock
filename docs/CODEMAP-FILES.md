@@ -309,15 +309,15 @@ GymLock/Views/Onboarding/Core/OBControls.swift [172] OBPressStyle,OBLockView,OBS
 GymLock/Views/Onboarding/Core/OBCopy.swift [200] +OnboardingAnswers.Life,+OnboardingAnswers.Pattern,+OnboardingAnswers.Barrier,+OnboardingAnswers.Why,+OnboardingAnswers,+Weekday — The words of every answer, in one place.
 GymLock/Views/Onboarding/Core/OBDebug.swift [38] OBDebug — Opens the onboarding on one page with sample answers, for looking at a
 GymLock/Views/Onboarding/Core/OBFeedback.swift [228] OBFeedback,OBNotches,OBSound — Everything the onboarding makes you feel and hear, in one place.
-GymLock/Views/Onboarding/Core/OBFlow+Foot.swift [263] +OBFlow — The button of every page, in one place: what it says, when it may be
-GymLock/Views/Onboarding/Core/OBFlow.swift [424] OBFoot,Link,OBFlyer,OBSignal,Kind,OBFlow… — What the button at the bottom says and does on a page.
+GymLock/Views/Onboarding/Core/OBFlow+Foot.swift [265] +OBFlow — The button of every page, in one place: what it says, when it may be
+GymLock/Views/Onboarding/Core/OBFlow.swift [427] OBFoot,Link,OBFlyer,OBSignal,Kind,OBFlow… — What the button at the bottom says and does on a page.
 GymLock/Views/Onboarding/Core/OBIcons.swift [127] OBIconView — The onboarding's icons, taken stroke for stroke from the approved prototype.
 GymLock/Views/Onboarding/Core/OBLayer.swift [185] OBLayer,+EnvironmentValues,OBItem,OBLeave,+View,OBAnchor… — One page on the stage: which it is, how it came in, and whether it is on
 GymLock/Views/Onboarding/Core/OBMetrics.swift [149] +EnvironmentValues,+Font,+Color,+Animation — How big everything is on this device.
 GymLock/Views/Onboarding/Core/OBPage.swift [122]  — Every page of the onboarding, in order.
 GymLock/Views/Onboarding/Core/OBSVGPath.swift [234]  — Reads the path strings of the approved prototype, so the artwork is the
 GymLock/Views/Onboarding/Core/OBSprings.swift [169] OBTicker,OBDriver — One number on a spring: where it is, how fast it moves, where it is going.
-GymLock/Views/Onboarding/Core/OBSystem.swift [233] OBSystem,Answer,Step,OBChosenApp — Everything the onboarding asks iPhone for, with the real answers.
+GymLock/Views/Onboarding/Core/OBSystem.swift [236] OBSystem,Answer,Step,OBChosenApp — Everything the onboarding asks iPhone for, with the real answers.
 GymLock/Views/Onboarding/Core/OBText.swift [349] OBHeadline,OBSay,OBSayLine,OBParagraph,OBOptionalItem — Headlines set the way the design sets them: tight lines, balanced breaks,
 GymLock/Views/Onboarding/Dial/OBDial.swift [281] OBDial — The one object that lives through the whole onboarding.
 GymLock/Views/Onboarding/Dial/OBDialView.swift [374] OBDialView,Star,Mark — Draws the dial, one moment at a time, from the numbers in `OBDial`.
@@ -341,11 +341,11 @@ GymLock/Views/Onboarding/Pages/OBOpeningPage.swift [94] OBOpeningPage — The fi
 GymLock/Views/Onboarding/Pages/OBPricePage.swift [167] OBPricePage,OBPaidUnlock — The annual plan. Every figure is the App Store's own.
 GymLock/Views/Onboarding/Pages/OBQuestionPage.swift [188] OBQuestionPage — The four questions that are answered with one tap.
 GymLock/Views/Onboarding/Pages/OBRecordPage.swift [410] OBRecordPage,OBRecordTake — The camera, for the 20-second message.
-GymLock/Views/Onboarding/Pages/OBReflectPage.swift [153] OBReflectPage — Their reason, large, under a calendar that ticks itself off. Saving it
+GymLock/Views/Onboarding/Pages/OBReflectPage.swift [157] OBReflectPage — Their reason, large, under a calendar that ticks itself off. Saving it
 GymLock/Views/Onboarding/Pages/OBSchedulePage.swift [651] OBSchedulePage,OBScheduleModel,Hold — Bedtime, wake-up and gym in minutes that never wrap, and the visit's length.
 GymLock/Views/Onboarding/Pages/OBSetupPage.swift [151] OBSetupPage — Switching it on: what iPhone will ask, and how far we are. The button is
 GymLock/Views/Onboarding/Pages/OBSolvePage.swift [201] OBSolvePage — How it works, in three tiles: the alarm rings, the apps lock, the gym
-GymLock/Views/Onboarding/Pages/OBStonePage.swift [329] OBStonePage,OBPopUpWatch,OBPlanText,OBStoneScene,Event,OBWeakHandler… — The commitment: the plan is said once, stones come together around it, the
+GymLock/Views/Onboarding/Pages/OBStonePage.swift [337] OBStonePage,OBPopUpWatch,OBPlanText,OBStoneScene,Event,OBWeakHandler… — The commitment: the plan is said once, stones come together around it, the
 GymLock/Views/Onboarding/Pages/OBVideoPage.swift [274] OBVideoPage,OBClipPlayer,OBClipView,Surface — The offer to leave a message for the day they want to skip.
 GymLock/Views/Onboarding/Pages/OBVisitsPage.swift [213] OBVisitsPage,Hold,OBVisitCount,OBVisitsHeadline — The paywall's first page: 66 visits around the logo, and the day the last
 GymLock/Views/Onboarding/Pages/OBWallPage.swift [524] OBChainsPage,OBWallPage,OBWallLine,OBShake,OBWallFilm,OBWallModel… — The first page: the app's own chains, broken by five taps. Exactly the
