@@ -186,6 +186,10 @@ final class GymSessionCoordinator {
 
     // MARK: - Wiring
 
+    /// During the onboarding the plan is only the default one. Nobody chose
+    /// it, so none of its alarms, locks, screens or notices may happen yet.
+    var isSettingUp: Bool { store?.stage == .onboarding }
+
     func attach(to store: AppStore) {
         self.store = store
 
@@ -206,6 +210,7 @@ final class GymSessionCoordinator {
         observeAlarmFiring()
         observeHandoffNotifications()
 
+        guard !isSettingUp else { return }
         // A cold launch from an alarm tap has no scene-phase change to wait
         // for: the app is already active by the time this runs.
         resumeSessionIfDue()
@@ -442,6 +447,7 @@ final class GymSessionCoordinator {
         // "5 more min" and puts the phone down could come back to a screen
         // still promising an alarm that already passed.
         resolveElapsedSnooze()
+        guard !isSettingUp else { return }
         // Door three: the user ignored the alarm and simply opened the app.
         resumeSessionIfDue()
         // Door four, in effect: the evening lock catches up with the clock.

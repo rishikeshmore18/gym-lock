@@ -38,6 +38,7 @@ struct OnboardingFlowView: View {
                 coordinator.beginPlan()
                 coordinator.armArrivalIfPossible()
                 coordinator.reconcileWindDown()
+                store.refreshStreak()
                 Task { await coordinator.syncAlarms() }
                 OBFeedback.shutdown()
                 OBStoneScene.shared.release()
