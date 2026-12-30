@@ -851,6 +851,7 @@
 				DEVELOPMENT_TEAM = ZSNCA283H6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "GymLock-Info.plist";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSAlarmKitUsageDescription = "GymLock schedules your gym alarm so it rings through silent mode and Focus on the mornings you chose to train.";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "GymLock reads your music library so you can pick one of your own tracks as the alarm and trim the 30 seconds that wakes you up. Nothing is uploaded.";
@@ -862,10 +863,8 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "GymLock records the sound of the message you choose to leave yourself, and hears you read your line during a mirror mission. Nothing is uploaded, and mission audio is never saved.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "GymLock counts your steps during an activation mission so it can tell you actually got moving.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "GymLock saves a progress Story to your photo library only when you choose Save Image from the share sheet.";
-				INFOPLIST_KEY_LSApplicationQueriesSchemes = "instagram-stories";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "GymLock listens for the one line you read out loud during a mirror mission. Recognition runs on your device and the transcript is discarded straight afterwards.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIBackgroundModes = "audio location remote-notification";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -899,6 +898,7 @@
 				DEVELOPMENT_TEAM = ZSNCA283H6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "GymLock-Info.plist";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSAlarmKitUsageDescription = "GymLock schedules your gym alarm so it rings through silent mode and Focus on the mornings you chose to train.";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "GymLock reads your music library so you can pick one of your own tracks as the alarm and trim the 30 seconds that wakes you up. Nothing is uploaded.";
@@ -910,10 +910,8 @@
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "GymLock records the sound of the message you choose to leave yourself, and hears you read your line during a mirror mission. Nothing is uploaded, and mission audio is never saved.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "GymLock counts your steps during an activation mission so it can tell you actually got moving.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "GymLock saves a progress Story to your photo library only when you choose Save Image from the share sheet.";
-				INFOPLIST_KEY_LSApplicationQueriesSchemes = "instagram-stories";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "GymLock listens for the one line you read out loud during a mirror mission. Recognition runs on your device and the transcript is discarded straight afterwards.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIBackgroundModes = "audio location remote-notification";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

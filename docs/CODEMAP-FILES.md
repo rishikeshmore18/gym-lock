@@ -62,7 +62,7 @@ GymLock/Services/CrashSentinel.swift [213]  — GymLock
 GymLock/Services/Day0CameraModel.swift [316] Day0CameraModel,Availability,CaptureSetupError,+Day0CameraModel — Drives the Day 0 capture session.
 GymLock/Services/DemoShieldService.swift [122] DemoShieldService — Shielding that runs the whole flow without blocking anything.
 GymLock/Services/FamilyControlsShieldService.swift [390] FamilyControlsShieldService — Real OS-level app blocking through Apple's Screen Time stack.
-GymLock/Services/GymArrivalMonitor.swift [529] GymArrivalMonitor,Availability,Phase,ManualCheck,+GymArrivalMonitor — Watches for the user actually arriving at their gym.
+GymLock/Services/GymArrivalMonitor.swift [537] GymArrivalMonitor,Availability,Phase,ManualCheck,+GymArrivalMonitor — Watches for the user actually arriving at their gym.
 GymLock/Services/GymPhotoReference.swift [107] GymPhotoReference — The user's own gym, remembered as image fingerprints (Rishi, 2026-12-01).
 GymLock/Services/GymSearchService.swift [151] GymSearchService,GymSearchResult — Finds the user's gym on the map so they never type a coordinate.
 GymLock/Services/GymSessionCoordinator+Debug.swift [1864] +GymSessionCoordinator,DebugStep,DebugDay0 — Jumps the morning to any state without waiting for a real 6:30 AM, a real
