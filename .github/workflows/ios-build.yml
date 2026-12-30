@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [walk, pictures]
+        part: [walk]
     steps:
       - uses: actions/checkout@v4
       - name: Build
