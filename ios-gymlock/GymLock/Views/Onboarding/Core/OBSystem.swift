@@ -73,25 +73,29 @@ final class OBSystem {
         coordinator.arrival.refreshAvailability()
         coordinator.health.refreshAvailability()
 
+        // A question that was asked and still has no answer counts as off. iOS
+        // can close one without an answer, and setup must never wait for it.
+        let asked = self.asked
+        func unanswered(_ step: Step) -> Answer { asked.contains(step.rawValue) ? .off : .unasked }
+
         var next: [Step: Answer] = [:]
         switch coordinator.shield.authorization {
         case .approved: next[.screenTime] = .on
-        case .notDetermined: next[.screenTime] = asked.contains("screenTime") ? .off : .unasked
-        default: next[.screenTime] = asked.contains("screenTime") ? .off : .unasked
+        default: next[.screenTime] = unanswered(.screenTime)
         }
         switch await coordinator.alarmAuthorization() {
         case .authorized: next[.alarms] = .on
         case .denied: next[.alarms] = .off
-        case .notDetermined: next[.alarms] = .unasked
+        case .notDetermined: next[.alarms] = unanswered(.alarms)
         }
         switch coordinator.arrival.availability {
         case .ready: next[.location] = .on
         case .whenInUseOnly: next[.location] = asked.contains("always") ? .partly : .unasked
         case .denied, .unsupported: next[.location] = .off
-        case .unknown: next[.location] = .unasked
+        case .unknown: next[.location] = unanswered(.location)
         }
         switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
-        case .notDetermined: next[.reminders] = .unasked
+        case .notDetermined: next[.reminders] = unanswered(.reminders)
         case .denied: next[.reminders] = .off
         default: next[.reminders] = .on
         }
@@ -107,7 +111,6 @@ final class OBSystem {
         switch step {
         case .screenTime:
             await coordinator.shield.requestAuthorization()
-            asked.insert("screenTime")
         case .alarms:
             await coordinator.requestAlarmAuthorization()
         case .location:
@@ -121,8 +124,8 @@ final class OBSystem {
             _ = await MorningNotifier().requestAuthorizationIfNeeded()
         case .health:
             await coordinator.requestHealthAuthorization()
-            asked.insert("health")
         }
+        asked.insert(step.rawValue)
         await refresh()
     }
 
