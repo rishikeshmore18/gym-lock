@@ -1,0 +1,3 @@
+2026-12-30 10:15:29.198660+0000 GymLock[15067:47334] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 10:15:29.756390+0000 GymLock[15067:47334] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
