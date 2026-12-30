@@ -8,10 +8,17 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
       - name: Build
         working-directory: ios-gymlock
         run: |
@@ -19,7 +26,7 @@ jobs:
           xcodebuild build -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee ../build.log | tail -n 60
       - name: Errors
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -200 | tee errors.txt
+        run: grep -E "error:" build.log | sort -u | head -200 | tee errors.txt; grep -E 'error:' build.log | sort -u | head -5 | while read l; do echo "::error::${l##*/}"; done
       - name: Pictures
         run: |
           APP=$(find /tmp/dd/Build/Products -maxdepth 2 -name "GymLock.app" | head -1)
@@ -50,6 +57,6 @@ jobs:
           tail -n 40 build.log > /tmp/res/tail.txt || true
           cp shots/* /tmp/res/shots/ 2>/dev/null || true
           for f in /tmp/res/shots/*.jpg; do sips -Z 1100 "$f" >/dev/null 2>&1 || true; done
-          cd /tmp/res; git init -q -b verify/results-${{ github.run_number }}; git config user.name ci; git config user.email ci@users.noreply.github.com
+          cd /tmp/res; git init -q -b verify/results-${{ github.run_number }}-${{ matrix.os }}; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add -A; git commit -qm "results of ${{ github.sha }}"
-          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" verify/results-${{ github.run_number }}
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" verify/results-${{ github.run_number }}-${{ matrix.os }}
