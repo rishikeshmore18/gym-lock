@@ -4,6 +4,8 @@ on:
 concurrency:
   group: ios-verify-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-26
@@ -17,7 +19,7 @@ jobs:
           xcodebuild build -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee ../build.log | tail -n 60
       - name: Errors
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -80 | tee errors.txt
+        run: grep -E "error:" build.log | sort -u | head -200 | tee errors.txt
       - name: Pictures
         run: |
           APP=$(find /tmp/dd/Build/Products -maxdepth 2 -name "GymLock.app" | head -1)
@@ -41,11 +43,13 @@ jobs:
           run pro "iPhone 17 Pro" & run se "iPhone SE (3rd generation)" & wait
           run pad "iPad Pro 11-inch (M4)" || run pad "iPad (A16)" || true
           ls shots | head -100
-      - uses: actions/upload-artifact@v4
+      - name: Save results
         if: always()
-        with:
-          name: shots
-          path: |
-            shots
-            build.log
-            errors.txt
+        run: |
+          mkdir -p /tmp/res/shots; cp errors.txt /tmp/res/ 2>/dev/null || true; grep -E "warning:.*(Onboarding|Membership|Orientation|Day0Camera)" build.log | sort -u | head -80 > /tmp/res/warnings.txt || true
+          tail -n 40 build.log > /tmp/res/tail.txt || true
+          cp shots/* /tmp/res/shots/ 2>/dev/null || true
+          for f in /tmp/res/shots/*.jpg; do sips -Z 1100 "$f" >/dev/null 2>&1 || true; done
+          cd /tmp/res; git init -q -b verify/results; git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm "results of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" verify/results
