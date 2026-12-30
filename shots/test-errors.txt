@@ -1,0 +1,5 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:20: error: -[GymLockUITests.OnboardingWalk testGate] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Finish setup" IN identifiers' from input {(
+Test Case '-[GymLockUITests.OnboardingWalk testGate]' failed (523.049 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 21:46:37.870.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 21:46:37.867.
+Test Suite 'Selected tests' failed at 2026-12-30 21:46:37.871.
