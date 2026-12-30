@@ -109,7 +109,15 @@ struct OBStonePage: View {
             flow.answers.hasAskedForRating = true
             let watch = OBPopUpWatch()
             requestReview()
+            // iOS may decide to show nothing and not say so. After a moment
+            // the button is there, so nobody is ever left waiting.
+            let way = Task {
+                try? await Task.sleep(for: .seconds(2.5))
+                guard !Task.isCancelled, flow.page == .stone else { return }
+                flow.isWaitingForRating = true
+            }
             await watch.waitUntilClosed()
+            way.cancel()
         }
         guard flow.page == .stone else { return }
         flow.go(.visits)
