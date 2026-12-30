@@ -1,0 +1,40 @@
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/Objects/Transform.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/ShapeItems/Ellipse.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/ShapeItems/Fill.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/ShapeItems/GradientFill.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/ShapeItems/GradientStroke.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/ShapeItems/Group.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/ShapeItems/Merge.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftCompile normal x86_64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/Model/ShapeItems/Rectangle.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling CALayer+setupLayerHierarchy.swift, GradientRenderLayer.swift, ImageLayer.swift, InfiniteOpaqueAnimationLayer.swift, LayerModel+makeAnimationLayer.swift, MaskCompositionLayer.swift, PreCompLayer.swift, RepeaterLayer.swift, ShapeItemLayer.swift, ShapeLayer.swift, SolidLayer.swift, TextLayer.swift, TransformLayer.swift, ValueProviderStore.swift, Collection+Diff.swift, Diffable.swift, DiffableSection.swift, IndexChangeset.swift, SectionedChangeset.swift, EpoxyLogger.swift, CallbackContextEpoxyModeled.swift, EpoxyModelArrayBuilder.swift, EpoxyModelProperty.swift, EpoxyModelStorage.swift (in target 'Lottie' from project 'Lottie')
+
+SwiftCompile normal arm64 Compiling\ Entry+ZIP64.swift,\ Entry.swift,\ FileManager+ZIP.swift,\ FileManager+ZIPDeprecated.swift,\ URL+ZIP.swift,\ CompositionLayer.swift,\ ImageCompositionLayer.swift,\ MaskContainerLayer.swift,\ NullCompositionLayer.swift,\ PreCompositionLayer.swift,\ ShapeCompositionLayer.swift,\ SolidCompositionLayer.swift,\ TextCompositionLayer.swift,\ MainThreadAnimationLayer.swift,\ CachedImageProvider.swift,\ CompositionLayersInitializer.swift,\ CoreTextRenderLayer.swift,\ InvertedMatteLayer.swift,\ LayerFontProvider.swift,\ LayerImageProvider.swift,\ LayerTextProvider.swift,\ LayerTransformNode.swift,\ ItemsExtension.swift,\ NodeProperty.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/EmbeddedLibraries/ZipFoundation/Entry+ZIP64.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/EmbeddedLibraries/ZipFoundation/Entry.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/EmbeddedLibraries/ZipFoundation/FileManager+ZIP.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/EmbeddedLibraries/ZipFoundation/FileManager+ZIPDeprecated.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/EmbeddedLibraries/ZipFoundation/URL+ZIP.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/CompositionLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/ImageCompositionLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/MaskContainerLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/NullCompositionLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/PreCompositionLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/ShapeCompositionLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/SolidCompositionLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/CompLayers/TextCompositionLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/MainThreadAnimationLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/CachedImageProvider.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/CompositionLayersInitializer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/CoreTextRenderLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/InvertedMatteLayer.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/LayerFontProvider.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/LayerImageProvider.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/LayerTextProvider.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/LayerContainers/Utility/LayerTransformNode.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/NodeRenderSystem/Extensions/ItemsExtension.swift /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/MainThread/NodeRenderSystem/NodeProperties/NodeProperty.swift (in target 'Lottie' from project 'Lottie')
+SwiftCompile normal arm64 /tmp/dd/SourcePackages/checkouts/lottie-ios/Sources/Private/EmbeddedLibraries/ZipFoundation/Entry+ZIP64.swift (in target 'Lottie' from project 'Lottie')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock.xcodeproj
+    
