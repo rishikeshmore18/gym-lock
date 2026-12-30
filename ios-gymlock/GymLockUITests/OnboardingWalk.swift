@@ -92,6 +92,23 @@ final class OnboardingWalk: XCTestCase {
         wait(1); press("Finish setup"); wait(1); shot("done"); wait(5); shot("home")
     }
 
+    func testStone() {
+        try? FileManager.default.createDirectory(atPath: "/tmp/walk", withIntermediateDirectories: true)
+        app.launchEnvironment = ["OB_PAGE": "video"]
+        app.launch(); wait(8); shot("video")
+        app.buttons["Not now"].tap(); wait(3); shot("stone-a"); wait(3); shot("stone-b")
+        XCTAssertEqual(app.state, .runningForeground)
+        let hold = app.buttons["Hold to commit"]
+        XCTAssertTrue(hold.waitForExistence(timeout: 40)); wait(1); shot("stone-ready")
+        hold.press(forDuration: 1.7); shot("burst"); wait(14); shot("rating")
+        at(0.5, 0.5 + 127 / app.frame.height).tap(); wait(3); shot("rating-closed")
+        if app.buttons["Continue"].exists { app.buttons["Continue"].tap() }
+        wait(8); shot("visits"); app.buttons["Take me there"].tap(); wait(12); shot("day")
+        app.buttons["I want this day"].tap(); wait(4); shot("price")
+        app.terminate(); app.launchEnvironment = ["OB_PAGE": "deeper"]; app.launch(); wait(5); shot("deeper")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
     func testSetup() {
         try? FileManager.default.createDirectory(atPath: "/tmp/walk", withIntermediateDirectories: true)
         app.launchEnvironment = ["OB_PAGE": "setup"]
