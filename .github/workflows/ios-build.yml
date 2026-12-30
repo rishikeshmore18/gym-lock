@@ -50,6 +50,6 @@ jobs:
           tail -n 40 build.log > /tmp/res/tail.txt || true
           cp shots/* /tmp/res/shots/ 2>/dev/null || true
           for f in /tmp/res/shots/*.jpg; do sips -Z 1100 "$f" >/dev/null 2>&1 || true; done
-          cd /tmp/res; git init -q -b verify/results; git config user.name ci; git config user.email ci@users.noreply.github.com
+          cd /tmp/res; git init -q -b verify/results-${{ github.run_number }}; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add -A; git commit -qm "results of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" verify/results
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" verify/results-${{ github.run_number }}
