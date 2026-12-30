@@ -114,5 +114,7 @@ final class OnboardingWalk: XCTestCase {
         app.launchEnvironment = [:]
         app.terminate(); wait(2); app.launch(); wait(8); shot("home-again")
         XCTAssertFalse(app.buttons["Finish setup"].exists)
+        XCTAssertFalse(app.buttons["set alarm"].exists)
+        XCTAssertEqual(app.state, .runningForeground)
     }
 }
