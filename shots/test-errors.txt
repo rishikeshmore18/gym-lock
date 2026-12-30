@@ -1,0 +1,10 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:16: error: -[GymLockUITests.OnboardingWalk testWalk] : XCTAssertTrue failed - no Let’s begin
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:20: error: -[GymLockUITests.OnboardingWalk testWalk] : Failed to get matching snapshot: No matches found for Descendants matching type Button from input {(
+2026-12-30 09:06:30.036653+0000 GymLock[11318:38436] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 09:06:30.625862+0000 GymLock[11318:38436] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Test Case '-[GymLockUITests.OnboardingWalk testWalk]' failed (329.237 seconds).
+Test Case '-[GymLockUITests.OnboardingWalk testWalk]' failed (76.005 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 09:13:44.522.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 09:13:44.522.
+Test Suite 'Selected tests' failed at 2026-12-30 09:13:44.523.
