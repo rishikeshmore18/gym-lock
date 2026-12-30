@@ -1,0 +1,10 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:16: error: -[GymLockUITests.OnboardingWalk testWalk] : XCTAssertTrue failed - no Let’s begin
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:62: error: -[GymLockUITests.OnboardingWalk testWalk] : Failed to tap "Photo feed" Button: No matches found for Elements matching predicate '"Photo feed" IN identifiers' from input {(
+2026-12-30 09:01:43.607394+0000 GymLock[12583:41312] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 09:01:44.028314+0000 GymLock[12583:41312] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Test Case '-[GymLockUITests.OnboardingWalk testWalk]' failed (236.487 seconds).
+Test Case '-[GymLockUITests.OnboardingWalk testWalk]' failed (79.476 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 09:07:41.115.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 09:07:41.115.
+Test Suite 'Selected tests' failed at 2026-12-30 09:07:41.116.
