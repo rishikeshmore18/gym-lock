@@ -6,7 +6,7 @@ import UIKit
 ///
 /// `Text` can do none of those three, so each word is its own view and this
 /// layout puts them on lines.
-nonisolated struct OBWordLayout: Layout {
+nonisolated struct OBWordLayout: SwiftUI.Layout {
     var lineHeight: CGFloat
     var space: CGFloat
     var alignment: HorizontalAlignment = .leading
@@ -16,7 +16,7 @@ nonisolated struct OBWordLayout: Layout {
         nonisolated static let defaultValue = false
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: LayoutSubviews, cache: inout Void) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         let width = proposal.width ?? .greatestFiniteMagnitude
         let lines = lines(sizes, subviews, width)
@@ -25,7 +25,7 @@ nonisolated struct OBWordLayout: Layout {
         return CGSize(width: filled, height: CGFloat(lines.count) * lineHeight)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: LayoutSubviews, cache: inout Void) {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         for (row, line) in lines(sizes, subviews, bounds.width).enumerated() {
             let width = lineWidth(line, sizes)
@@ -50,7 +50,7 @@ nonisolated struct OBWordLayout: Layout {
         line.reduce(CGFloat(0)) { $0 + sizes[$1].width } + space * CGFloat(max(0, line.count - 1))
     }
 
-    private func lines(_ sizes: [CGSize], _ subviews: Subviews, _ width: CGFloat) -> [Range<Int>] {
+    private func lines(_ sizes: [CGSize], _ subviews: LayoutSubviews, _ width: CGFloat) -> [Range<Int>] {
         OBWords.breakLines(
             widths: sizes.map(\.width),
             forced: subviews.map { $0[BreakBefore.self] },
