@@ -25,6 +25,8 @@ jobs:
       - name: Errors
         if: failure()
         run: grep -E "error:" build.log | sort -u | head -80
+      - name: Tools
+        run: which timeout || brew install coreutils >/dev/null 2>&1; which timeout gtimeout || true; [ -x "$(which timeout)" ] || { mkdir -p $HOME/bin; ln -sf "$(which gtimeout)" $HOME/bin/timeout; echo "$HOME/bin" >> $GITHUB_PATH; }
       - name: Walk
         if: matrix.part == 'walk'
         working-directory: ios-gymlock
