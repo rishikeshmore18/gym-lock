@@ -349,7 +349,13 @@ final class OBFlow {
 }
 
 /// Where the recording page is.
-nonisolated enum OBRecorderState: Sendable { case ready, recording, review }
+nonisolated enum OBRecorderState: Sendable {
+    case ready, recording, review
+    /// The camera gives no picture, or could not be opened.
+    case problem
+    /// The camera is switched off for this app.
+    case denied
+}
 
 /// The ghost finger.
 struct OBFinger: Equatable {

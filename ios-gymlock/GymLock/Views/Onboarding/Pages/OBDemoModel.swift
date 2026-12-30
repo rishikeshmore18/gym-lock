@@ -417,6 +417,26 @@ final class OBDemoModel {
         }
     }
 
+    var isStreetNudgeWanted: Bool {
+        isOn && !isGripped && !isAuto && phase == .street && b.target < 0.02 && b.value < 0.05
+    }
+
+    /// You set off for the gym, round the first corner, and come back.
+    func nudgeStreet() {
+        if isCalm {
+            nudge()
+            return
+        }
+        halo.spring(to: 1.5, 0.3)
+        OBFeedback.soft()
+        b.spring(to: 0.3, 0.6, 0.95)
+        after(560) { [weak self] in
+            guard let self else { return }
+            halo.spring(to: 1, 0.45)
+            if !isGripped, !isAuto, phase == .street { b.spring(to: 0, 0.55, 0.85) }
+        }
+    }
+
     /// Runs later, unless the page is gone. Shorter with Reduce Motion.
     private func after(_ milliseconds: Int, _ action: @escaping () -> Void) {
         let wait = isCalm ? milliseconds * 6 / 10 : milliseconds

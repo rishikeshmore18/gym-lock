@@ -63,23 +63,22 @@ private struct OBStage: View {
 
     @Environment(\.accessibilityReduceMotion) private var calm
     @Environment(\.scenePhase) private var scenePhase
+    /// Nil until the screen has been measured, for one frame.
+    @State private var metrics: OBMetrics?
 
     var body: some View {
-        GeometryReader { proxy in
-            let insets = proxy.safeAreaInsets
-            let metrics = OBMetrics(
-                size: CGSize(
-                    width: proxy.size.width + insets.leading + insets.trailing,
-                    height: proxy.size.height + insets.top + insets.bottom
-                ),
-                safeTop: insets.top,
-                safeBottom: insets.bottom
-            )
-            scene(metrics)
-                .frame(width: metrics.size.width, height: metrics.size.height)
-                .offset(x: -insets.leading, y: -insets.top)
-                .environment(\.ob, metrics)
-                .onChange(of: metrics, initial: true) { _, new in flow.metrics = new }
+        ZStack {
+            ruler
+            if let metrics {
+                // The scene is exactly as large as the screen, and it is laid
+                // on a sheet that covers the screen. Nothing is pulled up or
+                // pushed down by the size of the notch, so no phone, no iOS
+                // version and no app around this one can move it.
+                Color.clear
+                    .overlay(alignment: .topLeading) { scene(metrics) }
+                    .ignoresSafeArea()
+                    .environment(\.ob, metrics)
+            }
         }
         .ignoresSafeArea(.keyboard)
         .environment(flow)
@@ -102,6 +101,29 @@ private struct OBStage: View {
             guard phase == .active else { return }
             Task { await flow.system.refresh() }
         }
+    }
+
+    /// Measures the screen, the notch and the home bar. Draws nothing.
+    private var ruler: some View {
+        Color.clear
+            .onGeometryChange(for: OBMetrics.self) { proxy in
+                let insets = proxy.safeAreaInsets
+                return OBMetrics(
+                    size: CGSize(
+                        width: proxy.size.width + insets.leading + insets.trailing,
+                        height: proxy.size.height + insets.top + insets.bottom
+                    ),
+                    safeTop: insets.top,
+                    safeBottom: insets.bottom
+                )
+            } action: { new in
+                guard new.size.width > 1, new.size.height > 1 else { return }
+                metrics = new
+                flow.metrics = new
+            }
+            .ignoresSafeArea(.keyboard)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
     }
 
     private func scene(_ m: OBMetrics) -> some View {
@@ -303,9 +325,8 @@ private struct OBFooter: View {
                     .id(flow.page)
             }
             if foot.isHold {
-                GeometryReader { proxy in
-                    Color(white: 0.35).frame(width: proxy.size.width * flow.hold.progress)
-                }
+                Color(white: 0.35)
+                    .scaleEffect(x: flow.hold.progress, anchor: .leading)
             }
             if foot.isBusy {
                 ProgressView().tint(tone.onText)

@@ -31,9 +31,6 @@ final class Day0CameraModel: NSObject {
     /// Longest Day 0 clip. Short on purpose: this is a marker, not a vlog.
     static let videoDuration: Double = 5
 
-    /// How long this camera may record. The onboarding message is longer.
-    var maximumDuration: Double = Day0CameraModel.videoDuration
-
     let session = AVCaptureSession()
 
     private let photoOutput = AVCapturePhotoOutput()
@@ -191,23 +188,16 @@ final class Day0CameraModel: NSObject {
         }
 
         movieOutput.maxRecordedDuration = CMTime(
-            seconds: maximumDuration,
+            seconds: Self.videoDuration,
             preferredTimescale: 600
         )
         movieOutput.startRecording(to: url, recordingDelegate: self)
 
         isRecording = true
-        recordingRemaining = maximumDuration
+        recordingRemaining = Self.videoDuration
         Haptics.medium()
 
         countdown = Task { await runCountdown() }
-    }
-
-    /// Ends the clip early. It arrives through `onCaptured` like a full one.
-    func stopRecording() {
-        guard isRecording else { return }
-        countdown?.cancel()
-        movieOutput.stopRecording()
     }
 
     private func runCountdown() async {

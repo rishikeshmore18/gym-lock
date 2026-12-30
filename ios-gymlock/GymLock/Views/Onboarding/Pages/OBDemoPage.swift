@@ -48,6 +48,15 @@ struct OBDemoPage: View {
                 move: { _ in model.nudge() }
             )
         }
+        // The street is a new place and a new thing to move, so it is shown too.
+        .task(id: model.phase == .street) {
+            guard model.phase == .street else { return }
+            await flow.coach(
+                "you", after: 0.7, every: 1.5,
+                isWanted: { model.isStreetNudgeWanted && flow.page == .demo },
+                move: { _ in model.nudgeStreet() }
+            )
+        }
     }
 
     private func announce() {
