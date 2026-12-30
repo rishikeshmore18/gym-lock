@@ -1684,6 +1684,22 @@ final class GymSessionCoordinator {
         }
     }
 
+    /// Setup is done, so the plan counts from now. If today's gym time was
+    /// already over, no alarm was ever going to ring for it, so it is not a
+    /// day to make up.
+    func beginPlan(now: Date = Date()) {
+        guard let store else { return }
+        let calendar = Calendar.current
+        defaults.set(now, forKey: Key.missedCheckSince)
+        let time = store.plan.rhythm(at: now, calendar: calendar).lockAlarmTime
+        guard let ring = calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: now),
+              ring <= now
+        else { return }
+        var offered = Set(defaults.stringArray(forKey: Key.offeredMissedDays) ?? [])
+        offered.insert(SessionResume.dayKey(for: calendar.startOfDay(for: now), calendar: calendar))
+        defaults.set(Array(offered), forKey: Key.offeredMissedDays)
+    }
+
     /// The phone was off and the alarm never rang (FLOW, Flow 1 edge cases):
     /// nothing is recorded, and the skip screen is offered once for the
     /// first such gym day this week.
