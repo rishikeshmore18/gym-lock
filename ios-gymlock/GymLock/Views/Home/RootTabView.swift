@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// The top-level navigation shell.
@@ -12,6 +13,7 @@ struct RootTabView: View {
     @Environment(GymSessionCoordinator.self) private var coordinator
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
 
     @State private var selection: RootTab = .home
     @State private var intro = StreakIntroController()
@@ -27,6 +29,7 @@ struct RootTabView: View {
     @State private var tabRequestCount = 0
     /// The done flow or a standalone rank-up, waiting out its delay (spec §4.1).
     @State private var celebrationTask: Task<Void, Never>?
+    @State private var ratingTask: Task<Void, Never>?
     /// A notification tap is bringing the flow up: 300 ms, then the spotlight after the collapse.
     @State private var isFlowFromNotification = false
     @AppStorage(HeroCardStyle.storageKey) private var cardStyleRaw = HeroCardStyle.ridge.rawValue
@@ -317,6 +320,30 @@ struct RootTabView: View {
             selection = .progress
         } else {
             intro.resume(streak: store.streak, reduceMotion: reduceMotion, isHomeVisible: isHomeVisible)
+        }
+        askForRatingIfDue()
+    }
+
+    /// Apple's rating pop-up, once the celebration is over and Home is calm.
+    /// If something else is on screen it waits a little, then for the next
+    /// workout. It never comes over a celebration.
+    private func askForRatingIfDue() {
+        let ask = RatingAsk()
+        func isDue() -> Bool {
+            ask.isDue(workoutDays: store.log.outcomes.filter(\.counts).map { $0.countingDay(calendar: .current) })
+        }
+        guard isDue() else { return }
+        ratingTask?.cancel()
+        ratingTask = Task { @MainActor in
+            for _ in 0..<15 {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
+                guard isCelebrationGateOpen, !queue.isCelebrating, !queue.hasPendingFlow, queue.standalone == nil else { continue }
+                guard isDue() else { return }
+                ask.markAsked()
+                requestReview()
+                return
+            }
         }
     }
 

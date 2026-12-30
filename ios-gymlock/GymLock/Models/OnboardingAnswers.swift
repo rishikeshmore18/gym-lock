@@ -37,8 +37,6 @@ struct OnboardingAnswers: Codable, Equatable {
 
     /// The lock demo was finished once.
     var hasTriedLock = false
-    /// Apple's rating pop-up was asked for once.
-    var hasAskedForRating = false
     /// A plan was bought or restored.
     var hasPaid = false
 

@@ -14,19 +14,20 @@ GymLock/Models/GymSession.swift [446] GymSessionState,SessionAnchor,CantTodayRes
 GymLock/Models/GymVisit.swift [322] CodingKeys — Why a gym visit counts (FLOW, Flow 3). `unproven` is a gym visit that has
 GymLock/Models/HeroCopy.swift [535] HeroCopy,Row,HeroCopyFacts — The words on the Dynamic hero card, from the prototype's copy tables (copy12.ts STATE12 an
 GymLock/Models/HeroMoment.swift [309] HeroRotationStore — Which Dynamic hero card draws Home. Only Dynamic ships; there is no Classic.
-GymLock/Models/HeroMomentResolver.swift [621] HeroMomentRules,HeroMomentState,HeroDayFacts,HeroMomentResolver — Moments a user meets once in their life (spec §2.2).
+GymLock/Models/HeroMomentResolver.swift [622] HeroMomentRules,HeroMomentState,HeroDayFacts,HeroMomentResolver — Moments a user meets once in their life (spec §2.2).
 GymLock/Models/HomeStage.swift [697] HomeCardModel,HeroStage,ChecklistItem,ProtectionCard,Mood,NextCard… — One rendered frame of home's card section, derived entirely from real state.
 GymLock/Models/Illustration.swift [158] Illustration,LoopState — The user-supplied illustration library.
 GymLock/Models/MomentumField.swift [207] MomentumMark,MomentumDay,MomentumField — What one day contributed to the week.
 GymLock/Models/MomentumLog.swift [266] SessionOutcomeKind,SessionOutcome,CodingKeys,MomentumLog,DepartureMessage — What actually happened on a planned session.
 GymLock/Models/MorningPlan.swift [748] SessionDaypart,MorningRhythm,+MorningRhythm,CodingKeys,LegacyKeys,NightLockWindow… — Which part of the day a session sits in.
 GymLock/Models/NotificationRoute.swift [176] NotificationRoute,SessionKind,ID — What a notification the user touched actually is, and so what the tap may do.
-GymLock/Models/OnboardingAnswers.swift [130] OnboardingAnswers,Life,Pattern,Barrier,Why,OnboardingDraft — Everything a new user tells GymLock, and how far they got.
+GymLock/Models/OnboardingAnswers.swift [128] OnboardingAnswers,Life,Pattern,Barrier,Why,OnboardingDraft — Everything a new user tells GymLock, and how far they got.
 GymLock/Models/OnboardingFinisher.swift [92] OnboardingFinisher,+OnboardingAnswers — Turns the onboarding answers into the plan the app runs on.
 GymLock/Models/OnboardingProfile.swift [410] FailureWindow,FailureReason,DistractingApp,NightScrollingFrequency,AlarmSound,Day0Media… — When the user's plan usually falls apart.
 GymLock/Models/PendingProgressPhoto.swift [37]  — A photo waiting on the user's decision because its day is already taken.
 GymLock/Models/ProgressPeriod.swift [616] ProgressDayStatus,ProgressDay,ProgressTally,ProgressPeriodPresentation,+ProgressPeriodPresentation,ProgressWeekSummary… — What one day inside a displayed period turned out to be.
 GymLock/Models/ProgressPhoto.swift [298] +ProgressPhoto,CodingKeys,ProgressPhotoSlide,Marker,Content — Where a progress photo came from. Recorded for diagnostics only — the card
+GymLock/Models/RatingAsk.swift [32] RatingAsk — When Apple's rating pop-up may be asked for: after the first finished
 GymLock/Models/SessionEvent.swift [157] SessionEventKind,SessionEvent,SessionEventLog,DetectedWorkout,CodingKeys — A behavioural event worth remembering.
 GymLock/Models/SessionResume.swift [223] Decision,Resolution — Decides whether a morning should be running right now.
 GymLock/Models/SessionVoice.swift [185]  — Every line the session flow says, chosen by when the user actually trains.
@@ -189,7 +190,7 @@ GymLock/Views/Home/Hero/Risk/StreakRiskCard.swift [290] StreakRiskCard,ArtKey,Ri
 GymLock/Views/Home/PreferencesView.swift [559] PreferencesView,PreferencesHome,CardStyleSection,TimeToGymEditor,PresetGlassRow,PresetPressStyle… — Preferences, reached from Profile.
 GymLock/Views/Home/ProfileView.swift [256] ProfileView — The Profile tab.
 GymLock/Views/Home/RootTabBar.swift [572] RootTab,TabMotion,TabItemLabel,TabTrack,LiquidGlassBar,MaterialTabBar… — The four destinations of the main app.
-GymLock/Views/Home/RootTabView.swift [394] RootTabView — The top-level navigation shell.
+GymLock/Views/Home/RootTabView.swift [421] RootTabView — The top-level navigation shell.
 GymLock/Views/Home/StreakCard.swift [239] StreakCardMetrics,StreakCardContent — How big the expanded streak card and its contents are on this device.
 GymLock/Views/Home/StreakChip.swift [116] StreakChip,PressableChipStyle — The compact streak control that lives in the top-right of home.
 GymLock/Views/Home/StreakIntroController.swift [342] StreakPresentation,StreakIntroController,Timing — The states the streak can be in.
@@ -309,8 +310,8 @@ GymLock/Views/Onboarding/Core/OBControls.swift [172] OBPressStyle,OBLockView,OBS
 GymLock/Views/Onboarding/Core/OBCopy.swift [200] +OnboardingAnswers.Life,+OnboardingAnswers.Pattern,+OnboardingAnswers.Barrier,+OnboardingAnswers.Why,+OnboardingAnswers,+Weekday — The words of every answer, in one place.
 GymLock/Views/Onboarding/Core/OBDebug.swift [38] OBDebug — Opens the onboarding on one page with sample answers, for looking at a
 GymLock/Views/Onboarding/Core/OBFeedback.swift [228] OBFeedback,OBNotches,OBSound — Everything the onboarding makes you feel and hear, in one place.
-GymLock/Views/Onboarding/Core/OBFlow+Foot.swift [285] +OBFlow — The button of every page, in one place: what it says, when it may be
-GymLock/Views/Onboarding/Core/OBFlow.swift [464] OBFoot,Link,OBFlyer,OBSignal,Kind,OBFlow… — What the button at the bottom says and does on a page.
+GymLock/Views/Onboarding/Core/OBFlow+Foot.swift [283] +OBFlow — The button of every page, in one place: what it says, when it may be
+GymLock/Views/Onboarding/Core/OBFlow.swift [461] OBFoot,Link,OBFlyer,OBSignal,Kind,OBFlow… — What the button at the bottom says and does on a page.
 GymLock/Views/Onboarding/Core/OBIcons.swift [127] OBIconView — The onboarding's icons, taken stroke for stroke from the approved prototype.
 GymLock/Views/Onboarding/Core/OBLayer.swift [185] OBLayer,+EnvironmentValues,OBItem,OBLeave,+View,OBAnchor… — One page on the stage: which it is, how it came in, and whether it is on
 GymLock/Views/Onboarding/Core/OBMessageCamera.swift [276] Event,OBCameraView,Surface — The camera hardware for the message, on its own queue.
@@ -347,7 +348,7 @@ GymLock/Views/Onboarding/Pages/OBReflectPage.swift [157] OBReflectPage — Their
 GymLock/Views/Onboarding/Pages/OBSchedulePage.swift [651] OBSchedulePage,OBScheduleModel,Hold — Bedtime, wake-up and gym in minutes that never wrap, and the visit's length.
 GymLock/Views/Onboarding/Pages/OBSetupPage.swift [151] OBSetupPage — Switching it on: what iPhone will ask, and how far we are. The button is
 GymLock/Views/Onboarding/Pages/OBSolvePage.swift [201] OBSolvePage — How it works, in three tiles: the alarm rings, the apps lock, the gym
-GymLock/Views/Onboarding/Pages/OBStonePage.swift [346] OBStonePage,OBPopUpWatch,OBPlanText,OBStoneScene,Event,OBWeakHandler… — The commitment: the plan is said once, stones come together around it, the
+GymLock/Views/Onboarding/Pages/OBStonePage.swift [291] OBStonePage,OBPlanText,OBStoneScene,Event,OBWeakHandler,OBStoneBox… — The commitment: the plan is said once, stones come together around it, the
 GymLock/Views/Onboarding/Pages/OBVideoPage.swift [274] OBVideoPage,OBClipPlayer,OBClipView,Surface — The offer to leave a message for the day they want to skip.
 GymLock/Views/Onboarding/Pages/OBVisitsPage.swift [213] OBVisitsPage,Hold,OBVisitCount,OBVisitsHeadline — The paywall's first page: 66 visits around the logo, and the day the last
 GymLock/Views/Onboarding/Pages/OBWallPage.swift [524] OBChainsPage,OBWallPage,OBWallLine,OBShake,OBWallFilm,OBWallModel… — The first page: the app's own chains, broken by five taps. Exactly the
@@ -427,7 +428,7 @@ GymLockTests/HallOfFameModelTests.swift [304] HallOfFameModelTests — Fixed cal
 GymLockTests/LaunchCoverTests.swift [108] LaunchCoverTests
 GymLockTests/MatrixParityTests.swift [32] MatrixParityTests — The Matrix port against the TypeScript golden values.
 GymLockTests/MatrixWakeParityTests.swift [12] MatrixWakeParityTests — The wake page's Matrix renderer against the web prototype's golden values
-GymLockTests/MembershipTests.swift [186] MembershipTests — Without a plan Home can be seen and nothing more: nothing rings, nothing
+GymLockTests/MembershipTests.swift [221] MembershipTests,RatingAskTests — Without a plan Home can be seen and nothing more: nothing rings, nothing
 GymLockTests/MomentumFieldTests.swift [188] MomentumFieldTests — The Momentum card counts what the streak counts (FLOW, item 19a): distinct
 GymLockTests/NotificationRouteTests.swift [235] NotificationRouteTests — `docs/FLOW.md`, item 12: only alarm notifications may start a session.
 GymLockTests/OnboardingTests.swift [141] OnboardingTests — What the new onboarding promises: the answers become the plan exactly as

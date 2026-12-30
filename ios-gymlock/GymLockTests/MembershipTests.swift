@@ -183,3 +183,38 @@ struct MembershipTests {
         #expect(isDone)
     }
 }
+
+/// The rating pop-up: twice at most, never before a workout.
+@MainActor
+struct RatingAskTests {
+    private func ask() -> RatingAsk {
+        RatingAsk(defaults: UserDefaults(suiteName: "rating.tests.\(UUID().uuidString)") ?? .standard)
+    }
+
+    private func day(_ offset: Int, from now: Date) -> Date { now.addingTimeInterval(Double(offset) * 86_400) }
+
+    @Test func neverBeforeAWorkout() {
+        #expect(!ask().isDue(workoutDays: []))
+        let now = Date()
+        #expect(!ask().isDue(workoutDays: [day(-2, from: now)], now: now))
+    }
+
+    @Test func afterTheFirstWorkoutThenOnceMoreWeeksLater() {
+        let ask = ask()
+        let now = Date()
+        #expect(ask.isDue(workoutDays: [now], now: now))
+        ask.markAsked(now: now)
+        #expect(!ask.isDue(workoutDays: [now], now: now))
+
+        let soon = day(10, from: now)
+        #expect(!ask.isDue(workoutDays: [now, soon], now: soon))
+
+        let later = day(22, from: now)
+        #expect(!ask.isDue(workoutDays: [now, soon], now: later))
+        #expect(ask.isDue(workoutDays: [now, soon, later], now: later))
+        ask.markAsked(now: later)
+
+        let muchLater = day(90, from: now)
+        #expect(!ask.isDue(workoutDays: [muchLater], now: muchLater))
+    }
+}

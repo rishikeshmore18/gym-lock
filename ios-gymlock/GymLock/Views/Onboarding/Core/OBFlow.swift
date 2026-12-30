@@ -81,8 +81,6 @@ final class OBFlow {
     var isStoneReady = false
     /// Set once the promise is made.
     var hasCommitted = false
-    /// Apple's rating pop-up was asked for and has not been answered yet.
-    var isWaitingForRating = false
     /// The ghost finger that shows how a control moves, in stage points.
     var finger: OBFinger?
     /// The short line under a big clock.
@@ -173,7 +171,6 @@ final class OBFlow {
         isSheetOpen = false
         isStoneReady = false
         hasCommitted = false
-        isWaitingForRating = false
         hold.reset()
         finger = nil
         isClockHintShown = next.pose == .big && next == .bed

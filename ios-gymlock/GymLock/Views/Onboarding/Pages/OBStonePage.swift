@@ -1,4 +1,3 @@
-import StoreKit
 import SwiftUI
 import UIKit
 import WebKit
@@ -14,13 +13,7 @@ struct OBStonePage: View {
     @Environment(OBLayer.self) private var layer
     @Environment(\.ob) private var m
     @Environment(\.accessibilityReduceMotion) private var calm
-    @Environment(\.requestReview) private var requestReview
     @State private var hasEnded = false
-
-    /// Where Apple's rating pop-up is asked for: after the stone is gone and
-    /// only the reason is left. Apple decides whether it shows. Set to false
-    /// to ask for no rating in the onboarding.
-    private static let asksForRating = true
 
     var body: some View {
         OBStoneWebView()
@@ -110,58 +103,10 @@ struct OBStonePage: View {
         OBSound.shatter.play()
         OBStoneScene.shared.burst()
 
-        // The words are read first. Then the rating, once. Then on.
-        let asks = Self.asksForRating && !flow.answers.hasAskedForRating
-        try? await Task.sleep(for: .seconds(asks ? (calm ? 1.4 : 2.3) : (calm ? 0.7 : 1.5)))
-        guard flow.page == .stone else { return }
-        if asks {
-            flow.answers.hasAskedForRating = true
-            let watch = OBPopUpWatch()
-            requestReview()
-            // iOS may decide to show nothing and not say so. After a moment
-            // the button is there, so nobody is ever left waiting.
-            let way = Task {
-                try? await Task.sleep(for: .seconds(2.5))
-                guard !Task.isCancelled, flow.page == .stone else { return }
-                flow.isWaitingForRating = true
-            }
-            await watch.waitUntilClosed()
-            way.cancel()
-        }
+        // The words are read first. Then on.
+        try? await Task.sleep(for: .seconds(calm ? 1.4 : 2.3))
         guard flow.page == .stone else { return }
         flow.go(.visits)
-    }
-}
-
-/// Apple's rating pop-up comes in a window of its own and tells nobody when it
-/// closes. This waits for that window to go, and does not wait at all when
-/// iOS decides not to show one.
-@MainActor
-private final class OBPopUpWatch {
-    private var isUp = false
-    private var hasClosed = false
-    private var tokens: [any NSObjectProtocol] = []
-
-    init() {
-        let center = NotificationCenter.default
-        tokens.append(center.addObserver(forName: UIWindow.didBecomeVisibleNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.isUp = true }
-        })
-        tokens.append(center.addObserver(forName: UIWindow.didBecomeHiddenNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { if self?.isUp == true { self?.hasClosed = true } }
-        })
-    }
-
-    func waitUntilClosed() async {
-        for _ in 0..<12 where !isUp {
-            try? await Task.sleep(for: .milliseconds(100))
-        }
-        // Never longer than half a minute, whatever iOS does.
-        for _ in 0..<200 where isUp && !hasClosed {
-            try? await Task.sleep(for: .milliseconds(150))
-        }
-        tokens.forEach { NotificationCenter.default.removeObserver($0) }
-        tokens = []
     }
 }
 

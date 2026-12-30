@@ -79,8 +79,6 @@ extension OBFlow {
             ) { self.send(.keepVideo) }
 
         case .stone:
-            // Behind Apple's rating pop-up, and the way on if it never shows.
-            if isWaitingForRating { return OBFoot(title: "Continue") { self.go(.visits) } }
             guard isStoneReady, !hasCommitted else { return nil }
             return OBFoot(title: "Hold to commit", isHold: true) {
                 self.hasCommitted = true
