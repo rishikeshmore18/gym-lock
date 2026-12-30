@@ -1,0 +1,8 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:20: error: -[GymLockUITests.OnboardingWalk testSetup] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Finish setup" IN identifiers' from input {(
+2026-12-30 11:16:21.323802+0000 GymLock[91900:232432] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 11:16:22.326434+0000 GymLock[91900:232432] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Test Case '-[GymLockUITests.OnboardingWalk testSetup]' failed (161.981 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 11:20:52.514.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 11:20:52.512.
+Test Suite 'Selected tests' failed at 2026-12-30 11:20:52.517.
