@@ -151,7 +151,7 @@ final class OnboardingWalk: XCTestCase {
             }
             wait(1.3); shot("setup-step")
         }
-        press("Finish setup"); wait(5); shot("home-open"); XCTAssertFalse(gate.exists)
+        app.buttons["Finish setup"].tap(); wait(1.5); shot("done"); wait(6); shot("home-open"); XCTAssertFalse(gate.exists)
         at(0.35, 0.95).tap(); wait(1.5); shot("second-tab")
         app.terminate(); wait(2)
         // A plan that ended: it was there last time, and now it is not.
