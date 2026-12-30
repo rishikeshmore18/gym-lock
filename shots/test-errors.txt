@@ -1,0 +1,10 @@
+✘ Suite MatrixParityTests failed after 6.609 seconds with 2 issues.
+✘ Test allScenesMatchTheWeb() failed after 6.591 seconds with 1 issue.
+✘ Test allScenesMatchTheWeb() recorded an issue at MatrixParityTests.swift:20:9: Expectation failed: (failures → ["countdown[0] ctx 0 checksum: got 3262.7163785127987, want 3261.76037851", "countdown[0] ctx 1 checksum: got 3353.6099274684234, want 3352.65392747", "countdown[0] ctx 2 checksum: got 3333.8532049906785, want 3332.89720499", "countdown[0] ctx 3 checksum: got 3341.457, want 3340.501"]).isEmpty → false
+✘ Test run with 4 tests in 1 suite failed after 6.620 seconds with 2 issues.
+✘ Test storyBoardMatchesTheWeb() failed after 3.042 seconds with 1 issue.
+✘ Test storyBoardMatchesTheWeb() recorded an issue at MatrixParityTests.swift:25:9: Expectation failed: (failures → ["verified day 1 ctx 0: 380 targets, want 371", "verified day 1 ctx 0 checksum: got 30236.66700000006, want 29504.907", "verified day 1 ctx 1: 380 targets, want 373", "verified day 1 ctx 1 checksum: got 30066.316776522828, want 29523.4852354", "verified day 1 ctx 2: 380 targets, want 373", "verified day 1 ctx 2 checksum: got 30059.093319360916, want 29516.3772806"]).isEmpty → false
+2026-12-30 18:09:52.908106+0000 GymLock[17524:291684] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 18:09:54.791696+0000 GymLock[17524:291684] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 18:10:29.015053+0000 GymLock[17524:291684] [ProcessSuspension] ProcessAssertion::remainingRunTimeInSeconds failed to get identifier for process with PID=0
+IOSurfaceClientSetSurfaceNotify failed e00002c7
