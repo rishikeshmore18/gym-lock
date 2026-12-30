@@ -246,11 +246,17 @@ final class OBDial {
     nonisolated static let logoNames: [String] =
         (0...32).map { String(format: "ob_logo_y%02d", $0) } + (1...9).map { String(format: "ob_logo_u%02d", $0) }
 
-    /// Loads the logo off the main thread, well before it is needed.
-    func loadLogo() {
+    /// Seen from the front.
+    nonisolated private static let front = 16
+
+    /// Loads the logo off the main thread. The front is there at once, so the
+    /// ring is never empty, and the rest follows: well before it is needed in
+    /// the onboarding, or right away where the price is the first page.
+    func loadLogo(isNeededNow: Bool) {
         guard logoFrames.isEmpty else { return }
+        if isNeededNow, let image = Self.picture(Self.logoNames[Self.front]) { logoFrames = [Self.front: image] }
         Task { [weak self] in
-            let frames = await Task.detached(priority: .utility) { Self.decodeLogo() }.value
+            let frames = await Task.detached(priority: isNeededNow ? .userInitiated : .utility) { Self.decodeLogo() }.value
             self?.logoFrames = frames
         }
     }
@@ -258,13 +264,17 @@ final class OBDial {
     nonisolated private static func decodeLogo() -> [Int: UIImage] {
         var frames: [Int: UIImage] = [:]
         for (index, name) in logoNames.enumerated() {
-            guard let url = Bundle.main.url(forResource: name, withExtension: "webp"),
-                  let data = try? Data(contentsOf: url),
-                  let image = UIImage(data: data)
-            else { continue }
+            guard let image = picture(name) else { continue }
             frames[index] = image.preparingForDisplay() ?? image
         }
         return frames
+    }
+
+    nonisolated private static func picture(_ name: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "webp"),
+              let data = try? Data(contentsOf: url)
+        else { return nil }
+        return UIImage(data: data)
     }
 
     /// The picture for the logo's turn and opening right now.
@@ -272,9 +282,9 @@ final class OBDial {
         let open = self[.unlock]
         if open > 0.02 {
             let step = Int(min(9, max(0, open * 9)))
-            return logoFrames[step < 1 ? 16 : 32 + step]
+            return logoFrames[step < 1 ? Self.front : 32 + step] ?? logoFrames[Self.front]
         }
         let yaw = min(1, max(-1, self[.yaw]))
-        return logoFrames[min(32, max(0, Int(((yaw + 1) * 16).rounded())))]
+        return logoFrames[min(32, max(0, Int(((yaw + 1) * 16).rounded())))] ?? logoFrames[Self.front]
     }
 }

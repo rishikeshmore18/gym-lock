@@ -104,7 +104,7 @@ struct OBStage: View {
             flow.isCalm = calm
             OBAppearance.shared.isDark = flow.page.tone.isDark
             OBFeedback.prepare()
-            flow.dial.loadLogo()
+            flow.dial.loadLogo(isNeededNow: flow.page == .price)
             Task { await flow.shop.load() }
             flow.begin()
         }
