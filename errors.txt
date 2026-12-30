@@ -1,0 +1,3 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBOfferPage.swift:101:32: error: property 'displayPrice' is not available due to missing import of defining module 'StoreKit'
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBOfferPage.swift:107:66: error: property 'displayPrice' is not available due to missing import of defining module 'StoreKit'
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBOfferPage.swift:122:35: error: property 'displayPrice' is not available due to missing import of defining module 'StoreKit'

@@ -1,0 +1,40 @@
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmSoundPickerSheet.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AlarmSubpage.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/AudioFilePicker.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/BlockedAppsSetupView.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/CantTodayView.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/CelestialRhythmView.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DayDial.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Morning/DebugMorningPanel.swift (in target 'GymLock' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal x86_64 Compiling\ OBSVGPath.swift,\ OBSystem.swift,\ OBText.swift,\ OBDial.swift,\ OBDialView.swift,\ GymLockIntroView.swift,\ IntroHaptics.swift,\ OBAppsPage.swift,\ OBClockPage.swift,\ OBCostPage.swift,\ OBDayPage.swift,\ OBDaysPage.swift,\ OBDeeperPage.swift,\ OBDemoModel.swift,\ OBDemoPage.swift,\ OBDonePage.swift,\ OBGymSheet.swift,\ OBMissedPage.swift,\ OBNamePage.swift,\ OBOfferPage.swift,\ OBOpeningPage.swift,\ OBPricePage.swift,\ OBQuestionPage.swift,\ OBRecordPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Core/OBSVGPath.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Core/OBSystem.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Core/OBText.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Dial/OBDial.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Dial/OBDialView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Intro/GymLockIntroView.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Intro/IntroHaptics.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBAppsPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBClockPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBCostPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBDayPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBDaysPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBDeeperPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBDemoModel.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBDemoPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBDonePage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBGymSheet.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBMissedPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBNamePage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBOfferPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBOpeningPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBPricePage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBQuestionPage.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBRecordPage.swift (in target 'GymLock' from project 'GymLock')
+	SwiftCompile normal x86_64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLock/Views/Onboarding/Pages/OBOfferPage.swift (in target 'GymLock' from project 'GymLock')
+	Building project GymLock with scheme GymLock and configuration Debug
+(3 failures)
