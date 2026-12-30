@@ -1,0 +1,7 @@
+✘ Test homeWorkoutClockFlipsAtHalfwayAndCountsPastTwenty() recorded an issue at SkipRulesTests.swift:350:9: Expectation failed: (HomeWorkoutClock.beat(1510)?.text → nil) == "+5."
+✘ Test storyBoardMatchesTheWeb() recorded an issue at MatrixParityTests.swift:25:9: Expectation failed: (failures → ["verified day 1 ctx 0: 380 targets, want 371", "verified day 1 ctx 0 checksum: got 30236.66700000006, want 29504.907", "verified day 1 ctx 1: 380 targets, want 373", "verified day 1 ctx 1 checksum: got 30066.316776522828, want 29523.4852354", "verified day 1 ctx 2: 380 targets, want 373", "verified day 1 ctx 2 checksum: got 30059.093319360916, want 29516.3772806"]).isEmpty → false
+2026-12-30 16:50:28.776445+0000 GymLock[13279:42958] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 16:50:29.379672+0000 GymLock[13279:42958] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 16:51:18.452659+0000 GymLock[13279:42958] Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range
