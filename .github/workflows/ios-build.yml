@@ -23,6 +23,8 @@ jobs:
           set -o pipefail
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild build-for-testing -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) 2>&1 | tee ../build.log | tail -n 5
+      - name: Plist
+        run: P=$(find /tmp/dd/Build/Products -maxdepth 3 -name Info.plist -path "*GymLock.app/Info.plist" | head -1); echo "PLIST $P"; plutil -p "$P" | grep -A6 -iE "BackgroundModes|Queries|Health|LocationAlways" || true
       - name: Errors
         if: failure()
         run: grep -E "error:" build.log | sort -u | head -80
