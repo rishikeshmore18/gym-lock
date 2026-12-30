@@ -22,8 +22,9 @@ nonisolated struct OBMetrics: Equatable, Sendable {
     /// The design's own canvas, in units.
     static let designWidth: CGFloat = 39
     static let designHeight: CGFloat = 79.2
-    /// Content never grows wider than this, in units.
-    static let contentWidth: CGFloat = 46
+    /// Content never grows wider than this, in units. Close to the design's
+    /// own width, so a sentence breaks in the same place on every device.
+    static let contentWidth: CGFloat = 41
 
     init(size: CGSize, safeTop: CGFloat, safeBottom: CGFloat) {
         self.size = size
