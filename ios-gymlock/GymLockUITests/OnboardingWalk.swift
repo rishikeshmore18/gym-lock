@@ -70,12 +70,11 @@ final class OnboardingWalk: XCTestCase {
         app.buttons["Arrive at the gym"].coordinate(withNormalizedOffset: CGVector(dx: 286.0/334, dy: 42.0/178)).tap()
         for i in 0..<8 { wait(0.45); shot("gym\(i)") }
         wait(1); press("That’s my commitment"); wait(1); press("Not now")
-        for i in 0..<9 { wait(1); shot("stone\(i)") }
+        for i in 0..<3 { wait(1); shot("stone\(i)") }
         let hold = app.buttons["Hold to commit"]
         XCTAssertTrue(hold.waitForExistence(timeout: 25)); wait(1); shot("stone-ready")
         hold.press(forDuration: 1.7); shot("burst"); wait(1); shot("burst2"); wait(2.2); shot("rating")
-        for a in [app, board] { for t in ["Not Now", "Cancel"] where a.buttons[t].exists { a.buttons[t].tap() } }
-        wait(4); shot("visits"); press("Take me there"); press("I want this day", limit: 25)
+        at(0.5, 0.5 + 127 / app.frame.height).tap(); wait(1); shot("rating-closed"); wait(4); shot("visits"); press("Take me there"); press("I want this day", limit: 25)
         wait(1); press("Continue (test build)", limit: 25); wait(2); shot("setup")
         for _ in 0..<16 {
             var acted = false
