@@ -1,0 +1,8 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:16: error: -[GymLockUITests.OnboardingWalk testWalk] : XCTAssertTrue failed - no I want this day
+2026-12-30 07:06:50.749656+0000 GymLock[12170:39704] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 07:06:51.266860+0000 GymLock[12170:39704] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Test Case '-[GymLockUITests.OnboardingWalk testWalk]' failed (393.840 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 07:13:57.052.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 07:13:57.046.
+Test Suite 'Selected tests' failed at 2026-12-30 07:13:57.053.
