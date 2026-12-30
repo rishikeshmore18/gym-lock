@@ -74,7 +74,7 @@ final class OnboardingWalk: XCTestCase {
         let hold = app.buttons["Hold to commit"]
         XCTAssertTrue(hold.waitForExistence(timeout: 25)); wait(1); shot("stone-ready")
         hold.press(forDuration: 1.7); shot("burst"); wait(1); shot("burst2"); wait(2.2); shot("rating")
-        at(0.5, 0.5 + 127 / app.frame.height).tap(); wait(1); shot("rating-closed"); wait(4); shot("visits"); press("Take me there"); press("I want this day", limit: 25)
+        wait(9); shot("rating-up"); at(0.5, 0.5 + 127 / app.frame.height).tap(); wait(1); shot("rating-closed"); wait(4); shot("visits"); press("Take me there"); press("I want this day", limit: 25)
         wait(1); press("Continue (test build)", limit: 25); wait(2); shot("setup")
         for _ in 0..<16 {
             var acted = false
