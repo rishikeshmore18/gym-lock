@@ -17,7 +17,7 @@ html,body{height:100%;overflow:hidden;background:#121213;color:#fff;font-family:
 .p4h{position:absolute;left:0;right:0;bottom:0;height:3.9rem}.p4h h1{position:absolute;left:0;right:0;bottom:0;white-space:nowrap;font-size:2.95rem;line-height:1.07;letter-spacing:-.028em;font-weight:700}
 .p4{margin:1.5rem 0 1.3rem;flex:none}.p4r{position:relative;display:flex;align-items:center;height:4.2rem}.p4r u{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.14)}.p4r span{width:6.6rem;flex:none;font-size:1.6rem;color:rgba(255,255,255,.6)}.p4r b{font-size:1.8rem;font-weight:650;letter-spacing:-.015em;white-space:nowrap;font-variant-numeric:tabular-nums;transform-origin:0 50%;will-change:transform}
 .lw{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 1.6rem);margin:0 auto;max-width:41rem;padding:0 1.9rem;pointer-events:none}.ln{position:relative;height:max(5.7rem,48px)}.ln i{position:absolute;inset:0;background:rgba(255,255,255,.16)}.ln i+i{background:#fff}
-</style></head><body>
+/* nothing shows before the first start() has put every part in its place */body{visibility:hidden}</style></head><body>
 <div id="L"><div class="glw" aria-hidden="true"></div><div class="body"><div class="sp"></div><div class="fst4"><div class="fsl"></div><div class="p4h" role="status"></div></div><div class="p4"><div class="p4r"><u></u><span></span><b></b></div><div class="p4r"><u></u><span></span><b></b></div><div class="p4r"><u></u><span></span><b></b></div></div></div><div class="lw"><div class="ln"><i></i><i></i></div></div></div>
 <script>window.STONE_TEX={{TEX}};</script>
 <script>{{STONE3D}}</script>
@@ -55,6 +55,7 @@ async function start(c){C=c;S={reason:c.reason};calm=!!c.calm;u=c.unit;const me=
   const big=v=>sp(v.b,{o:1,y:v.y},{r:.6}),down=v=>{sp(v.b,{o:1,x:0,y:0,s:1},{r:.7});sp(v.s,{o:1,x:0},{r:.55,delay:200});sp(v.l,{o:1},{r:.6,delay:140})},rest=()=>val.forEach(v=>{set(v.b,{x:0,y:0,s:1,o:1});set(v.s,{o:1,x:0});set(v.l,{o:1})});
   const on=()=>me===run,ready=()=>{if(!on()||ok)return;ok=true;post('ready');setTimeout(()=>{if(on())ln.style.visibility='hidden'},260)};
   if(!fin){val.forEach(v=>{set(v.b,{o:0,x:v.x,y:v.y+22,s:v.k});set(v.s,{o:0,x:-6});set(v.l,{o:0})});say(c.building)}
+  document.body.style.visibility='visible';
   try{[S3]=await warm}catch(e){if(!on())return;rest();say(c.ready);sp(bar,{m:1},{r:.55});post('fail');setTimeout(ready,500);return}
   if(!on())return;S3.words(stoneWords);frame();glw.replaceChildren(GL3.init());S3.on=null;if(fin||calm)S3.finish();else S3.start();GL3.play(S3);
   const loop=()=>{if(!on()||!S3)return;requestAnimationFrame(loop);if(!fin&&S3.t<900&&S3.t>=0&&cue)cue(S3.t);S3.holdT=end?1:ok?held:0};

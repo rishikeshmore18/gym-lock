@@ -38,6 +38,7 @@ struct OBStonePage: View {
                 Task { await commit() }
             }
             .task { await nudge() }
+            .task { await neverGetStuck() }
     }
 
     private var spoken: String {
@@ -73,6 +74,14 @@ struct OBStonePage: View {
             isCalm: calm,
             isFinished: layer.direction < 0
         )
+    }
+
+    /// The scene takes about nine seconds. If it never says it is done, on a
+    /// phone that cannot draw it, the button comes anyway.
+    private func neverGetStuck() async {
+        try? await Task.sleep(for: .seconds(22))
+        guard !Task.isCancelled, flow.page == .stone, !flow.isStoneReady, !flow.hasCommitted else { return }
+        flow.isStoneReady = true
     }
 
     /// The button fills a little by itself, twice, so it is clear that it has
