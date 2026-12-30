@@ -1,34 +1,51 @@
 name: iOS build check
 on:
   push:
-  workflow_dispatch:
 concurrency:
-  group: ios-build-${{ github.ref }}
+  group: ios-verify-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode version
-        run: xcodebuild -version
-      - name: Build GymLock (no signing)
+      - name: Build
         working-directory: ios-gymlock
         run: |
           set -o pipefail
-          xcodebuild build \
-            -project GymLock.xcodeproj \
-            -scheme GymLock \
-            -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            2>&1 | tee ../build.log | tail -n 200
-      - name: Show errors
+          xcodebuild build -project GymLock.xcodeproj -scheme GymLock -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee ../build.log | tail -n 60
+      - name: Errors
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -50
+        run: grep -E "error:" build.log | sort -u | head -80 | tee errors.txt
+      - name: Pictures
+        run: |
+          APP=$(find /tmp/dd/Build/Products -maxdepth 2 -name "GymLock.app" | head -1)
+          ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and 'iOS' in r['name']][-1])")
+          mkdir -p shots
+          run() {
+            D=$(xcrun simctl create "$1" "$2" "$RT"); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
+            xcrun simctl status_bar $D override --time 9:41 || true
+            for P in wall:5 wall:11 open:4 solve:6 name:4 life:4 pattern:3 barrier:3 why:3 miss:4 cost:4 deeper:4 reflect:4 days:4 bed:5 wake:6 train:6 sched:6 apps:7 demo:5 video:4 stone:7 stone:19 visits:6 day:11 price:5 offer:4 setup:4 done:3; do
+              N=${P%%:*}; S=${P##*:}
+              xcrun simctl uninstall $D $ID >/dev/null 2>&1 || true
+              xcrun simctl install $D "$APP"
+              SIMCTL_CHILD_OB_PAGE=$N xcrun simctl launch $D $ID >/dev/null || true
+              sleep $S
+              xcrun simctl io $D screenshot --type=jpeg "shots/$1-$N-$S.jpg" >/dev/null 2>&1 || true
+              xcrun simctl terminate $D $ID >/dev/null 2>&1 || echo "$1 $N crashed" >> shots/crashes.txt
+            done
+            cp ~/Library/Logs/DiagnosticReports/GymLock*.ips shots/ 2>/dev/null || true
+          }
+          run pro "iPhone 17 Pro" & run se "iPhone SE (3rd generation)" & wait
+          run pad "iPad Pro 11-inch (M4)" || run pad "iPad (A16)" || true
+          ls shots | head -100
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: build-log
-          path: build.log
+          name: shots
+          path: |
+            shots
+            build.log
+            errors.txt
