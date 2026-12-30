@@ -1,0 +1,1 @@
+xcodebuild: error: Failed to build project GymLock with scheme GymLock.: Tests in the target “GymLockUITests” can’t be run because “GymLockUITests” isn’t a member of the specified test plan or scheme.
