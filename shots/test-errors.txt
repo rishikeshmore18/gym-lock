@@ -1,0 +1,5 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:126: error: -[GymLockUITests.OnboardingWalk testGate] : XCTAssertTrue failed
+Test Case '-[GymLockUITests.OnboardingWalk testGate]' failed (271.154 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 22:07:59.657.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 22:07:59.657.
+Test Suite 'Selected tests' failed at 2026-12-30 22:07:59.658.
