@@ -244,7 +244,7 @@ struct BlockedAppsSetupView: View {
 
         case .notDetermined:
             MorningPrimaryButton(
-                title: isRequesting ? "asking…" : "allow Screen Time",
+                title: isRequesting ? "asking…" : "continue",
                 systemImage: "shield.fill",
                 trailingImage: nil,
                 isEnabled: !isRequesting

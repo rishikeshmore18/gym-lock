@@ -31,12 +31,17 @@ final class Day0CameraModel: NSObject {
     /// Longest Day 0 clip. Short on purpose: this is a marker, not a vlog.
     static let videoDuration: Double = 5
 
+    /// How long this camera may record. The onboarding message is longer.
+    var maximumDuration: Double = Day0CameraModel.videoDuration
+
     let session = AVCaptureSession()
 
     private let photoOutput = AVCapturePhotoOutput()
     private let movieOutput = AVCaptureMovieFileOutput()
     private var isConfigured = false
     private var countdown: Task<Void, Never>?
+    /// Left before the session came up: it must not stay running.
+    private var isStopped = false
 
     private var onCaptured: ((Day0Media) -> Void)?
     private var onFailure: ((String) -> Void)?
@@ -46,11 +51,13 @@ final class Day0CameraModel: NSObject {
     func start(onCaptured: @escaping (Day0Media) -> Void, onFailure: @escaping (String) -> Void) {
         self.onCaptured = onCaptured
         self.onFailure = onFailure
+        isStopped = false
 
         Task { await prepare() }
     }
 
     func stop() {
+        isStopped = true
         countdown?.cancel()
         countdown = nil
 
@@ -72,6 +79,11 @@ final class Day0CameraModel: NSObject {
         await Task.detached {
             if !session.isRunning { session.startRunning() }
         }.value
+
+        guard !isStopped else {
+            stop()
+            return
+        }
 
         if case .preparing = availability { availability = .ready }
     }
@@ -171,16 +183,23 @@ final class Day0CameraModel: NSObject {
             .appendingPathComponent("day0-\(UUID().uuidString).mov")
 
         movieOutput.maxRecordedDuration = CMTime(
-            seconds: Self.videoDuration,
+            seconds: maximumDuration,
             preferredTimescale: 600
         )
         movieOutput.startRecording(to: url, recordingDelegate: self)
 
         isRecording = true
-        recordingRemaining = Self.videoDuration
+        recordingRemaining = maximumDuration
         Haptics.medium()
 
         countdown = Task { await runCountdown() }
+    }
+
+    /// Ends the clip early. It arrives through `onCaptured` like a full one.
+    func stopRecording() {
+        guard isRecording else { return }
+        countdown?.cancel()
+        movieOutput.stopRecording()
     }
 
     private func runCountdown() async {
@@ -267,7 +286,7 @@ extension Day0CameraModel: AVCaptureFileOutputRecordingDelegate {
         }
 
         let name = "day0-\(UUID().uuidString).mov"
-        guard let destination = Self.documentsURL(named: name) else {
+        guard var destination = Self.documentsURL(named: name) else {
             Task { @MainActor in fail("couldn't find somewhere to store it.") }
             return
         }
@@ -275,6 +294,10 @@ extension Day0CameraModel: AVCaptureFileOutputRecordingDelegate {
         do {
             try? FileManager.default.removeItem(at: destination)
             try FileManager.default.moveItem(at: outputFileURL, to: destination)
+            // "Stored only on this iPhone": no iCloud copy either.
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? destination.setResourceValues(values)
             let media = Day0Media(kind: .video, fileName: name, capturedAt: Date())
             Task { @MainActor in finish(with: media) }
         } catch {

@@ -123,7 +123,7 @@ struct GymPickerView: View {
                 icon: "location.fill",
                 title: "one more step after this",
                 detail: "GymLock needs background location so it can notice you arrived without you opening the app.",
-                action: ("Allow", { coordinator.arrival.requestAlways() })
+                action: ("Continue", { coordinator.arrival.requestAlways() })
             )
 
         case .unknown:
@@ -131,7 +131,7 @@ struct GymPickerView: View {
                 icon: "location.fill",
                 title: "location needed",
                 detail: "so GymLock knows when you reached the gym.",
-                action: ("Allow", { coordinator.arrival.requestWhenInUse() })
+                action: ("Continue", { coordinator.arrival.requestWhenInUse() })
             )
 
         case .ready, .unsupported:
