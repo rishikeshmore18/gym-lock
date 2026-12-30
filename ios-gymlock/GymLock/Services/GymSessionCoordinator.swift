@@ -590,7 +590,10 @@ final class GymSessionCoordinator {
     /// wind-down window, because a user setting the window at 11:15 while
     /// standing inside it should see the lock go on without a relaunch.
     func reconcileWindDown(now: Date = Date()) {
-        guard let store else { return }
+        // During the onboarding there is no bedtime yet, only a default one.
+        // Nothing may lock on it, and its notification would ask for
+        // permission before anyone said what it is for.
+        guard let store, store.stage != .onboarding else { return }
         // A bedtime changed yesterday takes over once last night is done.
         store.applyDuePendingBedtime(now: now)
         shield.syncNightActivities(plan: store.plan, now: now)

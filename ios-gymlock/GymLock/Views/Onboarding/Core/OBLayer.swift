@@ -135,7 +135,7 @@ struct OBPageBody<Content: View>: View {
 
     var body: some View {
         VStack(alignment: alignment, spacing: 0) { content }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
             .padding(.horizontal, m.r(2.6))
             .padding(.top, m.safeTop + m.r(layer.page.top))
             .padding(.bottom, max(layer.frozenFoot ?? flow.footHeight, m.safeBottom + m.r(2)))
