@@ -1,0 +1,8 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:33: error: -[GymLockUITests.OnboardingWalk testWalk] : Failed to get matching snapshot: No matches found for Descendants matching type BannerNotification from input {(
+2026-12-30 07:57:17.549512+0000 GymLock[13683:43516] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 07:57:17.974229+0000 GymLock[13683:43516] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Test Case '-[GymLockUITests.OnboardingWalk testWalk]' failed (67.312 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 07:58:45.311.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 07:58:45.310.
+Test Suite 'Selected tests' failed at 2026-12-30 07:58:45.311.
