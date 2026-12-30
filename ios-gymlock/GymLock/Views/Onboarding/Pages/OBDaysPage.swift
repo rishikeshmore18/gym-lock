@@ -80,10 +80,10 @@ struct OBDaysPage: View {
                     .frame(height: m.r(11))
                     .background(Color(red: 244 / 255, green: 242 / 255, blue: 236 / 255))
                     .opacity(Double(min(max(p * 1.6 - 0.6, 0), 1)))
-                gymRow
-                    .frame(maxHeight: .infinity, alignment: .bottom)
             }
-            .frame(height: height)
+            .frame(height: height, alignment: .top)
+            // On top of the map, on the floor of the card, at any height.
+            .overlay(alignment: .bottom) { gymRow }
             .frame(maxWidth: .infinity)
             .clipShape(shape)
             .overlay { shape.strokeBorder(Color(red: 228 / 255, green: 226 / 255, blue: 220 / 255), lineWidth: 1) }

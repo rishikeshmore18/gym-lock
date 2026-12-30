@@ -305,19 +305,24 @@ private final class OBWeakHandler: NSObject, WKScriptMessageHandler {
 }
 
 /// A plain box the shared web view is put into, so leaving the page never
-/// throws the loaded scene away.
+/// throws the loaded scene away. The web view keeps its full size until the box
+/// has one: a page that is squeezed to nothing measures itself as nothing.
+private final class OBStoneBox: UIView {
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        for view in subviews where view.frame != bounds { view.frame = bounds }
+    }
+}
+
 private struct OBStoneWebView: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView {
-        let box = UIView()
+    func makeUIView(context: Context) -> OBStoneBox {
+        let box = OBStoneBox()
         box.backgroundColor = .clear
         OBStoneScene.shared.warm()
-        if let web = OBStoneScene.shared.view {
-            web.frame = box.bounds
-            web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            box.addSubview(web)
-        }
+        if let web = OBStoneScene.shared.view { box.addSubview(web) }
         return box
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func updateUIView(_ uiView: OBStoneBox, context: Context) {}
 }
