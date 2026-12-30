@@ -1,0 +1,8 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:20: error: -[GymLockUITests.OnboardingWalk testWalk] : Failed to get matching snapshot: No matches found for Descendants matching type Button from input {(
+2026-12-30 08:12:59.461232+0000 GymLock[18738:57324] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 08:12:59.878096+0000 GymLock[18738:57324] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Test Case '-[GymLockUITests.OnboardingWalk testWalk]' failed (279.680 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 08:18:15.271.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 08:18:15.266.
+Test Suite 'Selected tests' failed at 2026-12-30 08:18:15.271.
