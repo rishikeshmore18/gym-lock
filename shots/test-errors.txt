@@ -1,0 +1,8 @@
+/Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockUITests/OnboardingWalk.swift:102: error: -[GymLockUITests.OnboardingWalk testStone] : Failed to get matching snapshots: Timed out while evaluating UI query.
+2026-12-30 09:59:08.828136+0000 GymLock[20173:59667] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-30 09:59:09.115969+0000 GymLock[20173:59667] fopen failed for data file: errno = 2 (No such file or directory)
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Test Case '-[GymLockUITests.OnboardingWalk testStone]' failed (226.907 seconds).
+Test Suite 'GymLockUITests.xctest' failed at 2026-12-30 10:03:29.712.
+Test Suite 'OnboardingWalk' failed at 2026-12-30 10:03:29.696.
+Test Suite 'Selected tests' failed at 2026-12-30 10:03:29.712.
