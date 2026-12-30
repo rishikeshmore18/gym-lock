@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         part: [walk-se]
-        os: [macos-26]
+        os: [macos-26, macos-26-intel]
     steps:
       - uses: actions/checkout@v4
       - name: Build
