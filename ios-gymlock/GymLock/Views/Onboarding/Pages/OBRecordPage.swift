@@ -67,6 +67,11 @@ struct OBRecordPage: View {
 
     private var viewfinder: some View {
         ZStack {
+            if let session = take.session {
+                OBCameraView(session: session) { take.pictureChanged($0) }
+                    .accessibilityHidden(true)
+            }
+            // A curtain, not a hidden camera: it lifts when a picture is there.
             LinearGradient(
                 stops: [
                     Gradient.Stop(color: Color(obHex: 0x4A4A4E), location: 0),
@@ -75,12 +80,8 @@ struct OBRecordPage: View {
                 startPoint: UnitPoint(x: 0.4, y: 0),
                 endPoint: UnitPoint(x: 0.6, y: 1)
             )
-            if let session = take.session {
-                OBCameraView(session: session) { take.pictureChanged($0) }
-                    .opacity(take.hasPicture ? 1 : 0)
-                    .animation(.easeOut(duration: 0.4), value: take.hasPicture)
-                    .accessibilityHidden(true)
-            }
+            .opacity(take.hasPicture ? 0 : 1)
+            .animation(.easeOut(duration: 0.4), value: take.hasPicture)
             if take.isReview {
                 OBClipView(player: take.clip.player)
                     .contentShape(.rect)
