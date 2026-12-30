@@ -181,6 +181,7 @@ final class OBStoneScene: NSObject, WKScriptMessageHandler, WKNavigationDelegate
     /// A call made before the page had loaded.
     private var waiting: String?
     private var lastHold: Double = -1
+    private var lastStart: [String: Any] = [:]
 
     func warm() {
         guard view == nil else { return }
@@ -216,6 +217,7 @@ final class OBStoneScene: NSObject, WKScriptMessageHandler, WKNavigationDelegate
             "ready": name.isEmpty ? "Your plan is ready." : "\(name), your plan is ready.",
             "stays": "Your reason stays.",
         ]
+        lastStart = config
         run("OBStone.start(\(Self.json(config)))")
     }
 
@@ -285,8 +287,11 @@ final class OBStoneScene: NSObject, WKScriptMessageHandler, WKNavigationDelegate
     /// again, and the scene starts from its finished state.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         isLoaded = false
+        if onEvent != nil, !lastStart.isEmpty {
+            lastStart["finished"] = true
+            waiting = "OBStone.start(\(Self.json(lastStart)))"
+        }
         webView.reload()
-        onEvent?(.ready)
     }
 }
 

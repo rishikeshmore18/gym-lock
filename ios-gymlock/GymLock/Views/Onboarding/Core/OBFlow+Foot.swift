@@ -195,7 +195,7 @@ extension OBFlow {
             title: "Choose this offer",
             isBusy: shop.isBusy,
             note: "Renews yearly at \(product.displayPrice) until you cancel in the App Store.",
-            secondary: [.init(title: "No thanks") { self.endOffer() }] + links
+            secondary: [OBFoot.Link(title: "No thanks") { self.endOffer() }] + links
         ) { self.buy(product) }
     }
 

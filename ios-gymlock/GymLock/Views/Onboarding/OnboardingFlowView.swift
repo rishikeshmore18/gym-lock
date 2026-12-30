@@ -1,3 +1,4 @@
+import Combine
 import FamilyControls
 import Observation
 import SwiftUI
@@ -155,7 +156,7 @@ private struct OBLayerView: View {
     }
 
     private var hasGround: Bool {
-        !layer.isSameTone || layer.page.tone != flow.page.tone
+        layer.isLeaving ? layer.isCovered : !layer.isSameTone
     }
 }
 
@@ -314,7 +315,7 @@ private struct OBFooter: View {
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, m.r(1.4))
                     .id(foot.title)
-                    .transition(calm ? .opacity : .asymmetric(insertion: .offset(y: m.px(8)).combined(with: .opacity), removal: .identity))
+                    .transition(titleSwap)
             }
         }
         .animation(.ob(0.34), value: foot.title)
@@ -340,6 +341,14 @@ private struct OBFooter: View {
         .accessibilityHint(foot.isHold ? "Double tap to commit" : "")
         .accessibilityAction { if enabled, isLive { fire(foot) } }
         .accessibilityRespondsToUserInteraction(enabled)
+    }
+
+    private var titleSwap: AnyTransition {
+        guard !calm else { return AnyTransition.opacity }
+        return .asymmetric(
+            insertion: AnyTransition.offset(y: m.px(8)).combined(with: .opacity),
+            removal: .identity
+        )
     }
 
     private var waiting: Color { tone.isDark ? .white.opacity(0.1) : Color(red: 227 / 255, green: 225 / 255, blue: 219 / 255) }

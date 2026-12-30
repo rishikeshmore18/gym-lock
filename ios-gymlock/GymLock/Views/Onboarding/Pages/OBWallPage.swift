@@ -354,12 +354,18 @@ private final class OBWallModel {
 
     @ObservationIgnored var onLeave: () -> Void = {}
     @ObservationIgnored private var wanted = 0
-    @ObservationIgnored private var cues: [(at: Double, run: () -> Void)] = []
+    @ObservationIgnored private var cues: [Cue] = []
     @ObservationIgnored private var hasSpoken = false
     @ObservationIgnored private var hasEnded = false
     @ObservationIgnored private var isLeaving = false
     @ObservationIgnored private var isCalm = false
     @ObservationIgnored private var tokens: [any NSObjectProtocol] = []
+
+    /// Something that happens at a moment of the film.
+    private struct Cue {
+        var at: Double
+        var run: () -> Void
+    }
 
     private var player: AVPlayer { OBWallFilm.shared.player }
     private var time: Double { player.currentTime().seconds.isFinite ? player.currentTime().seconds : 0 }
@@ -368,11 +374,11 @@ private final class OBWallModel {
         isCalm = calm
         OBWallFilm.shared.prepare()
         IntroHaptics.shared.prepare()
-        cues = [0.33, 2.1, 3.4, 4.9].map { at in (at, { OBFeedback.soft() }) }
-            + [(Self.pullBack, { [weak self] in
-                self?.hit(0.35)
-                IntroHaptics.shared.land()
-            })]
+        cues = [0.33, 2.1, 3.4, 4.9].map { Cue(at: $0) { OBFeedback.soft() } }
+        cues.append(Cue(at: Self.pullBack) { [weak self] in
+            self?.hit(0.35)
+            IntroHaptics.shared.land()
+        })
         player.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
         player.playImmediately(atRate: 1)
         OBTicker.shared.run(self) { [weak self] _ in self?.frame() ?? false }
@@ -432,9 +438,9 @@ private final class OBWallModel {
             isHintShown = false
             isShaded = false
             cues = [
-                (Self.ignition, { IntroHaptics.shared.slam() }),
-                (Self.ignition + 0.55, { [weak self] in self?.line = ["That was step one.", "Now build the habit."] }),
-                (Self.length - 0.1, { [weak self] in self?.end() }),
+                Cue(at: Self.ignition) { IntroHaptics.shared.slam() },
+                Cue(at: Self.ignition + 0.55) { [weak self] in self?.line = ["That was step one.", "Now build the habit."] },
+                Cue(at: Self.length - 0.1) { [weak self] in self?.end() },
             ]
         }
         player.playImmediately(atRate: wanted > hits ? 1.7 : 1)

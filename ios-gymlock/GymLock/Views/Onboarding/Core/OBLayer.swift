@@ -22,6 +22,8 @@ final class OBLayer: Identifiable {
     private(set) var leavingDirection: CGFloat = 1
     /// The wall leaves by opening up, not by fading.
     private(set) var isHole = false
+    /// The next page opens over this one, so nothing here has to move.
+    private(set) var isCovered = false
     /// The button's height at the moment this page left, so a page on its way
     /// out does not shift when the next one has a taller footer.
     private(set) var frozenFoot: CGFloat?
@@ -36,8 +38,9 @@ final class OBLayer: Identifiable {
         self.late = late
     }
 
-    func leave(_ direction: CGFloat, foot: CGFloat, isHole: Bool = false) {
+    func leave(_ direction: CGFloat, foot: CGFloat, isHole: Bool = false, isCovered: Bool = false) {
         self.isHole = isHole
+        self.isCovered = isCovered
         frozenFoot = foot
         leavingDirection = direction
         isLeaving = true
@@ -83,7 +86,7 @@ struct OBLeave: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var calm
 
     func body(content: Content) -> some View {
-        let gone = isOn && layer.isLeaving
+        let gone = isOn && layer.isLeaving && !layer.isCovered
         content
             .opacity(gone ? 0 : 1)
             .offset(y: gone && !calm ? m.px(-26) * layer.leavingDirection : 0)
