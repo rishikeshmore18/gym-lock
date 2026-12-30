@@ -35,6 +35,7 @@ struct OnboardingFlowView: View {
                 store.stage = .home
                 // From here on the real bedtime counts, so the locks and the
                 // alarms start on it.
+                coordinator.beginPlan()
                 coordinator.armArrivalIfPossible()
                 coordinator.reconcileWindDown()
                 Task { await coordinator.syncAlarms() }
