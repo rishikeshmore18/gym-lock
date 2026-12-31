@@ -1,0 +1,30 @@
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/ShareContextBuilderTests.swift (in target 'GymLockTests' from project 'GymLock')
+    cd /Users/runner/work/gym-lock/gym-lock/ios-gymlock
+    
+
+SwiftCompile normal arm64 Compiling\ ShareFrameAvailabilityTests.swift,\ SkipRulesTests.swift,\ SleepRulesTests.swift,\ SleepScheduleTests.swift,\ SongTrimFlowTests.swift,\ StoryLayoutTests.swift,\ StoryRendererTests.swift,\ StreakCelebrationTests.swift,\ StreakEngineTests.swift,\ SystemAlarmHandoffTests.swift,\ ThemeRotationTests.swift,\ TimeToGymTests.swift,\ WeekRulesTests.swift,\ WindDownWindowTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/ShareFrameAvailabilityTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/SkipRulesTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/SleepRulesTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/SleepScheduleTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/SongTrimFlowTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/StoryLayoutTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/StoryRendererTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/StreakCelebrationTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/StreakEngineTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/SystemAlarmHandoffTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/ThemeRotationTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/TimeToGymTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/WeekRulesTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/WindDownWindowTests.swift (in target 'GymLockTests' from project 'GymLock')
+
+** TEST BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 Compiling\ AlarmDeliveryTests.swift,\ AlarmHandoffTests.swift,\ AlarmOptionsTests.swift,\ AlarmRulesTests.swift,\ AlarmScreenStyleTests.swift,\ AlarmSoundTests.swift,\ BadgeEngineTests.swift,\ DayDialTests.swift,\ DebugScenarioLibraryTests.swift,\ FrameAvailabilityTests.swift,\ FreezeAndRiskTests.swift,\ GymLockTests.swift,\ GymVisitTests.swift,\ HallOfFameModelTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmDeliveryTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmHandoffTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmOptionsTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmRulesTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmScreenStyleTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmSoundTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/BadgeEngineTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/DayDialTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/DebugScenarioLibraryTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/FrameAvailabilityTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/FreezeAndRiskTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/GymLockTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/GymVisitTests.swift /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/HallOfFameModelTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmDeliveryTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmHandoffTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmOptionsTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmRulesTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmScreenStyleTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/AlarmSoundTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/BadgeEngineTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/DayDialTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/DebugScenarioLibraryTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/FrameAvailabilityTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/FreezeAndRiskTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/GymLockTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/GymVisitTests.swift (in target 'GymLockTests' from project 'GymLock')
+	SwiftCompile normal arm64 /Users/runner/work/gym-lock/gym-lock/ios-gymlock/GymLockTests/HallOfFameModelTests.swift (in target 'GymLockTests' from project 'GymLock')
+	Building project GymLock for testing with scheme GymLock
+(16 failures)
