@@ -77,7 +77,7 @@ nonisolated enum CrashSentinel {
 
     static var isEnabled: Bool {
         #if DEBUG
-        return true
+        return false
         #else
         return Bundle.main.appStoreReceiptURL?.lastPathComponent != "receipt"
         #endif

@@ -18,7 +18,7 @@ struct OnboardingFlowView: View {
         ZStack {
             OBTone.dark.background.ignoresSafeArea()
             if let flow {
-                OBStage(flow: flow)
+                OBStage(flow: flow).offset(y: -48)
             }
         }
         .onAppear {
