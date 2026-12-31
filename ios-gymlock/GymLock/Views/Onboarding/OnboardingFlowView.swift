@@ -80,17 +80,24 @@ struct OBStage: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Nil until the screen has been measured, for one frame.
     @State private var metrics: OBMetrics?
+    /// What it takes to put the scene's corner in the screen's corner. Zero
+    /// wherever the layout already did.
+    @State private var shift = CGSize.zero
 
     var body: some View {
         ZStack {
             ruler
             if let metrics {
                 // The scene is exactly as large as the screen, and it is laid
-                // on a sheet that covers the screen. Nothing is pulled up or
-                // pushed down by the size of the notch, so no phone, no iOS
-                // version and no app around this one can move it.
+                // on a sheet that covers the screen. On one phone it still sat
+                // 48 points too high, so the scene also asks UIKit where it
+                // really is and moves itself into the corner.
                 Color.clear
-                    .overlay(alignment: .topLeading) { scene(metrics) }
+                    .overlay(alignment: .topLeading) {
+                        scene(metrics)
+                            .background { OBCornerProbe(shift: shift) { shift = $0 } }
+                            .offset(shift)
+                    }
                     .ignoresSafeArea()
                     .environment(\.ob, metrics)
             }
@@ -158,6 +165,81 @@ struct OBStage: View {
         .clipped()
         .coordinateSpace(.named(OBStageSpace.name))
         .environment(\.obTone, flow.page.tone)
+    }
+}
+
+/// Measures how far the scene is from the corner of the screen it is drawn on,
+/// with UIKit's own numbers, and reports the shift that puts it there.
+private struct OBCornerProbe: UIViewRepresentable {
+    /// The shift in use now. Each change of it is measured again.
+    let shift: CGSize
+    let correct: (CGSize) -> Void
+
+    func makeUIView(context: Context) -> Probe {
+        let probe = Probe()
+        probe.isUserInteractionEnabled = false
+        probe.isAccessibilityElement = false
+        return probe
+    }
+
+    func updateUIView(_ probe: Probe, context: Context) {
+        probe.shift = shift
+        probe.correct = correct
+        probe.measureSoon()
+    }
+
+    final class Probe: UIView {
+        var shift = CGSize.zero
+        var correct: ((CGSize) -> Void)?
+        private var isWaiting = false
+        private var measuredSize = CGSize.zero
+        /// Corrections left at this size, so two layouts can never argue.
+        private var tries = 3
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            measureSoon()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            measureSoon()
+        }
+
+        /// After this layout is done, when the position is final.
+        func measureSoon() {
+            guard !isWaiting else { return }
+            isWaiting = true
+            DispatchQueue.main.async { [weak self] in
+                self?.isWaiting = false
+                self?.measure()
+            }
+        }
+
+        private func measure() {
+            guard window != nil, let screen = screenView, bounds.height > 1 else { return }
+            if measuredSize != bounds.size {
+                measuredSize = bounds.size
+                tries = 3
+            }
+            let corner = convert(CGPoint.zero, to: screen)
+            guard abs(corner.x) > 0.5 || abs(corner.y) > 0.5, tries > 0 else { return }
+            // Further away than any notch is not a layout that went wrong.
+            guard abs(corner.x) < 200, abs(corner.y) < 200 else { return }
+            tries -= 1
+            correct?(CGSize(width: shift.width - corner.x, height: shift.height - corner.y))
+        }
+
+        /// The full-screen view this scene lives in. Not the window: a page
+        /// that is still sliding in is somewhere else in the window.
+        private var screenView: UIView? {
+            var responder: UIResponder? = next
+            while let current = responder {
+                if let controller = current as? UIViewController { return controller.view }
+                responder = current.next
+            }
+            return window
+        }
     }
 }
 
